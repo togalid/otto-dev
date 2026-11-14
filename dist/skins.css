@@ -1148,6 +1148,13 @@ header { min-height: 60px; }
   cursor: pointer;
 }
 .settings-options button:hover { background: var(--oto-key-low); }
+.settings-credits {
+  padding:8px 12px;
+  color:var(--oto-display-ink);
+  font-size:12px;
+  text-underline-offset:2px;
+}
+.settings-credits:focus-visible { outline:2px solid var(--oto-secondary); }
 
 #detail-melody[data-inviting="true"] #pads .pad:first-child:not(:disabled) {
   outline: 2px solid var(--oto-secondary);

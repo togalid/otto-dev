@@ -190,11 +190,12 @@ export function mountKeyboard(source) {
 }
 
 /** MIDI input is explicitly enabled by a user gesture; SysEx is never requested.
- * @param {{ready:()=>Promise<void>,attack:(note:number,receivedAt?:number)=>void,release:(note:number,receivedAt?:number)=>void,bend?:(value:number)=>void,modulation?:(value:number)=>void,transpose?:()=>number}} source */
-export function mountMidiInput(source) {
+ * @param {{ready:()=>Promise<void>,attack:(note:number,receivedAt?:number)=>void,release:(note:number,receivedAt?:number)=>void,bend?:(value:number)=>void,modulation?:(value:number)=>void,transpose?:()=>number}} source
+ * @param {Element|null} [host] */
+export function mountMidiInput(source, host = document.querySelector('.settings-options')) {
  const button=document.createElement('button')
  button.type='button';button.className='reference-remove-key melody-midi-button';button.textContent='MIDIを接続'
- document.querySelector('.settings-options')?.prepend(button)
+ host?.prepend(button)
  /** @type {MIDIAccess|undefined} */ let access
  /** @type {Map<string,Map<number,number>>} */ const held=new Map()
  /** @param {string} id */
@@ -211,7 +212,7 @@ export function mountMidiInput(source) {
     const kind=status&0xf0
     let notes=held.get(input.id)
     if(!notes){notes=new Map();held.set(input.id,notes)}
-    if(kind===0x90&&velocity>0){const previous=notes.get(note);if(previous!==undefined)source.release(previous,event.timeStamp);const pitch=Math.max(0,Math.min(127,note+(source.transpose?.()??0)));notes.set(note,pitch);source.attack(pitch,event.timeStamp)}
+    if(kind===0x90&&velocity>0){if(notes.has(note))return;const pitch=Math.max(0,Math.min(127,note+(source.transpose?.()??0)));notes.set(note,pitch);source.attack(pitch,event.timeStamp)}
     else if(kind===0x80||(kind===0x90&&velocity===0)){const pitch=notes.get(note);notes.delete(note);if(pitch!==undefined)source.release(pitch,event.timeStamp)}
     else if(kind===0xe0)source.bend?.((((velocity<<7)|note)-8192)/8192)
     else if(kind===0xb0&&note===1)source.modulation?.(velocity/127)
@@ -221,7 +222,7 @@ export function mountMidiInput(source) {
   button.textContent=count?`MIDI 接続中（${count}）`:'MIDI 接続待ち'
  }
  button.disabled=!navigator.requestMIDIAccess
- if(button.disabled)button.title='このブラウザはMIDI入力に対応していません'
+ if(button.disabled){button.textContent='MIDI非対応';button.title='このブラウザはMIDI入力に対応していません'}
  const connect=async(userGesture=true)=>{
   try{
    if(userGesture)await source.ready()

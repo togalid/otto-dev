@@ -1510,14 +1510,15 @@ function captureStudioStyle() {
   return JSON.stringify({arrangement:captureArrangement(), melody:studioEditor?.getNotes() ?? [], bass:studioBassEditor?.getNotes() ?? [], bassTechniques:studioBassEditor?.getBassTechniques(), bassAccent:studioBassEditor?.getBassAccent() ?? 'front'})
 }
 
-/** @param {string} json */
-async function restoreStudioStyle(json) {
+/** @param {string} json @param {string} name */
+async function restoreStudioStyle(json, name) {
   const {arrangement, melody, bass: bassNotes, bassTechniques, bassAccent = 'front'} = decodeStudioStyle(json)
   await applyArrangementJson(arrangement)
   studioEditor?.setNotes(melody)
   studioBassEditor?.setNotes(bassNotes)
   studioBassEditor?.setBassAccent(bassAccent)
   if (bassTechniques) studioBassEditor?.setBassTechniques(bassTechniques)
+  playerDisplay.setCustomStyle(name)
 }
 
 function saveArrangement() {
@@ -1597,6 +1598,7 @@ async function applyArrangementJson(json, selectedStyle = false) {
 let restoringArrangementStyle = false
 genreSelect.addEventListener('change', () => {
   if (restoringArrangementStyle) return
+  playerDisplay.setCustomStyle('')
   const json = styleDefaultJson[genreSelect.value]
   if (!json) return
   void applyArrangementJson(json, true).catch(() => {

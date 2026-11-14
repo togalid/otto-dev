@@ -2,6 +2,9 @@ import { bundledDrumKits } from '../dist/drum-kit-manifest.js'
 
 // Explicit public files: server code, configuration, and user files are never exposed.
 export const routes = new Map([
+  ['/rhythm-table-test.html', ['rhythm-table-test.html', 'text/html']],
+  ['/rhythm-table-test.js', ['rhythm-table-test.js', 'text/javascript']],
+  ['/rhythm-table-test.css', ['rhythm-table-test.css', 'text/css']],
   ['/drum-kit-manifest.js', ['drum-kit-manifest.js', 'text/javascript']],
   ...bundledDrumKits.flatMap(kit => kit.samples.map(sample => [
     `/samples/${encodeURIComponent(kit.id)}/${encodeURIComponent(sample.file)}`,

@@ -1,0 +1,21 @@
+.rhythm-table-test { margin:0; padding:24px; background:var(--oto-page); color:var(--oto-ink); }
+.rhythm-table-test > header { display:flex; align-items:center; gap:24px; margin-bottom:20px; }
+.rhythm-table-test > header a { color:inherit; }
+.rhythm-table-test h1 { font-size:20px; margin:0; }
+.rhythm-table-test main { background:var(--oto-case); padding:16px; }
+.rhythm-table-test .arrange-rhythm-columns { width:240px; --rhythm-cell-border:color-mix(in srgb, var(--oto-seam) 32%, transparent); }
+.rhythm-table-test .arrange-rhythm-group-columns { gap:0; border-left:1px solid var(--rhythm-cell-border); border-top:1px solid var(--rhythm-cell-border); border-radius:7px; overflow:hidden; }
+.rhythm-table-test .arrange-rhythm-group + .arrange-rhythm-group { margin-top:4px; padding-top:0; border-top:0; }
+.rhythm-table-test .arrange-rhythm-list li { height:31px; border-right:1px solid var(--rhythm-cell-border); border-bottom:1px solid var(--rhythm-cell-border); }
+.rhythm-table-test .arrange-rhythm-list button { height:100%; min-height:0; padding:1px 8px; border-radius:0; box-shadow:inset 0 1px 0 #ffffffa6; background:linear-gradient(var(--oto-key), var(--oto-key-low)); }
+.rhythm-table-test .arrange-rhythm-notation { gap:7px; }
+.rhythm-table-test .arrange-rhythm-notation :is(.arrange-rhythm-icon, .arrange-beamed-notes) { height:24px; }
+.rhythm-table-test .arrange-rhythm-notation .arrange-rhythm-icon { width:18px; }
+.rhythm-table-test .arrange-rhythm-list button:hover:not(:disabled),
+.rhythm-table-test .arrange-rhythm-list button:focus-visible { background:var(--oto-key-low); color:var(--oto-secondary); }
+.rhythm-table-test .arrange-rhythm-list button:active:not(:disabled) { background:var(--oto-case-low); box-shadow:var(--oto-recess); }
+@media (max-width:700px) { .rhythm-table-test { padding:12px; } .rhythm-table-test .arrange-rhythm-columns { width:100%; max-width:320px; } }
+
+.rhythm-table-test .arrange-tuplet-list { border:1px solid var(--rhythm-cell-border); border-radius:7px; overflow:hidden; }
+.rhythm-table-test .arrange-tuplet-list button { height:31px; display:flex; justify-content:flex-start; align-items:center; gap:12px; }
+.rhythm-table-test .arrange-tuplet-list button + button { border-top:1px solid var(--rhythm-cell-border); }

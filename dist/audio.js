@@ -179,6 +179,34 @@ export class Instrument {
     await this.ready()
     if (this.context) this.playAt([midi], this.context.currentTime + 0.01, 1.15)
   }
+  /** @param {number} time @param {number} [level] */
+  playUnpitchedAt(time, level = 1) {
+    if (!this.context || !this.engine) return
+    this.ensureVoice()
+    if (!this.master) return
+    const context = this.context
+    const start = Math.max(context.currentTime, time)
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * .11), context.sampleRate)
+    const samples = buffer.getChannelData(0)
+    for (let i = 0; i < samples.length; i++) {
+      const elapsed = i / context.sampleRate
+      const envelope = Math.exp(-elapsed * 35) + .42 * Math.exp(-Math.max(0, elapsed - .012) * 55) * (elapsed >= .012 ? 1 : 0)
+      samples[i] = (Math.random() * 2 - 1) * envelope * .7
+    }
+    const source = context.createBufferSource()
+    const filter = context.createBiquadFilter()
+    const gain = context.createGain()
+    gain.gain.value = Math.max(0, Math.min(1, level)) * .9
+    filter.type = 'bandpass'
+    filter.frequency.value = 1600
+    filter.Q.value = .7
+    source.buffer = buffer
+    source.connect(filter)
+    filter.connect(gain)
+    gain.connect(this.master)
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect() }
+    source.start(start)
+  }
   /** @param {readonly number[]} midis @param {number} time @param {number} duration @param {number} [level] @param {readonly number[]} [weights] */
   playAt(midis, time, duration, level = 1, weights = []) {
     if (!this.engine || !this.context || !midis.length) return

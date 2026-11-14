@@ -11,19 +11,20 @@ export function mountReferenceControls() {
     dragging: false, meterLevel: 0,
   }).value
   const style = ref('')
+  const customStyle = ref('')
   const genre = ref('')
   const segmentCount = 26
   createApp({
     render: () => [
       h('input', {id: 'ref-file', type: 'file', accept: 'audio/*,.mp3', hidden: true}),
       h('div', { class: 'lcd-screen' }, [
-        h('button', {id: 'style-open', type: 'button', class: 'lcd-title', title: state.filename || style.value, 'aria-label': 'ジャンルとスタイルを選ぶ'}, [
+        h('button', {id: 'style-open', type: 'button', class: 'lcd-title', title: state.filename || customStyle.value || style.value, 'aria-label': 'ジャンルとスタイルを選ぶ'}, [
           h('span', {class: 'lcd-caption'}, state.filename ? 'ユーザーのお気に入り曲' : genre.value),
           h('span', {class: 'lcd-style-line'}, [
             h('span', {class: 'lcd-note', 'aria-hidden': 'true'}, '♪'),
-            h('span', {class: 'lcd-style-name'}, state.filename || style.value || 'oto'),
+            h('span', {class: 'lcd-style-name'}, state.filename || customStyle.value || style.value || 'oto'),
           ]),
-          state.filename ? h('span', {class: 'lcd-applied-style'}, style.value) : null,
+          state.filename ? h('span', {class: 'lcd-applied-style'}, customStyle.value || style.value) : null,
         ]),
         h('div', {class: 'lcd-meters', 'aria-hidden': 'true'},
           meterParts.map(part => h('span', {class: 'channel-meter', 'data-channel-meter': part, title: part},
@@ -38,6 +39,8 @@ export function mountReferenceControls() {
     state,
     /** @param {string} name @param {string} group */
     setStyle(name, group) { style.value = name; genre.value = group },
+    /** @param {string} name */
+    setCustomStyle(name) { customStyle.value = name },
     /** @param {AudioContext | undefined} context */
     meter(context) {
       if (frame || !context) return

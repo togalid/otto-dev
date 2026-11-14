@@ -54,10 +54,10 @@ export function mountStudioEditors({
       },
       togglePlayback,
     }
-    const editor = mountMelodyEditor(studioMelodyHost, {...editorOptions, previewTimbre, rhythmPalette:true})
+    const editor = mountMelodyEditor(studioMelodyHost, {...editorOptions, previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
     onMelodyMounted(editor)
     progression.studioMelody = () => {
-      const notes = editor.getNotes()
+      const notes = editor.getNotes(true)
       return notes.length ? notes : melodyPresets[progression.genre] ?? []
     }
     for (const [part, label] of /** @type {const} */ ([['backing', 'バッキング'], ['drums', 'ドラム']])) {

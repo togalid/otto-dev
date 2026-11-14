@@ -279,7 +279,7 @@ export class Progression {
   melody
   melodyPattern = ''
   presetMelody = false
-  /** @type {() => {beat:number,duration:number,midi:number,velocity:number}[] | undefined} */
+  /** @type {() => {beat:number,duration:number,midi:number,velocity:number,unpitched?:boolean,tuplet?:3|5|6|7|9|11}[] | undefined} */
   studioMelody = () => undefined
   /** @type {Progression['studioMelody']} */
   studioBass = () => undefined
@@ -327,7 +327,7 @@ export class Progression {
   scheduleStudioMelody(style, startBeat, duration) {
     const editedMelody = this.studioMelody()
     if (this.melody && (editedMelody !== undefined || this.presetMelody)) {
-      const notes = editedMelody ?? melodyPresets[style] ?? []
+      const notes = /** @type {{beat:number,duration:number,midi:number,velocity:number,unpitched?:boolean,tuplet?:3|5|6|7|9|11}[]} */ (editedMelody ?? melodyPresets[style] ?? [])
       if (notes.length) {
         // Studio notation and its presets store four grid beats per measure.
         let barBeat = editedMelody === undefined ? 0 : this.nextStep * 4
@@ -339,9 +339,12 @@ export class Progression {
         for (const note of notes) {
           if (note.beat >= end) break
           if (note.beat < barBeat + startBeat) continue
-          const from = swungBassBeat((note.beat - barBeat) * 2, this.swing)
-          const to = swungBassBeat((note.beat - barBeat + note.duration) * 2, this.swing)
-          this.melody.playAt([note.midi], this.nextTime + (from - swungBassBeat(startBeat * 2, this.swing)) * secondsPerBeat,
+          const swing = note.tuplet ? 0 : this.swing
+          const from = swungBassBeat((note.beat - barBeat) * 2, swing)
+          const to = swungBassBeat((note.beat - barBeat + note.duration) * 2, swing)
+          const time = this.nextTime + (from - swungBassBeat(startBeat * 2, this.swing)) * secondsPerBeat
+          if (note.unpitched) this.melody.playUnpitchedAt(time, note.velocity)
+          else this.melody.playAt([note.midi], time,
             editedMelody === undefined ? repeatedNoteDuration(notes, note, (to - from) * secondsPerBeat) : studioNoteDuration((to - from) * secondsPerBeat), note.velocity)
         }
       }
@@ -440,9 +443,12 @@ export class Progression {
         this.onScheduleBar(-1, 0, this.nextTime, secondsPerBeat)
         for (const note of pickupTracks[0] ?? []) {
           if (note.beat >= 0 || note.beat < -4) continue
-          const from = swungBassBeat(note.beat * 2, this.swing)
-          const to = swungBassBeat((note.beat + note.duration) * 2, this.swing)
-          this.melody?.playAt([note.midi], this.nextTime + (from + 4) * secondsPerGridBeat, studioNoteDuration((to - from) * secondsPerGridBeat), note.velocity)
+          const swing = note.tuplet ? 0 : this.swing
+          const from = swungBassBeat(note.beat * 2, swing)
+          const to = swungBassBeat((note.beat + note.duration) * 2, swing)
+          const time = this.nextTime + (from + 4) * secondsPerGridBeat
+          if (note.unpitched) this.melody?.playUnpitchedAt(time, note.velocity)
+          else this.melody?.playAt([note.midi], time, studioNoteDuration((to - from) * secondsPerGridBeat), note.velocity)
         }
         for (const note of pickupTracks[1] ?? []) {
           if (note.beat >= 0 || note.beat < -4) continue

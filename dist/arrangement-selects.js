@@ -21,7 +21,7 @@ function mountArrows(prefix, index, length, step) {
   }).mount(host)
 }
 
-/** @param {{capture:()=>string, restore:(json:string)=>Promise<void>}} [customStyles] */
+/** @param {{capture:()=>string, restore:(json:string,name:string)=>Promise<void>}} [customStyles] */
 export function mountStyleChoices(customStyles) {
   const group = select('genre-group')
   const style = select('genre')
@@ -116,7 +116,7 @@ export function mountPresetChoices() {
 /** @param {HTMLSelectElement} genreSelect @param {(id:string)=>Promise<void>} chooseStyle */
 /** @param {HTMLSelectElement} genreSelect
  * @param {(id:string)=>Promise<void>} chooseStyle
- * @param {{capture:()=>string, restore:(json:string)=>Promise<void>}} [customStyles] */
+ * @param {{capture:()=>string, restore:(json:string,name:string)=>Promise<void>}} [customStyles] */
 function mountStyleBrowser(genreSelect, chooseStyle, customStyles) {
   const styleDialog = document.createElement('dialog')
   styleDialog.className = 'style-browser selection-browser'
@@ -174,7 +174,7 @@ function mountStyleBrowser(genreSelect, chooseStyle, customStyles) {
       registered.value.map(item => h('button', {type:'button', class:'style-browser-choice', disabled:applying.value,
         onClick:async () => {
           applying.value = true
-          try { await customStyles.restore(item.json); styleDialog.close() }
+          try { await customStyles.restore(item.json, item.name); styleDialog.close() }
           catch { registrationStatus.value = '登録したスタイルを読み込めませんでした。' }
           finally { applying.value = false }
         },

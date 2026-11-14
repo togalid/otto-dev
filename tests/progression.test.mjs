@@ -1043,6 +1043,19 @@ test('shuffle delays eighth-note offbeats for every Studio part', () => {
   }
 })
 
+test('unpitched Studio melody uses a noise hit at the scheduled rhythm position', () => {
+  const {player} = fixture()
+  const hits = [], notes = []
+  player.melody = {playAt(...args) { notes.push(args) }, playUnpitchedAt(...args) { hits.push(args) }}
+  player.studioMelody = () => [{beat:0,duration:.5,midi:76,velocity:.8,unpitched:true}, {beat:.5,duration:.5,midi:60,velocity:.8}]
+  player.nextTime = 2
+  player.nextStep = 0
+  player.beatsPerBar = 4
+  player.scheduleStudioMelody('', 0, 4)
+  assert.deepEqual(hits, [[2,.8]])
+  assert.deepEqual(notes.map(([pitch,time]) => [pitch,time]), [[[60],2.5]])
+})
+
 test('Studio melody playback shortens both repeated and changing pitches', () => {
   const {player} = fixture()
   const played = []

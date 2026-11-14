@@ -7,7 +7,7 @@ export const studioPitchRange = {
   drums: {min: 0, max: 7},
 }
 
-/** @typedef {{beat:number, duration:number, midi:number, role?:'R'}} StudioNote */
+/** @typedef {{beat:number, duration:number, midi:number, role?:'R', unpitched?:boolean, notationSplit?:number, tuplet?:3|5|6|7|9|11, tupletRest?:number, tupletPitches?:Array<number|null>}} StudioNote */
 
 /** @returns {(StudioNote[]|null)[]} */
 export function defaultDrumPatterns() {
@@ -48,6 +48,13 @@ export function decodeStudioStyle(json) {
   const {arrangement, melody, bass = [], bassAccent, bassTechniques} = JSON.parse(json)
   if (typeof arrangement !== 'string' ||
       !validNotes(melody, studioPitchRange.melody) ||
+      !melody.every(note => (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) && (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet))) ||
+      !melody.every(note => note.tupletPitches === undefined || (note.tuplet !== undefined &&
+        Array.isArray(note.tupletPitches) && note.tupletPitches.length === note.tuplet &&
+        note.tupletPitches.every(pitch => pitch === null || (Number.isInteger(pitch) &&
+          pitch >= studioPitchRange.melody.min && pitch <= studioPitchRange.melody.max)))) ||
+      !melody.every(note => note.unpitched === undefined || typeof note.unpitched === 'boolean') ||
+      !melody.every(note => note.notationSplit === undefined || (Number.isFinite(note.notationSplit) && note.notationSplit > 0 && note.notationSplit < note.duration)) ||
       !validNotes(bass, studioPitchRange.bass) ||
       !bass.every(note => note.role === undefined || note.role === 'R') ||
       (bassTechniques !== undefined && (!bassTechniques || typeof bassTechniques !== 'object' || Array.isArray(bassTechniques) ||

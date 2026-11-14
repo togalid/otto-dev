@@ -107,29 +107,9 @@ if (melodyModeField) melodyTopRow.append(melodyModeField)
 const melodyChoices = document.createElement('div')
 melodyChoices.className = 'melody-choice-row'
 melodyChoices.append(melodyVoiceLabel)
-const notation = document.querySelector('#notation')
-if (notation) {
-  const melodyNotation = /** @type {HTMLFieldSetElement} */ (notation.cloneNode(true))
-  melodyNotation.removeAttribute('id')
-  melodyNotation.classList.add('melody-notation')
-  melodyNotation.querySelectorAll('input').forEach(input => { input.name = 'melody-notation' })
-  const sync = () => {
-    const selected = /** @type {HTMLInputElement | null} */ (notation.querySelector('input:checked'))?.value
-    melodyNotation.querySelectorAll('input').forEach(input => { input.checked = input.value === selected })
-  }
-  melodyNotation.addEventListener('change', event => {
-    const target = event.target
-    if (!(target instanceof HTMLInputElement)) return
-    const matching = Array.from(notation.querySelectorAll('input')).find(input => input.value === target.value)
-    if (matching) { matching.checked = true; notation.dispatchEvent(new Event('change', {bubbles:true})) }
-  })
-  notation.addEventListener('change', sync)
-  sync()
-  melodyChoices.append(melodyNotation)
-  const pagination = document.createElement('div')
-  pagination.id = 'melody-score-pagination'
-  melodyChoices.append(pagination)
-}
+const pagination = document.createElement('div')
+pagination.id = 'melody-score-pagination'
+melodyChoices.append(pagination)
 const melodyStyleField = melodyLabHost?.querySelector('.otto-style-choice')
 if (melodyStyleField) melodyChoices.append(melodyStyleField)
 for (const [field, kind] of /** @type {const} */ ([[melodyVoiceLabel, 'tone'], [melodyStyleField, 'advanced']])) {

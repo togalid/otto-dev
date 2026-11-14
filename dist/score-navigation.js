@@ -242,7 +242,7 @@ export function scoreEighthGroups(notes) {
 /** @param {readonly {beat:number, length:number, midi:number}[]} notes */
 export function scoreRhythmGroups(notes) {
   const groups = scoreEighthGroups(notes)
-  const isBeamable = (/** @type {number} */ length) => length === .25 || length === .5 || length === .75
+  const isBeamable = (/** @type {number} */ length) => [.125, .1875, .25, .375, .5, .75].includes(length)
   for (let index = 0; index < notes.length;) {
     const first = notes[index]
     if (!isBeamable(first.length)) { index++; continue }
@@ -253,24 +253,26 @@ export function scoreRhythmGroups(notes) {
            notes[index].beat === notes[index - 1].beat + notes[index - 1].length) {
       group.push(index++)
     }
-    if (group.length > 1 && group.some(i => notes[i].length === .25)) groups.push(group)
+    if (group.length > 1 && group.some(i => notes[i].length <= .375)) groups.push(group)
   }
   return groups
 }
 
-/** @param {{midi:number, duration:number, beam?:boolean, staccato?:boolean, dotY?:number, ledger?:boolean, ledgerOffsets?:number[], stemDown?:boolean, stemLength?:number}} props */
-export function tutorialPitchSymbol({midi,duration,beam=false,staccato=false,dotY=15,ledger=midi===60,ledgerOffsets,stemDown,stemLength=17}) {
+/** @param {{midi:number, duration:number, beam?:boolean, staccato?:boolean, dotY?:number, ledger?:boolean, ledgerOffsets?:number[], stemDown?:boolean, stemLength?:number, headScale?:number, unpitched?:boolean}} props */
+export function tutorialPitchSymbol({midi,duration,beam=false,staccato=false,dotY=15,ledger=midi===60,ledgerOffsets,stemDown,stemLength=17,headScale=1,unpitched=false}) {
   const down = stemDown ?? scoreStemDown(midi)
-  return h('span',{class:'tutorial-slide-symbol','data-ledger':!ledgerOffsets && ledger ? '' : undefined}, [
+  const headX = 5 + (down ? -1 : 1) * 4 * (1 - headScale)
+  return h('span',{class:['tutorial-slide-symbol', {'score-unpitched':unpitched}],'data-ledger':!ledgerOffsets && ledger ? '' : undefined}, [
     ...(ledgerOffsets ?? []).map(offset => h('span',{class:'score-ledger',style:{top:`calc(var(--tutorial-notehead-offset) + ${offset * 3}px * var(--tutorial-staff-scale))`}})),
     h('svg',{class:'tutorial-note-symbol',viewBox:'0 0 16 24','aria-hidden':'true'},[
-      h('ellipse',{cx:5,cy:19,rx:4,ry:2.8,transform:`rotate(${midi >= 62 ? -28 : -18} 5 19)`,fill:duration >= 2 ? 'none' : 'currentColor',stroke:'currentColor','stroke-width':1.5}),
+      h('ellipse',{cx:headX,cy:19,rx:4 * headScale,ry:2.8 * headScale,transform:`rotate(${midi >= 62 ? -28 : -18} ${headX} 19)`,fill:duration >= 2 ? 'none' : 'currentColor',stroke:'currentColor','stroke-width':1.5 * headScale}),
       duration < 4 ? h('path',{d:down ? `M1.2 19V${19 + stemLength}` : `M8.8 19V${19 - stemLength}`,fill:'none',stroke:'currentColor','stroke-width':1.5}) : null,
       !beam && duration <= .75 ? h('path',{d:down ? 'M1.2 36c1.4 -2.4 5 -3 4.2 -7' : 'M9 2c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
       duration < .5 && !staccato && !beam ? h('path',{d:down ? 'M1.2 32c1.4 -2.4 5 -3 4.2 -7' : 'M9 6c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
-      duration === .125 && !staccato && !beam ? h('path',{d:down ? 'M1.2 28c1.4 -2.4 5 -3 4.2 -7' : 'M9 10c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
+      duration <= .1875 && !staccato && !beam ? h('path',{d:down ? 'M1.2 28c1.4 -2.4 5 -3 4.2 -7' : 'M9 10c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
+      duration <= .0625 && !staccato && !beam ? h('path',{d:down ? 'M1.2 24c1.4 -2.4 5 -3 4.2 -7' : 'M9 14c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
       staccato ? h('circle',{cx:5,cy:25,r:1.3,fill:'currentColor'}) : null,
-      (duration === 1.5 || duration === .75 || duration === .375 || duration === 3) ? h('circle',{cx:13,cy:dotY,r:1.3,fill:'currentColor'}) : null,
+      (duration === 1.5 || duration === .75 || duration === .375 || duration === .1875 || duration === 3) ? h('circle',{cx:13,cy:dotY,r:1.3,fill:'currentColor'}) : null,
     ])])
 }
 

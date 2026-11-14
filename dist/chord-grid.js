@@ -7,11 +7,44 @@ const Teleport = Reflect.get(Vue, 'Teleport')
 
 /** @param {{label:string, id?:string, onChange:(input:HTMLInputElement)=>void}} options */
 export function scoreTempoInput({label, id, onChange}) {
+  /** @param {PointerEvent} event */
+  const startTempoDrag = event => {
+    if (id !== 'section-tempo-value' || !event.isPrimary || event.button !== 0) return
+    const input = /** @type {HTMLInputElement} */ (event.currentTarget)
+    const startY = event.clientY
+    const startValue = input.valueAsNumber
+    if (!Number.isFinite(startValue)) return
+    let dragging = false
+    /** @param {PointerEvent} move */
+    const onMove = move => {
+      if (move.pointerId !== event.pointerId) return
+      const distance = startY - move.clientY
+      if (!dragging && Math.abs(distance) < 4) return
+      dragging = true
+      move.preventDefault()
+      const value = Math.max(40, Math.min(200, Math.round(startValue + distance * .5)))
+      if (input.valueAsNumber === value) return
+      input.value = String(value)
+      onChange(input)
+    }
+    /** @param {PointerEvent} end */
+    const onEnd = end => {
+      if (end.pointerId !== event.pointerId) return
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onEnd)
+      window.removeEventListener('pointercancel', onEnd)
+      if (dragging) input.blur()
+    }
+    window.addEventListener('pointermove', onMove, {passive:false})
+    window.addEventListener('pointerup', onEnd)
+    window.addEventListener('pointercancel', onEnd)
+  }
   return h('label', {class:'score-bar-tempo-label'}, [
     h('span', {'aria-hidden':'true'}, '♪'),
     h('input', {
       id, type:'number', min:40, max:200, step:0.1, inputmode:'decimal',
       class:'score-bar-tempo', 'aria-label':label,
+      onPointerdown:startTempoDrag,
       onChange:(/** @type {Event} */ event)=>onChange(/** @type {HTMLInputElement} */ (event.currentTarget)),
       onKeydown:(/** @type {KeyboardEvent} */ event)=>{
         if (event.key === 'Enter') /** @type {HTMLInputElement} */ (event.currentTarget).blur()

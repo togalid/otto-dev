@@ -17,7 +17,6 @@ export const routes = new Map([
   ['/melody-arrange.js', ['melody-arrange.js', 'text/javascript']],
   ['/connect-sky-demo.mid', ['connect-sky-demo.mid', 'audio/midi']],
   ['/song-session.js', ['song-session.js', 'text/javascript']],
-  ['/otto-session-demo.mp3', ['otto-session-demo.mp3', 'audio/mpeg']],
   ...['mode-tutorial.svg','mode-free.svg','mode-song.svg'].map(file => [`/${file}`, [file, 'image/svg+xml']]),
   ['/selection-browser.css', ['selection-browser.css', 'text/css']],
   ...['tutorial.js', 'tutorial-view.js', 'drum-tutorial.js'].map(file => [`/${file}`, [file, 'text/javascript']]),

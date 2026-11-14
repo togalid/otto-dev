@@ -63,17 +63,12 @@ test('local drum kits are discovered on each request and reject unsafe files', a
 })
 
 
-test('bundled kit is served without access to the local source directory', async () => {
-  const kit = bundledDrumKits.find(item => item.id === '04_Microhouse')
-  assert.ok(kit)
-  assert.equal(kit.samples.length, 8)
+test('removed audio is absent from the bundled list and static routes', async () => {
+  assert.ok(!bundledDrumKits.some(kit => kit.id === '04_Microhouse'))
   const serve = createStaticHandler()
-  for (const sample of kit.samples) {
+  for (const url of ['/otto-session-demo.mp3', '/samples/04_Microhouse/68_Kick_SP_06.wav']) {
     const res = response()
-    const url = `/samples/${encodeURIComponent(kit.id)}/${encodeURIComponent(sample.file)}`
     await serve({url, method:'GET', headers:{}}, res)
-    assert.equal(res.status, 200)
-    assert.equal(res.body.toString('ascii', 0, 4), 'RIFF')
-    assert.equal(res.body.toString('ascii', 8, 12), 'WAVE')
+    assert.notEqual(res.status, 200)
   }
 })

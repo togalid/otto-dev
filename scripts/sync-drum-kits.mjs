@@ -1,10 +1,10 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { discoverDrumKits } from '../server/drum-kits.mjs'
 
-const source = process.argv[2] ?? join(homedir(), 'Desktop', 'Otto用素材', '電子ドラムサンプル')
+const source = process.argv[2]
+if (!source) throw new Error('再配布できるWAVだけを含むフォルダを引数に指定してください。')
 const destination = fileURLToPath(new URL('../dist/samples/', import.meta.url))
 const manifest = fileURLToPath(new URL('../dist/drum-kit-manifest.js', import.meta.url))
 const kits = await discoverDrumKits(source)

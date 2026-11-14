@@ -436,6 +436,7 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   /** @param {string} label @param {()=>void} select */
   const liveChoice = (label, select) => h('button', {type:'button', onClick:select}, label)
   createApp({render: () => {
+    if (!songSession.hasTrack) return h('p', 'ライブ用の曲は準備中です。')
     if (liveStep.value === 3) return [
       h('p', playMode.value === '自分で弾く' ? playMode.value : `${playMode.value}（試作では自由演奏）`),
       liveChoice('選び直す', () => {
@@ -445,7 +446,7 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
       }),
     ]
     const title = ['曲を選ぶ', '遊び方を選ぶ', '楽器を選ぶ'][liveStep.value]
-    const choices = liveStep.value === 0 ? [liveChoice('Otto体験用（ベース抜き）', () => {liveStep.value = 1})]
+    const choices = liveStep.value === 0 ? [liveChoice('ライブ用の曲', () => {liveStep.value = 1})]
       : liveStep.value === 1 ? playModes.map(mode => liveChoice(mode, () => {
         playMode.value = mode
         liveStep.value = 2
@@ -497,7 +498,7 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   const modeHost = menu.querySelector('#mode-selection')
   if (modeHost) mountSelectionStage(modeHost, [
     {id:'categories',title:'チュートリアル',subtitle:'お手本に合わせてチャレンジ',description:'聴いて、まねして、ひとつずつ。楽器を選んでリズムの冒険へ。',badge:'はじめてでも大丈夫',icon:'keys',image:'./mode-tutorial.svg'},
-    {id:'song-session',title:'ライブ',subtitle:'曲に合わせて演奏',description:'デモ曲に合わせて演奏しよう。ベースは譜面を見ながら練習できるよ。',badge:'ベータ',icon:'session',image:'./mode-song.svg'},
+    {id:'song-session',title:'ライブ',subtitle:'曲に合わせて演奏',description:'ライブ用の曲は準備中です。',badge:'ベータ',icon:'session',image:'./mode-song.svg'},
     {id:'free',title:'スタジオ',subtitle:'自由に作曲・演奏',description:'音色や伴奏にこだわって、自由に作曲・演奏を楽しもう。',badge:'じっくり音楽づくり',icon:'session',image:'./mode-free.svg'},
   ], mode => open(mode))
   const categoryHost = categories.querySelector('.category-selection')

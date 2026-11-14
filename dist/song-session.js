@@ -4,50 +4,22 @@ import { capturePianoPointer, pianoKey, pianoKeyAtPointer, pianoNotes, pianoWhit
 import { DrumSynth } from './rhythm.js'
 import { octaveControl } from './part-steppers.js'
 
-// Bass MIDI transcription: [start tick, duration in ticks, MIDI pitch].
-const bassNotes = [
-  [74880, 236, 49],
-  [75120, 236, 49],
-  [75360, 236, 49],
-  [75600, 236, 49],
-  [75840, 236, 49],
-  [76080, 236, 49],
-  [76320, 236, 49],
-  [76560, 236, 49],
-  [76800, 236, 51],
-  [77040, 236, 51],
-  [77280, 236, 51],
-  [77520, 236, 51],
-  [77760, 236, 51],
-  [78000, 236, 51],
-  [78240, 236, 51],
-  [78480, 236, 49],
-  [78720, 236, 48],
-  [78960, 236, 48],
-  [79200, 236, 48],
-  [79440, 236, 48],
-  [79680, 236, 48],
-  [79920, 236, 48],
-  [80160, 236, 48],
-  [80400, 236, 48],
-  [80640, 236, 53],
-  [81120, 236, 52],
-  [81600, 236, 51],
-  [82080, 236, 50],
-]
+/** @type {[number, number, number][]} */
+const bassNotes = []
+
 const ticksPerBeat = 480
 const bpm = 123
-const firstTick = 74880
+const firstTick = 0
 const beatsPerBar = 4
 const barTicks = ticksPerBeat * beatsPerBar
 const loopTicks = barTicks * 4
 const hitWindow = 0.12
 
 
-/** @param {HTMLElement} host */
-export function mountSongSession(host) {
+/** @param {HTMLElement} host @param {string} [trackUrl] */
+export function mountSongSession(host, trackUrl) {
   const audio = document.createElement('audio')
-  audio.src = new URL('./otto-session-demo.mp3', import.meta.url).href
+  if (trackUrl) audio.src = trackUrl
   audio.loop = true
   audio.preload = 'none'
   const playing = ref(false)
@@ -117,6 +89,7 @@ export function mountSongSession(host) {
   }
 
   async function togglePlayback() {
+    if (!trackUrl) return
     if (!audio.paused || counting.value) { stop(); return }
     const request = ++generation
     error.value = ''
@@ -331,6 +304,7 @@ export function mountSongSession(host) {
 
   return {
     stop,
+    hasTrack: Boolean(trackUrl),
     togglePlayback,
     selectPart,
     parts,

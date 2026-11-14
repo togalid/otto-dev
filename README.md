@@ -2,7 +2,7 @@
 
 ローカルで動くブラウザ音楽ツール。親ディレクトリの自由研究／Tauriアプリとは独立しています。
 
-作者は **そそろ**（GitHub: [togalid](https://github.com/togalid)）です。[公式リポジトリ](https://github.com/togalid/otto-app)
+作者は **そそろ**（GitHub: [togalid](https://github.com/togalid)）です。[公式リポジトリ](https://github.com/togalid/otto)
 
 © 2026 そそろ。Otto独自コードの権利を留保し、再利用は個別に許可します。[利用条件](LICENSE)
 

@@ -392,7 +392,7 @@ test('a half note entered on beat four displays tied quarter notes and stays one
     const bassHost = document.createElement('section')
     document.body.append(bassHost)
     const changedHarmony = ref(false)
-    const bassEditor = mountMelodyEditor(bassHost, {empty:true, part:'bass', defaultKeyboardOctaves:2, barCount:()=>8, togglePlayback() {}, rootForBeat:beat=>changedHarmony.value ? (beat < 2 ? 5 : beat < 16 ? 7 : 9) : beat < 4 ? 0 : 1})
+    const bassEditor = mountMelodyEditor(bassHost, {empty:true, part:'bass', rhythmPalette:true, defaultKeyboardOctaves:2, barCount:()=>8, togglePlayback() {}, rootForBeat:beat=>changedHarmony.value ? (beat < 2 ? 5 : beat < 16 ? 7 : 9) : beat < 4 ? 0 : 1})
     try {
       assert.deepEqual(bassEditor.getNotes(), [])
       bassHost.querySelector('[aria-label="ベース入力"]').click()
@@ -470,6 +470,16 @@ test('a half note entered on beat four displays tied quarter notes and stays one
       bassEditor.midiAttack(61)
       await nextTick()
       assert.deepEqual(bassEditor.getNotes().map(note => note.midi), [28, 60])
+      bassEditor.setNotes([])
+      await nextTick()
+      bassHost.querySelector('[aria-label="1小節目 1拍から入力"]').click()
+      await nextTick()
+      bassHost.querySelector('[aria-label="タタ"]').click()
+      await nextTick()
+      assert.deepEqual(bassEditor.getNotes().map(({beat,duration,role}) => [beat,duration,role]), [[0,.5,'R'],[.5,.5,'R']])
+      changedHarmony.value = true
+      assert.deepEqual(bassEditor.getPlaybackNotes().map(note => note.midi), [41,41])
+
     } finally {
       bassEditor.destroy()
     }

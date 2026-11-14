@@ -46,17 +46,18 @@ export function decodeStudioAccompaniment(value) {
 /** @param {string} json */
 export function decodeStudioStyle(json) {
   const {arrangement, melody, bass = [], bassAccent, bassTechniques} = JSON.parse(json)
+  const validRhythm = (/** @type {StudioNote} */ note, /** @type {{min:number,max:number}} */ range) =>
+    (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) &&
+    (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet)) &&
+    (note.tupletPitches === undefined || (note.tuplet !== undefined &&
+      Array.isArray(note.tupletPitches) && note.tupletPitches.length === note.tuplet &&
+      note.tupletPitches.every(pitch => pitch === null || (Number.isInteger(pitch) && pitch >= range.min && pitch <= range.max)))) &&
+    (note.notationSplit === undefined || (Number.isFinite(note.notationSplit) && note.notationSplit > 0 && note.notationSplit < note.duration))
   if (typeof arrangement !== 'string' ||
       !validNotes(melody, studioPitchRange.melody) ||
-      !melody.every(note => (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) && (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet))) ||
-      !melody.every(note => note.tupletPitches === undefined || (note.tuplet !== undefined &&
-        Array.isArray(note.tupletPitches) && note.tupletPitches.length === note.tuplet &&
-        note.tupletPitches.every(pitch => pitch === null || (Number.isInteger(pitch) &&
-          pitch >= studioPitchRange.melody.min && pitch <= studioPitchRange.melody.max)))) ||
-      !melody.every(note => note.unpitched === undefined || typeof note.unpitched === 'boolean') ||
-      !melody.every(note => note.notationSplit === undefined || (Number.isFinite(note.notationSplit) && note.notationSplit > 0 && note.notationSplit < note.duration)) ||
+      !melody.every(note => validRhythm(note, studioPitchRange.melody) && (note.unpitched === undefined || typeof note.unpitched === 'boolean')) ||
       !validNotes(bass, studioPitchRange.bass) ||
-      !bass.every(note => note.role === undefined || note.role === 'R') ||
+      !bass.every(note => validRhythm(note, studioPitchRange.bass) && (note.role === undefined || note.role === 'R')) ||
       (bassTechniques !== undefined && (!bassTechniques || typeof bassTechniques !== 'object' || Array.isArray(bassTechniques) ||
         !Object.entries(bassTechniques).every(([page, technique]) => /^(0|[1-9][0-9]{0,2})$/.test(page) &&
           ['none','previous','straight8','straight4','straight16','offbeat','support_hold','custom'].includes(typeof technique === 'string' ? technique : '') &&

@@ -4707,7 +4707,7 @@ main:not([data-mixer-part='chord']) #backing-score-pagination { display:none; }
 .arrange-rhythm-preview:not(.arrange-tuplet-preview) { transform:translateY(calc(-50% - 8px)); }
 .arrange-rhythm-preview .arrange-rhythm-icon { display:block; width:16px; height:22px; }
 .arrange-rhythm-preview-rest { background:rgba(110, 110, 110, .2); }
-:is(#detail-melody, .mixer-quick-edit) .studio-melody-editor .arrange-score-and-rhythms .arrange-score {
+:is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor .arrange-score-and-rhythms .arrange-score {
   margin-inline: 0;
 }
 
@@ -4717,6 +4717,13 @@ main:not([data-mixer-part='chord']) #backing-score-pagination { display:none; }
 .arrange-preview-tie { position:absolute; left:9px; top:25px; height:5px; border-bottom:1.5px solid currentColor; border-radius:0 0 50% 50%; pointer-events:none; }
 
 .arrange-rhythm-toolbar { display:flex; align-items:flex-start; flex-wrap:wrap; gap:8px; }
+.arrange-rhythm-toolbar > button.melody-deep-toggle {
+  box-sizing:border-box;
+  min-height:32px;
+  padding:0 10px;
+  font-size:12px;
+  line-height:normal;
+}
 .arrange-rhythm-toolbar .melody-deep-toggle[aria-pressed="true"] { color:var(--oto-key); background:var(--oto-secondary); }
 .arrange-tuplet-content { position:absolute; inset:0 8px 0 0; overflow:visible !important; }
 .arrange-tuplet-symbol { position:absolute; top:0; bottom:0; overflow:visible !important; }

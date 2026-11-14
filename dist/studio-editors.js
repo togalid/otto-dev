@@ -91,6 +91,8 @@ export function mountStudioEditors({
     const bassEditor = mountMelodyEditor(bassHost, {
       ...editorOptions,
       part:'bass',
+      rhythmPalette:true,
+      rhythmNotationSpacing:30,
       paginationTarget:'#bass-score-pagination',
       previewBass,
       rootForBeat:beat => {

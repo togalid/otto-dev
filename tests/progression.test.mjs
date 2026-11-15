@@ -1043,6 +1043,31 @@ test('shuffle delays eighth-note offbeats for every Studio part', () => {
   }
 })
 
+test('backing rhythm follows the chord at each attack and preserves existing pitched notes', () => {
+  const {player, calls} = fixture()
+  player.nextTime = 0
+  const notes = [
+    {beat:0, duration:1, midi:67, velocity:.8, unpitched:true},
+    {beat:2, duration:1, midi:67, velocity:.8, unpitched:true},
+    {beat:3, duration:1, midi:72, velocity:.8},
+  ]
+  player.scheduleStudioAccompaniment(notes, 0, 4, 1, false, beat => beat < 2 ? [60,64,67] : [57,60,64])
+  assert.deepEqual(calls.map(call => call[0]), [[60,64,67], [57,60,64], [72]])
+})
+
+test('backing techniques schedule chord tones in the selected order', () => {
+  const {player, calls} = fixture()
+  player.nextTime = 0
+  const chord = () => [60,64,67]
+  for (const [technique, expected] of [['hold',[60,64,67]], ['strumUp',[67,64,60]], ['strumDown',[60,64,67]], ['arpeggio',[60,64,67]], ['arpeggioDown',[67,64,60]]]) {
+    calls.length = 0
+    player.scheduleStudioAccompaniment([{beat:0,duration:1,midi:67,velocity:.8,unpitched:true,backingTechnique:technique}], 0, 4, 1, false, chord)
+    assert.deepEqual(calls.flatMap(call => call[0]), expected)
+    if (technique.startsWith('arpeggio')) assert.deepEqual(calls.map(call => [call[1], call[2]]), [[0,.25],[.25,.25],[.5,.5]])
+    if (technique.startsWith('strum')) assert.equal(calls[1][1] - calls[0][1], .065)
+  }
+})
+
 test('unpitched Studio melody uses a noise hit at the scheduled rhythm position', () => {
   const {player} = fixture()
   const hits = [], notes = []

@@ -37,8 +37,10 @@ export function chordWeights(notes, chord, key) {
 /** @typedef {{cutoff?:number,resonance?:number,amp:Partial<EnvelopeSettings>,filter:EnvelopeSettings & {amount:number}}} ToneSettings */
 
 /** Expressive voice used independently by chord polyphony and the monophonic melody.
- * @param {any} Tone @param {string} id @param {() => Partial<EnvelopeSettings>} [ampOverrides] */
-export function createTimbreVoice(Tone, id, ampOverrides) {
+ * @param {any} Tone @param {string} id @param {() => Partial<EnvelopeSettings>} [ampOverrides]
+ * @param {() => ToneSettings["filter"]} [filterOverrides]
+ * @param {() => number|undefined} [fmOverride] */
+export function createTimbreVoice(Tone, id, ampOverrides, filterOverrides, fmOverride) {
   const profile = timbreProfile(id)
   const Base = profile.fm ? Tone.FMSynth : Tone.MonoSynth
   return class ExpressiveVoice extends Base {
@@ -50,12 +52,19 @@ export function createTimbreVoice(Tone, id, ampOverrides) {
       const expression = voiceExpression(id, midi, velocity)
       this.envelope.set({...expression.envelope, ...ampOverrides?.()})
       if (profile.fm) {
-        this.modulationIndex.value = (/** @type {any} */ (this)).fmAmountOverride ?? expression.modulationIndex
+        this.modulationIndex.value = (/** @type {any} */ (this)).fmAmountOverride ?? fmOverride?.() ?? expression.modulationIndex
         this.modulationEnvelope.decay = expression.transientDecay
       } else {
         this.filterEnvelope.baseFrequency = expression.baseFrequency
         this.filterEnvelope.octaves = expression.octaves
         this.filterEnvelope.decay = expression.transientDecay
+        const filter = filterOverrides?.()
+        if (filter) {
+          const {attack, decay, sustain, release, amount} = filter
+          this.filterEnvelope.set(amount > 0
+            ? {attack, decay, sustain, release, octaves:amount}
+            : {attack:expression.envelope.attack, decay:expression.transientDecay, sustain:.12, release:expression.envelope.release})
+        }
       }
       return super.triggerAttack(note, time, velocity)
     }
@@ -282,7 +291,8 @@ export class Instrument {
             release: recipe.release,
           },
       }
-      const Voice = createTimbreVoice(Tone, this.timbre, () => this.toneSettings.amp)
+      const Voice = createTimbreVoice(Tone, this.timbre, () => this.toneSettings.amp,
+        this.meterPart === 'chord' ? () => this.toneSettings.filter : undefined, () => this.fmAmount)
       if (this.toneSettings.resonance !== undefined) this.filter.Q.value = this.toneSettings.resonance
       if (this.timbre.startsWith('lead-')) {
         this.synth = new Voice({...options, portamento:0.025}).connect(this.filter)

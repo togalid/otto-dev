@@ -1150,9 +1150,11 @@ header { min-height: 60px; }
 .settings-options button:hover { background: var(--oto-key-low); }
 .settings-credits {
   padding:8px 12px;
+  text-underline-offset:2px;
+}
+.settings-credits, .home-credits {
   color:var(--oto-display-ink);
   font-size:12px;
-  text-underline-offset:2px;
 }
 .settings-credits:focus-visible { outline:2px solid var(--oto-secondary); }
 
@@ -3438,12 +3440,12 @@ body[data-app-mode='tutorial'] > .shell,
 .drum-guide-row [data-note] { background:var(--oto-key); border-radius:5px; }
 .drum-guide-row [data-hit] { background:#f7db63; color:#292e29; box-shadow:inset 0 0 0 1px #bca74f; }
 .drum-pad-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:8px; touch-action:none; }
-:is(.drum-tutorial, .accompaniment-play) .drum-tutorial-pad { appearance:none; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; min-height:118px; padding:12px 4px; border:0; border-radius:7px; background:var(--oto-key); color:var(--oto-ink); box-shadow:var(--oto-raised); font:inherit; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
-:is(.drum-tutorial, .accompaniment-play) .drum-tutorial-pad:focus-visible { outline:2px solid var(--oto-accent); outline-offset:3px; }
+:is(.drum-tutorial, .accompaniment-play, .arrange-bass-pads, .arrange-backing-pads) .drum-tutorial-pad { appearance:none; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; min-height:118px; padding:12px 4px; border:0; border-radius:7px; background:var(--oto-key); color:var(--oto-ink); box-shadow:var(--oto-raised); font:inherit; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
+:is(.drum-tutorial, .accompaniment-play, .arrange-bass-pads) .drum-tutorial-pad:focus-visible { outline:2px solid var(--oto-accent); outline-offset:3px; }
 .drum-tutorial-pad small { font-size:12px; }
 .drum-tutorial-pad strong { font-size:16px; }
 .drum-tutorial-pad kbd { font:inherit; font-size:11px; opacity:.65; }
-:is(.drum-tutorial, .accompaniment-play) .drum-tutorial-pad[data-lit], :is(.drum-tutorial, .accompaniment-play) .drum-tutorial-pad:active { background:var(--oto-selection); box-shadow:var(--oto-recess); }
+:is(.drum-tutorial, .accompaniment-play, .arrange-bass-pads) .drum-tutorial-pad[data-lit], :is(.drum-tutorial, .accompaniment-play, .arrange-bass-pads) .drum-tutorial-pad:active { background:var(--oto-selection); box-shadow:var(--oto-recess); }
 .drum-pad-hint { font-size:12px; margin:0; text-align:center; }
 @media(max-width:600px) {
  .drum-lesson { gap:12px; min-height:calc(100svh - 24px); }
@@ -3576,6 +3578,17 @@ body[data-app-mode='tutorial'] > .shell,
 /* Title screen: the existing Otto mark and raised instrument keys. */
 #mode-menu { width:min(800px,calc(100% - 32px)); margin:clamp(16px,5vh,56px) auto; padding:24px clamp(20px,5vw,48px); overflow:hidden; }
 #mode-menu .mode-home-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.home-credits { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:4px 12px; margin:8px 0 0; }
+#mode-menu .home-credits button { min-height:44px; padding:0 4px; background:transparent; box-shadow:none; text-decoration:underline; text-underline-offset:2px; }
+#about-dialog h3 { margin:16px 0 4px; font-size:14px; }
+#about-dialog p { margin:0 0 8px; }
+#about-dialog .about-intro { font-size:14px; }
+.about-devices { display:grid; gap:8px; padding:0; margin:8px 0 16px; list-style:none; }
+.about-devices li { padding:8px 12px; border-radius:7px; background:var(--oto-key); font-size:13px; line-height:1.6; }
+.about-devices strong { display:block; }
+.about-details { margin-top:16px; font-size:13px; }
+.about-details summary { padding:8px 0; cursor:pointer; }
+#about-dialog a { color:var(--oto-display-ink); text-underline-offset:2px; }
 .home-stage { position:relative; text-align:center; padding:32px 0; }
 #mode-menu h1 { margin:0; display:grid; justify-items:center; gap:12px; }
 .home-logo { display:flex; align-items:center; font-size:clamp(90px,16vw,144px); font-weight:900; letter-spacing:-.07em; line-height:1; }
@@ -4540,15 +4553,19 @@ main:not([data-mixer-part='chord']) #backing-score-pagination { display:none; }
   min-width:22px;
   padding:0;
   border:0;
-  border-radius:6px;
-  background:transparent;
+  border-radius:3px;
+  background:color-mix(in srgb, var(--oto-ink) 5%, var(--oto-key));
   box-shadow:none;
   touch-action:manipulation;
 }
-.tutorial-screen .arrange-drum-grid .drum-step.beat-start { background:color-mix(in srgb, var(--oto-ink) 4%, transparent); }
-.tutorial-screen .arrange-drum-grid .drum-step.playing { background:color-mix(in srgb, var(--oto-secondary) 28%, var(--oto-key)); box-shadow:inset 0 0 0 1px var(--oto-secondary); }
-.tutorial-screen .arrange-drum-grid .drum-step:hover:not(:disabled):not(.playing) { background:var(--oto-selection); }
-.tutorial-screen .arrange-drum-grid .drum-step:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--oto-secondary); }
+.tutorial-screen .arrange-drum-grid .drum-step::before { content:none; }
+.tutorial-screen .arrange-drum-grid .drum-step.beat-start { background:color-mix(in srgb, var(--oto-ink) 12%, var(--oto-key)); }
+.tutorial-screen .arrange-drum-grid .drum-step[aria-pressed='true'] { background:var(--oto-secondary); }
+.tutorial-screen .arrange-drum-grid .drum-step.playing { box-shadow:inset 0 0 0 2px var(--oto-accent); }
+@media (hover:hover) {
+  .tutorial-screen .arrange-drum-grid .drum-step:hover:not(:disabled):not(.playing) { filter:brightness(.92); }
+}
+.tutorial-screen .arrange-drum-grid .drum-step:focus-visible { outline:2px solid var(--oto-ink); outline-offset:1px; }
 @media(max-width:600px) {
   .arrange-drum-grid { grid-template-columns:52px repeat(16, 30px); }
 }
@@ -4678,13 +4695,19 @@ main:not([data-mixer-part='chord']) #backing-score-pagination { display:none; }
 /* Studio melody rhythm palette */
 .score-unpitched .tutorial-note-symbol, .score-unpitched-tie { opacity:.45; }
 .arrange-page-with-copy { display:flex; align-items:center; gap:12px; }
-.arrange-page-with-copy > button { white-space:nowrap; }
+.arrange-page-with-copy > button.melody-deep-toggle { margin:0; flex:none; white-space:nowrap; }
+.arrange-page-with-copy > .tutorial-score-pagination { flex:none; }
+:is(.melody-choice-row, .accompaniment-choice-row):has(.arrange-page-with-copy) { row-gap:8px; }
 .arrange-page-with-copy > button:disabled { opacity:.5; cursor:default; }
 .arrange-score-and-rhythms { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px; align-items:start; }
 @media (max-width:700px) {
   .arrange-score-and-rhythms { grid-template-columns:minmax(0, 1fr); }
 }
 .arrange-rhythm-list { list-style:none; margin:0; padding:0; }
+.arrange-rhythm-gap-list { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); border-left:1px solid var(--rhythm-cell-border); border-top:1px solid var(--rhythm-cell-border); border-radius:7px; overflow:hidden; }
+.arrange-rhythm-list.arrange-rhythm-gap-list button { height:31px; min-height:0; padding:1px 8px; border-radius:0; border-right:1px solid var(--rhythm-cell-border); border-bottom:1px solid var(--rhythm-cell-border); box-shadow:inset 0 1px 0 #ffffffa6; background:linear-gradient(var(--oto-key), var(--oto-key-low)); }
+@media (hover:hover) { .arrange-rhythm-list.arrange-rhythm-gap-list button:hover:not(:disabled) { background:var(--oto-key-low); color:var(--oto-secondary); } }
+.arrange-rhythm-list.arrange-rhythm-gap-list button:focus-visible { background:var(--oto-key-low); color:var(--oto-secondary); }
 .arrange-rhythm-columns { width:240px; max-width:100%; --rhythm-cell-border:color-mix(in srgb, var(--oto-seam) 32%, transparent); }
 .arrange-rhythm-group-columns { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0; border-left:1px solid var(--rhythm-cell-border); border-top:1px solid var(--rhythm-cell-border); border-radius:7px; overflow:hidden; }
 :root .segmented-control.arrange-rhythm-scale { display:inline-flex; margin-bottom:12px; }
@@ -4714,7 +4737,7 @@ main:not([data-mixer-part='chord']) #backing-score-pagination { display:none; }
 .arrange-rhythm-preview:not(.arrange-tuplet-preview) { transform:translateY(calc(-50% - 8px)); }
 .arrange-rhythm-preview .arrange-rhythm-icon { display:block; width:16px; height:22px; }
 .arrange-rhythm-preview-rest { background:rgba(110, 110, 110, .2); }
-:is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor .arrange-score-and-rhythms .arrange-score {
+:is(#detail-melody, #detail-bass, [data-studio-part=backing], .mixer-quick-edit) .studio-melody-editor .arrange-score-and-rhythms .arrange-score {
   margin-inline: 0;
 }
 
@@ -4770,3 +4793,34 @@ main:not([data-mixer-part='chord']) #backing-score-pagination { display:none; }
   height:calc(var(--stem-extension) + 1px);
   background:currentColor;
 }
+.arrange-bass-bar-number {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  line-height: 24px;
+  font-size: 12px;
+  opacity: .6;
+}
+
+.studio-melody-editor .arrange-backing-first-chords { background:transparent; z-index:4; }
+.arrange-backing-technique-strip .arrange-backing-first-chord { position:absolute; left:28px; top:0; height:24px; line-height:24px; font-size:12px; font-weight:600; }
+.arrange-backing-technique-strip .arrange-bass-technique { left:82px; }
+
+main:not([data-mixer-part="chord"]) #backing-tone-button-host { display:none; }
+#backing-tone-button-host { align-self:end; }
+#backing-tone-settings:not([hidden]) { padding-block:8px; }
+
+:is(.arrange-bass-pads, .arrange-backing-pads) {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.tutorial-screen :is(.arrange-bass-pads, .arrange-backing-pads) .drum-tutorial-pad {
+  box-sizing:border-box;
+  flex:0 0 112px;
+  width:112px;
+  min-width:0;
+  min-height:76px;
+  font-size:16px;
+}
+:is(.arrange-bass-pads, .arrange-backing-pads) .drum-tutorial-pad:disabled { opacity:.45; cursor:default; }

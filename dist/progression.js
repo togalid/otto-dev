@@ -279,7 +279,7 @@ export class Progression {
   melody
   melodyPattern = ''
   presetMelody = false
-  /** @type {() => {beat:number,duration:number,midi:number,velocity:number,unpitched?:boolean,tuplet?:3|5|6|7|9|11}[] | undefined} */
+  /** @type {() => {beat:number,duration:number,midi:number,velocity:number,unpitched?:boolean,backingTechnique?:'hold'|'strumUp'|'strumDown'|'arpeggio'|'arpeggioDown',tuplet?:3|5|6|7|9|11}[] | undefined} */
   studioMelody = () => undefined
   /** @type {Progression['studioMelody']} */
   studioBass = () => undefined
@@ -375,8 +375,10 @@ export class Progression {
    * @param {NonNullable<ReturnType<Progression['studioMelody']>>} notes
    * @param {number} gridStart @param {number} gridEnd
    * @param {number} secondsPerGridBeat
+   * @param {boolean} [percussion]
+   * @param {(beat:number)=>number[]} [chordForBeat]
    */
-  scheduleStudioAccompaniment(notes, gridStart, gridEnd, secondsPerGridBeat, percussion = false) {
+  scheduleStudioAccompaniment(notes, gridStart, gridEnd, secondsPerGridBeat, percussion = false, chordForBeat) {
     const events = new Map()
     for (const note of notes) {
       if (note.beat < gridStart || note.beat >= gridEnd) continue
@@ -390,15 +392,30 @@ export class Progression {
         if (this.drums?.hitPadAt) this.drums.hitPadAt(note.midi, time, note.velocity, pitchOffset)
         else this.drums?.hitAt(sound, time, note.velocity, duration, pitch + pitchOffset, note.midi === 7)
       } else {
-        const key = `${note.beat}:${note.duration}`
+        const key = `${note.beat}:${note.duration}:${note.backingTechnique ?? ''}`
         const event = events.get(key)
-        if (event) event.notes.push(note.midi)
-        else events.set(key, {notes:[note.midi], time, duration:repeatedNoteDuration(notes, note, (to - from) * secondsPerGridBeat), velocity:note.velocity})
+        const pitches = note.unpitched && chordForBeat ? chordForBeat(note.beat) : [note.midi]
+        if (event) event.notes.push(...pitches)
+        else events.set(key, {notes:[...pitches], time, duration:repeatedNoteDuration(notes, note, (to - from) * secondsPerGridBeat), fullDuration:(to - from) * secondsPerGridBeat, velocity:note.velocity, technique:note.backingTechnique})
         if (event) event.duration = Math.min(event.duration, repeatedNoteDuration(notes, note, (to - from) * secondsPerGridBeat))
       }
     }
-    for (const {notes, time, duration, velocity} of events.values()) {
-      this.instrument.playAt(notes, time, duration, velocity)
+    for (const {notes, time, duration, fullDuration, velocity, technique} of events.values()) {
+      if (!technique || technique === 'hold') {
+        this.instrument.playAt(notes, time, duration, velocity)
+        continue
+      }
+      const arpeggio = technique === 'arpeggio' || technique === 'arpeggioDown'
+      const descending = technique === 'strumUp' || technique === 'arpeggioDown'
+      const ordered = [...notes].sort((a,b) => descending ? b - a : a - b)
+      const interval = arpeggio ? secondsPerGridBeat / this.beatsPerBar : Math.min(.065, fullDuration / Math.max(ordered.length, 1))
+      for (const [index, midi] of ordered.entries()) {
+        const remaining = fullDuration - interval * index
+        if (remaining <= 1e-9) break
+        const hasNext = index < ordered.length - 1 && remaining > interval + 1e-9
+        const noteDuration = arpeggio && hasNext ? interval : remaining
+        this.instrument.playAt([midi], time + interval * index, noteDuration, velocity / Math.sqrt(ordered.length))
+      }
     }
   }
 
@@ -458,7 +475,8 @@ export class Progression {
             studioNoteDuration((to - from) * secondsPerGridBeat), note.velocity)
         }
         if (this.accompanimentModes.chord !== 'manual') {
-          this.scheduleStudioAccompaniment(pickupTracks[2] ?? [], -4, 0, secondsPerGridBeat)
+          const section = this.songMode ? this.songSectionAt(0) : this.selectedSection
+          this.scheduleStudioAccompaniment(pickupTracks[2] ?? [], -4, 0, secondsPerGridBeat, false, () => this.notesForBar(this.sections[section].slots[0], 0, 0, section))
         }
         if (this.accompanimentModes.drums !== 'manual') {
           this.scheduleStudioAccompaniment(pickupTracks[3] ?? [], -4, 0, secondsPerGridBeat, true)
@@ -569,7 +587,7 @@ export class Progression {
       const gridEnd = (this.nextStep + 1) * 4
       const recordedBacking = this.studioBacking()
       if (recordedBacking !== undefined) {
-        if (chordMode !== 'manual') this.scheduleStudioAccompaniment(recordedBacking, gridStart, gridEnd, duration / 4)
+        if (chordMode !== 'manual') this.scheduleStudioAccompaniment(recordedBacking, gridStart, gridEnd, duration / 4, false, beat => chordAt((beat - this.nextStep * 4) * this.beatsPerBar / 4).notes)
       } else {
         for (const event of planBackingBar({
           changes, startBeat, beatsPerBar:this.beatsPerBar, bpm:this.bpm, duration,

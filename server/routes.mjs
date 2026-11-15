@@ -2,9 +2,7 @@ import { bundledDrumKits } from '../dist/drum-kit-manifest.js'
 
 // Explicit public files: server code, configuration, and user files are never exposed.
 export const routes = new Map([
-  ['/rhythm-table-test.html', ['rhythm-table-test.html', 'text/html']],
-  ['/rhythm-table-test.js', ['rhythm-table-test.js', 'text/javascript']],
-  ['/rhythm-table-test.css', ['rhythm-table-test.css', 'text/css']],
+  ['/studio-rhythm.js', ['studio-rhythm.js', 'text/javascript']],
   ['/drum-kit-manifest.js', ['drum-kit-manifest.js', 'text/javascript']],
   ...bundledDrumKits.flatMap(kit => kit.samples.map(sample => [
     `/samples/${encodeURIComponent(kit.id)}/${encodeURIComponent(sample.file)}`,
@@ -34,6 +32,7 @@ export const routes = new Map([
   ['/buddy.js', ['buddy.js', 'text/javascript']],
   ['/vendor/vue.runtime.esm-browser.prod.js', ['vendor/vue.runtime.esm-browser.prod.js', 'text/javascript']],
   ['/vendor/Bravura.otf', ['vendor/Bravura.otf', 'font/otf']],
+  ['/vendor/BRAVURA-LICENSE.txt', ['vendor/BRAVURA-LICENSE.txt', 'text/plain']],
   ['/vendor/VUE-LICENSE.txt', ['vendor/VUE-LICENSE.txt', 'text/plain']],
   ['/vendor/tone.js', ['vendor/tone.js', 'text/javascript']],
   ['/vendor/TONE-LICENSE.txt', ['vendor/TONE-LICENSE.txt', 'text/plain']],

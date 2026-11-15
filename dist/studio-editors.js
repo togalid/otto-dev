@@ -1,6 +1,6 @@
 import { melodyPresets } from './melody-presets.js'
 import { mountMelodyVoiceChoice } from './part-steppers.js'
-import { rootPitch } from './music.js'
+import { rootPitch, bassHarmonyNotes } from './music.js'
 
 /** @typedef {ReturnType<typeof import('./melody-arrange.js').mountMelodyEditor>} StudioEditor */
 /** @typedef {NonNullable<Parameters<typeof import('./melody-arrange.js').mountMelodyEditor>[1]>} EditorOptions */
@@ -52,6 +52,29 @@ export function mountStudioEditors({
           return {beat, position: beat * progression.chordBeatLength(bar), label: main + suffix}
         }).filter(change => change !== null)
       },
+      bassChordForBeat:beat => {
+        readChordRevision()
+        const bar = Math.max(0, Math.min(progression.barCount() - 1, Math.floor(beat / 4)))
+        const section = progression.songMode ? progression.songSectionAt(bar) : progression.selectedSection
+        const score = progression.sections[section]
+        let slot = Math.min(progression.chordBeatsForBar(bar) - 1, Math.floor(Math.max(0, beat - bar * 4) * progression.chordBeatsForBar(bar) / 4))
+        let chord = slot > 0 ? score.beatSlots[bar]?.[slot] : score.slots[bar]
+        while (!chord && slot > 0) { slot--; chord = slot > 0 ? score.beatSlots[bar]?.[slot] : score.slots[bar] }
+        return chord ? bassHarmonyNotes(chord, progression.keyForBar(bar, section)) : []
+      },
+      rootForBeat:beat => {
+        readChordRevision()
+        const bar = Math.max(0, Math.min(progression.barCount() - 1, Math.floor(beat / 4)))
+        const section = progression.songMode ? progression.songSectionAt(bar) : progression.selectedSection
+        const score = progression.sections[section]
+        let slot = Math.min(progression.chordBeatsForBar(bar) - 1, Math.floor(Math.max(0, beat - bar * 4) * progression.chordBeatsForBar(bar) / 4))
+        let chord = slot > 0 ? score.beatSlots[bar]?.[slot] : score.slots[bar]
+        while (!chord && slot > 0) {
+          slot--
+          chord = slot > 0 ? score.beatSlots[bar]?.[slot] : score.slots[bar]
+        }
+        return chord ? (rootPitch(chord) + progression.keyForBar(bar, section) + 12) % 12 : null
+      },
       togglePlayback,
     }
     const editor = mountMelodyEditor(studioMelodyHost, {...editorOptions, previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
@@ -67,7 +90,7 @@ export function mountStudioEditors({
       host.setAttribute('aria-label', label + 'を編集')
       document.querySelector('.studio-accompaniment-scores')?.append(host)
       const editor = mountMelodyEditor(host, {
-        ...editorOptions, part, paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
+        ...editorOptions, part, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
         keyForBar:part === 'drums' ? undefined : editorOptions.keyForBar,
       })
       onAccompanimentMounted(part, editor)
@@ -95,19 +118,7 @@ export function mountStudioEditors({
       rhythmNotationSpacing:30,
       paginationTarget:'#bass-score-pagination',
       previewBass,
-      rootForBeat:beat => {
-        readChordRevision()
-        const bar = Math.max(0, Math.min(progression.barCount() - 1, Math.floor(beat / 4)))
-        const section = progression.songMode ? progression.songSectionAt(bar) : progression.selectedSection
-        const score = progression.sections[section]
-        let slot = Math.min(progression.chordBeatsForBar(bar) - 1, Math.floor(Math.max(0, beat - bar * 4) * progression.chordBeatsForBar(bar) / 4))
-        let chord = slot > 0 ? score.beatSlots[bar]?.[slot] : score.slots[bar]
-        while (!chord && slot > 0) {
-          slot--
-          chord = slot > 0 ? score.beatSlots[bar]?.[slot] : score.slots[bar]
-        }
-        return chord ? (rootPitch(chord) + progression.keyForBar(bar, section) + 12) % 12 : null
-      },
+
     })
     bassEditor.initializeBass()
     onBassMounted(bassEditor)

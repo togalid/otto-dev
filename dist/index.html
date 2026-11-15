@@ -29,6 +29,10 @@
         <p class="home-invite">きいて、まねして、夢中になろう。</p>
       </div>
       <div id="mode-selection"></div>
+      <div class="home-credits">
+        <span>Otto © 2026 そそろ</span>
+        <button id="mode-about" type="button" aria-haspopup="dialog" aria-controls="about-dialog">Ottoの遊び方</button>
+      </div>
     </section>
     <section id="tutorial-menu" class="tutorial-screen" aria-label="チュートリアル" hidden>
     </section>
@@ -136,7 +140,8 @@
           <div class="accompaniment-settings" hidden>
             <div class="accompaniment-mode-host"></div>
           </div>
-          <div class="accompaniment-choice-row"><div class="mixer-quick-fields"></div><div id="drum-score-pagination"></div><div id="backing-score-pagination"></div></div>
+          <div class="accompaniment-choice-row"><div class="mixer-quick-fields"></div><div id="drum-score-pagination"></div><div id="backing-tone-button-host"></div><div id="backing-score-pagination"></div></div>
+          <div id="backing-tone-editor-host"></div>
           <div class="studio-accompaniment-scores"></div>
           <div class="studio-accompaniment-pads"></div>
         </section>
@@ -261,6 +266,34 @@
       </form>
     </dialog>
     <dialog id="song-dialog" class="appearance-dialog" aria-labelledby="song-title"></dialog>
+    <dialog id="about-dialog" class="appearance-dialog" aria-labelledby="about-title">
+      <form method="dialog" class="dialog-heading">
+        <h2 id="about-title">Ottoについて</h2>
+        <button class="dialog-close" type="submit" aria-label="閉じる" autofocus>×</button>
+      </form>
+      <p class="about-intro">Ottoは、鍵盤やパッドで音を鳴らして遊べる音楽アプリ。チュートリアルで弾いてみたり、ライブで曲に合わせたり、スタジオでフレーズを作ったりできます。</p>
+      <h3>どの端末で遊ぶ？</h3>
+      <ul class="about-devices">
+        <li><strong>スマホでも遊べるよ！</strong> スタジオは画面が狭め。まずはチュートリアルやライブから。</li>
+        <li><strong>タブレットはオススメ！</strong> 画面が広く、鍵盤やパッドをタッチで快適に操作できます。</li>
+        <li><strong>PCは超オススメ！</strong> スタジオでショートカットキーが使えて、編集がより快適に。</li>
+        <li><strong>PC＋MIDIキーボードは激オススメ！</strong> 鍵盤を弾きながら、打ち込みもチュートリアルも快適に遊べます。</li>
+      </ul>
+      <h3>演奏を始める</h3>
+      <p>メニューから遊び方を選び、「これであそぶ」を押します。画面の鍵盤やパッドでも演奏できます。MIDI鍵盤を使う場合は端末に接続し、メニューの「MIDI接続」を押して、ブラウザーが求めた場合はアクセスを許可してください。MIDI接続の可否は端末とブラウザーによって異なります。</p>
+      <p>音が鳴らない場合は、画面の鍵盤を一度押し、端末の音量や消音設定、音の出力先を確認してください。</p>
+      <details class="about-details">
+        <summary>動作確認済みの環境・データの扱い・クレジット</summary>
+        <h3>動作確認済みの環境</h3>
+        <p>Google Chromeで、Mac、iPad、iPhone、Google Pixelの動作を確認しています。WindowsとChrome以外のブラウザーは未確認です。</p>
+        <h3>音源と設定の扱い</h3>
+        <p>読み込んだ音源の通常再生とMIDI演奏は端末内で処理します。ローカル版のステム分離では、処理対象の音声を同じ端末上のOttoのローカルサーバーに送ります。</p>
+        <p>外観など一部の設定はブラウザーに保存されます。編成を残すには、スタジオの「設定保存／ロード」から「編成JSONを書き出す」を選び、端末に保存してください。同じ画面から読み戻せます。元の音源ファイルは別に保管してください。</p>
+        <h3>作者・クレジット</h3>
+        <p>制作・運営はそそろです。不具合や利用については<a href="https://github.com/togalid">作者のGitHubプロフィール</a>に掲載の連絡先へお問い合わせください。</p>
+        <p>同梱ライブラリと楽譜フォントのライセンスは、<a href="./vendor/VUE-LICENSE.txt">Vue（MIT）</a>、<a href="./vendor/TONE-LICENSE.txt">Tone.js（MIT）</a>、<a href="./vendor/BRAVURA-LICENSE.txt">Bravura（SIL OFL 1.1）</a>をご覧ください。</p>
+      </details>
+    </dialog>
     <dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title" aria-describedby="appearance-description"></dialog>
   </body>
 </html>

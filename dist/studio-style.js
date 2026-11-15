@@ -2,12 +2,12 @@ import { chordChoices } from './chord-harmony.js'
 
 export const studioPitchRange = {
   melody: {min: 53, max: 84},
-  bass: {min: 28, max: 60},
+  bass: {min: 24, max: 60},
   backing: {min: 24, max: 96},
   drums: {min: 0, max: 7},
 }
 
-/** @typedef {{beat:number, duration:number, midi:number, role?:'R', unpitched?:boolean, notationSplit?:number, tuplet?:3|5|6|7|9|11, tupletRest?:number, tupletPitches?:Array<number|null>}} StudioNote */
+/** @typedef {{beat:number, duration:number, midi:number, role?:'R', backingTechnique?:'hold'|'strumUp'|'strumDown'|'arpeggio'|'arpeggioDown', unpitched?:boolean, notationSplit?:number, tuplet?:3|5|6|7|9|11, tupletRest?:number, tupletPitches?:Array<number|null>}} StudioNote */
 
 /** @returns {(StudioNote[]|null)[]} */
 export function defaultDrumPatterns() {
@@ -29,10 +29,11 @@ function validNotes(notes, {min, max}) {
 /** @param {unknown} value */
 export function decodeStudioAccompaniment(value) {
   if (value === undefined) return {backing:[], drums:[]}
-  const {backing, drums, drumPatterns, drumAssignments, pickupChord} = /** @type {{backing?:unknown, drums?:unknown, drumPatterns?:unknown, drumAssignments?:unknown, pickupChord?:unknown}} */ (value ?? {})
+  const {backing, drums, drumPatterns, drumAssignments, pickupChord, backingTechniques} = /** @type {{backing?:unknown, drums?:unknown, drumPatterns?:unknown, drumAssignments?:unknown, pickupChord?:unknown, backingTechniques?:unknown}} */ (value ?? {})
   if (!validNotes(backing, studioPitchRange.backing) || !validNotes(drums, studioPitchRange.drums)) {
     throw new Error('Invalid Studio accompaniment')
   }
+  if (!backing.every(note => note.backingTechnique === undefined || ['hold','strumUp','strumDown','arpeggio','arpeggioDown'].includes(note.backingTechnique))) throw new Error('Invalid backing technique')
   if (drumPatterns !== undefined && (!Array.isArray(drumPatterns) || drumPatterns.length !== 4 ||
       !drumPatterns.every(pattern => pattern === null || validNotes(pattern, studioPitchRange.drums) &&
         pattern.every(note => note.beat >= 0 && note.beat < 4 && note.beat + note.duration <= 4)))) {
@@ -40,7 +41,10 @@ export function decodeStudioAccompaniment(value) {
   }
   if (drumAssignments !== undefined && (!Array.isArray(drumAssignments) || drumAssignments.length > 1000 || !drumAssignments.every(value => Number.isInteger(value) && value >= 0 && value < 4))) throw new Error('Invalid drum assignments')
   if (pickupChord !== undefined && pickupChord !== null && !chordChoices.some(({id}) => id === pickupChord)) throw new Error('Invalid pickup chord')
-  return {backing, drums, ...(pickupChord === undefined ? {} : {pickupChord:/** @type {string|null} */ (pickupChord)}), ...(drumPatterns === undefined ? {} : {drumPatterns}), ...(drumAssignments === undefined ? {} : {drumAssignments})}
+  if (backingTechniques !== undefined && (!backingTechniques || typeof backingTechniques !== 'object' || Array.isArray(backingTechniques) ||
+      !Object.entries(backingTechniques).every(([page, technique]) => /^(0|[1-9][0-9]{0,2})$/.test(page) &&
+        (['none','straight8','straight4','straight16','offbeat','support_hold','custom'].includes(String(technique)) && typeof technique === 'string' || technique === 'previous' && page !== '0')))) throw new Error('Invalid backing techniques')
+  return {backing, drums, ...(backingTechniques === undefined ? {} : {backingTechniques:/** @type {Record<number,string>} */ (backingTechniques)}), ...(pickupChord === undefined ? {} : {pickupChord:/** @type {string|null} */ (pickupChord)}), ...(drumPatterns === undefined ? {} : {drumPatterns}), ...(drumAssignments === undefined ? {} : {drumAssignments})}
 }
 
 /** @param {string} json */

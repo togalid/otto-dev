@@ -1,3 +1,4 @@
+import { instrumentToneEditor } from './buddy-view.js'
 import { bindSynthKnob } from './main-controls.js'
 import * as Vue from './vendor/vue.runtime.esm-browser.prod.js'
 const {createApp, h, ref} = Vue
@@ -48,6 +49,7 @@ export function mountQuickMixer({
   const quickAdvanced = new Set()
   const fieldsRevision = ref(0)
   const bassToneOpen = ref(false)
+  const backingToneOpen = ref(false)
   const filterDisplay = ref(0)
   const lfoPhase = ref(0)
   const ampNote = ref(/** @type {{time:number,duration:number,release:number,now:number}|null} */ (null))
@@ -338,6 +340,17 @@ export function mountQuickMixer({
         ]),
       ])
     })
+    if (playable === 'chord') {
+      const voice = progression.instrument
+      fields.push(h(Teleport, {to:'#backing-tone-button-host'}, [
+        h('button', {type:'button', class:'melody-deep-toggle', 'aria-controls':'backing-tone-settings',
+          'aria-expanded':String(backingToneOpen.value), onClick:()=>{backingToneOpen.value = !backingToneOpen.value}}, 'こだわる'),
+      ]))
+      fields.push(h(Teleport, {to:'#backing-tone-editor-host'}, [
+        h('section', {id:'backing-tone-settings', hidden:!backingToneOpen.value}, backingToneOpen.value
+          ? [instrumentToneEditor(voice, 'backing', apply=>{apply(voice); fieldsRevision.value++})] : []),
+      ]))
+    }
     if (playable === 'bass') {
       const settings = bass.toneSettings
       /** @param {string} label @param {number} value @param {number} min @param {number} max @param {number} step @param {string} unit @param {(value:number)=>void} change @param {boolean} [knob] */

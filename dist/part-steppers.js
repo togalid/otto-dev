@@ -161,7 +161,7 @@ export function mountAccompanimentPlay(part, initialMode, face, setMode, play, o
         drumPadState.value.status === 'loading' ? 'ドラム音色をロード中。まだ音は鳴りません。'
           : drumPadState.value.status === 'error' ? 'ドラム音色を読み込めませんでした。' : '')
       : part === 'chord'
-      ? h('iframe', { class: 'backing-chord-pads', title: 'バッキングのコードパッド', src: './chord-pad.html?embedded=1&backing=1', onLoad: onFrameLoad })
+      ? null
       : h('div', { class: 'accompaniment-pads', role: 'group', 'aria-label': '演奏パッド' },
         padOrder.map(index => h('button', { type: 'button', class: 'pad', 'data-pad-index': String(index), onClick: () => play(index) }, [h('span', labels[index])]))),
   ] })

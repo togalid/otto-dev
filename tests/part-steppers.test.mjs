@@ -71,15 +71,14 @@ test('drum sample names are classified by sound', () => {
   assert.equal(drumPadType('TearoutDnB_Perc_28_454.wav'), 'other')
 })
 
-test('backing iframe preserves the key synchronization load hook', () => {
+test('backing does not mount a chord Pad', () => {
   let loaded = 0
   const view = mountAccompanimentPlay('chord', 'manual', null, () => {}, () => {}, () => { loaded++ })
   assert.equal(view.element.querySelector('.talk-companion'), null)
   assert.equal(view.element.querySelector('[aria-label="プレイモード"]'), null)
   const frame = view.element.querySelector('iframe')
-  assert.equal(frame.getAttribute('src'), './chord-pad.html?embedded=1&backing=1')
-  frame.dispatchEvent(new Event('load'))
-  assert.equal(loaded, 1)
+  assert.equal(frame, null)
+  assert.equal(loaded, 0)
   view.unmount()
 })
 

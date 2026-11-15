@@ -146,6 +146,47 @@ export function mountBuddyLab(panel, {view,player,partner,lab,labMode,sessionMod
   document.addEventListener('melody-timbre-change', () => { toneRevision.value++ })
   /** @param {(voice:Instrument)=>void} apply */
   const eachVoice = apply => { apply(player); apply(partner); toneRevision.value++ }
+  const settingsOpen = ref('')
+  const detailToggle = (/** @type {string} */ kind, /** @type {string} */ label) => h('button', {
+    type:'button', class:'melody-deep-toggle', 'data-melody-detail':kind,
+    'aria-label':label+'にこだわる', 'aria-controls':'otto-'+kind+'-settings',
+    'aria-expanded':String(settingsOpen.value===kind),
+    onClick:()=>{settingsOpen.value=settingsOpen.value===kind?'':kind},
+  }, 'こだわる')
+  createApp({render:()=>{view.status;toneRevision.value;return [
+    h('div',{class:'part-choice-field otto-mode-field'},[
+      h('span',{'aria-hidden':'true'},'弾く人'),
+      h('fieldset',{class:'segmented-control otto-play-mode','aria-label':'弾く人'},[h('legend',{class:'sr-only'},'弾く人'),...[['manual','あなた'],['auto','Otto'],['session','セッション'],['preset','プリセット']].map(([value,label])=>h('label',[h('input',{type:'radio',name:'otto-lab-mode',value,checked:value==='session'?sessionMode.value:value==='auto'?labMode.value:value==='preset'?presetMode.value:!labMode.value&&!sessionMode.value&&!presetMode.value,onChange:()=>setPlayMode(value==='session'?'session':value==='auto'?'all-pc':value==='preset'?'preset':'all-you')}),h('span',label)]))]),
+    ]),
+    h('div',{class:'otto-style-choice part-choice-field'},[h('span','Ottoのプレイスタイル'),h('div',{class:'part-choice-picker'},[
+      h('select',{'aria-label':'Ottoのプレイスタイル',value:lab.value.playStyle??'craft',onChange:(/** @type {Event} */ e)=>update('playStyle',(/** @type {HTMLSelectElement} */(e.target)).value)},...playStyles.map(([value,label])=>h('option',{value},label))),
+      h('div',{class:'style-stepper part-choice-steps',role:'group','aria-label':'Ottoのプレイスタイルを切り替え'},[-1,1].map(direction=>h('button',{type:'button','aria-label':direction<0?'前のプレイスタイル':'次のプレイスタイル',disabled:playStyles.findIndex(([id])=>id===lab.value.playStyle)+direction<0||playStyles.findIndex(([id])=>id===lab.value.playStyle)+direction>=playStyles.length,onClick:()=>{const index=playStyles.findIndex(([id])=>id===lab.value.playStyle)+direction;if(playStyles[index])update('playStyle',playStyles[index][0])}},direction<0?'←':'→')))
+    ])]),
+    detailToggle('tone', '音色'),
+    detailToggle('advanced', 'プレイスタイル'),
+    h('section',{id:'otto-tone-settings',hidden:settingsOpen.value!=='tone'},[
+      instrumentToneEditor(player, 'melody', eachVoice),
+    ]),
+    h('div',{id:'otto-advanced-settings',hidden:settingsOpen.value!=='advanced'},[h('div',{class:'otto-lab'},[
+      ...groups.map(group=>h('section',{class:'otto-lab-group'},[h('h3',group.name),...group.toggles.map(([id,label])=>h('label',{class:'oto-checkbox'},[h('input',{type:'checkbox',checked:Reflect.get(lab.value,id),onChange:(/** @type {Event} */ e)=>update(id,(/** @type {HTMLInputElement} */(e.target)).checked)}),h('span',label)])),
+      h('div',{class:'otto-lab-knobs'},group.knobs.map(([id,label,min,max])=>{
+        const value=Number(Reflect.get(lab.value,String(id)))
+        return h('label',{class:'otto-lab-knob'},[h('span',String(label)),h('span',{class:'volume-knob',style:`--angle:${-135+(value-Number(min))/(Number(max)-Number(min))*270}deg`},[h('input',{type:'range',min,max,step:1,value,disabled:lab.value.pentatonic&&['tension','avoid','syncopation','contrast'].includes(String(id)),'aria-label':String(label),onInput:(/** @type {Event} */ e)=>update(String(id),Number((/** @type {HTMLInputElement} */(e.target)).value)),onPointerdown:(/** @type {PointerEvent} */ event)=>{
+          if(event.button!==0||(/** @type {HTMLInputElement} */(event.target)).disabled)return;event.preventDefault()
+          const input=/** @type {HTMLInputElement} */(event.target),x=event.clientX,y=event.clientY
+          input.focus();input.setPointerCapture(event.pointerId)
+          const move=(/** @type {PointerEvent} */ e)=>update(String(id),Math.round(Math.max(Number(min),Math.min(Number(max),value+(e.clientX-x-e.clientY+y)*.5))))
+          const end=()=>{input.removeEventListener('pointermove',move);input.removeEventListener('pointerup',end);input.removeEventListener('pointercancel',end)}
+          input.addEventListener('pointermove',move);input.addEventListener('pointerup',end);input.addEventListener('pointercancel',end)
+        }}),h('span',{'aria-hidden':'true'})]),h('output',String(value)+(id==='register'||id==='highest'?' MIDI':id==='maxLeap'?' 半音':'%'))])
+      })),group.name==='音階'?h('label',['終わりの音 ',h('select',{'aria-label':'終わりの音',value:lab.value.ending,onChange:(/** @type {Event} */ e)=>update('ending',(/** @type {HTMLSelectElement} */(e.target)).value)},[h('option',{value:'chord'},'コードのR・3・5度'),h('option',{value:'tonic'},'キーの1・3・5度')])]):null,
+      group.name==='リズム'?h('label',['フレーズ ',h('select',{'aria-label':'フレーズの小節数',value:lab.value.phraseBars,onChange:(/** @type {Event} */ e)=>update('phraseBars',Number((/** @type {HTMLSelectElement} */(e.target)).value))},[h('option',{value:2},'2小節'),h('option',{value:4},'4小節')])]):null])),
+    ])]),
+  ]}}).mount(labHost)
+  }
+
+/** @param {Instrument} player @param {string} prefix @param {(apply:(voice:Instrument)=>void)=>void} eachVoice */
+export function instrumentToneEditor(player, prefix, eachVoice) {
   /** @param {string} label @param {number} value @param {number} min @param {number} max @param {number} step @param {string} unit @param {(value:number)=>void} change @param {boolean} [knob] */
   function toneControl(label,value,min,max,step,unit,change,knob=false) {
     const input = h('input',{type:'range',min,max,step,value,'aria-label':label, ref:knob?bindSynthKnob:undefined,
@@ -167,7 +208,7 @@ export function mountBuddyLab(panel, {view,player,partner,lab,labMode,sessionMod
     const x = (/** @type {number} */ t) => 8 + 224 * t / total
     const sy = 124 - 109 * sustain
     const line = `M8 124 L${x(attack)} 15 L${x(attack+decay)} ${sy} L${x(attack+decay+.5)} ${sy} L232 124`
-    const id = `melody-${kind}-gradient`
+    const id = `${prefix}-${kind}-gradient`
     const cutoff = player.toneSettings.cutoff ?? preset.cutoff
     const q = Math.max(.1,player.toneSettings.resonance ?? 1)
     const points = Array.from({length:81},(_,i)=>{const ratio=(20*1000**(i/80))/cutoff;const magnitude=1/Math.sqrt((1-ratio*ratio)**2+(ratio/q)**2);const db=Math.max(-48,40*Math.log10(Math.max(.0001,magnitude)));return `${i*3},${8+(44-db)*1.2}`}).join(' ')
@@ -180,30 +221,11 @@ export function mountBuddyLab(panel, {view,player,partner,lab,labMode,sessionMod
       h('input',{type:'range',min:stage==='sustain'?0:.001,max:stage==='sustain'?1:2,step:.001,value:values[index],'aria-label':`${kind==='amp'?'音量':'フィルター'} ${stage}`,onInput:(/** @type {Event} */ e)=>eachVoice(voice=>{voice.toneSettings[kind][stage]=(/** @type {HTMLInputElement} */(e.target)).valueAsNumber})}),h('span',stage[0].toUpperCase())
     ])))])
   }
-  const settingsOpen = ref('')
-  const detailToggle = (/** @type {string} */ kind, /** @type {string} */ label) => h('button', {
-    type:'button', class:'melody-deep-toggle', 'data-melody-detail':kind,
-    'aria-label':label+'にこだわる', 'aria-controls':'otto-'+kind+'-settings',
-    'aria-expanded':String(settingsOpen.value===kind),
-    onClick:()=>{settingsOpen.value=settingsOpen.value===kind?'':kind},
-  }, 'こだわる')
-  createApp({render:()=>{view.status;toneRevision.value;return [
-    h('div',{class:'part-choice-field otto-mode-field'},[
-      h('span',{'aria-hidden':'true'},'弾く人'),
-      h('fieldset',{class:'segmented-control otto-play-mode','aria-label':'弾く人'},[h('legend',{class:'sr-only'},'弾く人'),...[['manual','あなた'],['auto','Otto'],['session','セッション'],['preset','プリセット']].map(([value,label])=>h('label',[h('input',{type:'radio',name:'otto-lab-mode',value,checked:value==='session'?sessionMode.value:value==='auto'?labMode.value:value==='preset'?presetMode.value:!labMode.value&&!sessionMode.value&&!presetMode.value,onChange:()=>setPlayMode(value==='session'?'session':value==='auto'?'all-pc':value==='preset'?'preset':'all-you')}),h('span',label)]))]),
-    ]),
-    h('div',{class:'otto-style-choice part-choice-field'},[h('span','Ottoのプレイスタイル'),h('div',{class:'part-choice-picker'},[
-      h('select',{'aria-label':'Ottoのプレイスタイル',value:lab.value.playStyle??'craft',onChange:(/** @type {Event} */ e)=>update('playStyle',(/** @type {HTMLSelectElement} */(e.target)).value)},...playStyles.map(([value,label])=>h('option',{value},label))),
-      h('div',{class:'style-stepper part-choice-steps',role:'group','aria-label':'Ottoのプレイスタイルを切り替え'},[-1,1].map(direction=>h('button',{type:'button','aria-label':direction<0?'前のプレイスタイル':'次のプレイスタイル',disabled:playStyles.findIndex(([id])=>id===lab.value.playStyle)+direction<0||playStyles.findIndex(([id])=>id===lab.value.playStyle)+direction>=playStyles.length,onClick:()=>{const index=playStyles.findIndex(([id])=>id===lab.value.playStyle)+direction;if(playStyles[index])update('playStyle',playStyles[index][0])}},direction<0?'←':'→')))
-    ])]),
-    detailToggle('tone', '音色'),
-    detailToggle('advanced', 'プレイスタイル'),
-    h('section',{id:'otto-tone-settings',hidden:settingsOpen.value!=='tone'},[
-      h('div',{class:'tone-editor synth-editor melody-synth-editor'},[
+  return h('div',{class:'tone-editor synth-editor melody-synth-editor'},[
         h('fieldset',[h('legend','OSC'),h('div',{class:'synth-knob-row'},[
           h('div',{class:'synth-osc-control'},[toneControl('波形',Math.max(0,['original','sine','triangle','sawtooth','square'].indexOf(player.oscWaveform)),0,4,1,'',value=>eachVoice(voice=>{voice.oscWaveform=['original','sine','triangle','sawtooth','square'][value];voice.applyOscSettings()}),true),h('span',{class:'synth-osc-value'},({'original':'オリジナル','sine':'サイン波','triangle':'三角波','sawtooth':'ノコギリ波','square':'矩形波'})[/** @type {'original'|'sine'|'triangle'|'sawtooth'|'square'} */ (player.oscWaveform)])]),
           toneControl('音程',player.oscPitch,-100,100,1,' cent',value=>eachVoice(voice=>{voice.oscPitch=value;voice.applyPitchBend()}),true),
-        ]),h('div',{class:'synth-octave-control'},[h('span','Oct'),h('fieldset',{class:'segmented-control synth-octave-switch','aria-label':'オクターブ'},[h('legend',{class:'sr-only'},'オクターブ'),...[-1,0,1].map(value=>h('label',[h('input',{type:'radio',name:'melody-osc-octave',value,checked:player.oscOctave===value,onChange:()=>eachVoice(voice=>{voice.oscOctave=value;voice.applyPitchBend()})}),h('span',value>0?`+${value}`:String(value))]))])]),
+        ]),h('div',{class:'synth-octave-control'},[h('span','Oct'),h('fieldset',{class:'segmented-control synth-octave-switch','aria-label':'オクターブ'},[h('legend',{class:'sr-only'},'オクターブ'),...[-1,0,1].map(value=>h('label',[h('input',{type:'radio',name:`${prefix}-osc-octave`,value,checked:player.oscOctave===value,onChange:()=>eachVoice(voice=>{voice.oscOctave=value;voice.applyPitchBend()})}),h('span',value>0?`+${value}`:String(value))]))])]),
         ...(timbreProfile(player.timbre).fm ? [h('span',{class:'synth-type-tag'},'FM'),h('div',{class:'synth-knob-row'},[
           toneControl('倍音の高さ',player.fmRatio ?? timbreProfile(player.timbre).ratio,.5,8,.1,'',value=>eachVoice(voice=>{voice.fmRatio=value;voice.applyOscSettings()}),true),
           toneControl('響きの硬さ',player.fmAmount ?? timbreProfile(player.timbre).index,0,10,.1,'',value=>eachVoice(voice=>{voice.fmAmount=value;voice.applyOscSettings()}),true),
@@ -215,24 +237,7 @@ export function mountBuddyLab(panel, {view,player,partner,lab,labMode,sessionMod
         h('fieldset',[h('legend','Filter'),h('div',{class:'synth-knob-row'},[
           toneControl('明るさ',player.toneSettings.cutoff ?? getTimbre(player.timbre).cutoff,100,18000,1,' Hz',value=>eachVoice(voice=>voice.setFilterControl('cutoff',value)),true),
           toneControl('音のクセ',player.toneSettings.resonance ?? 1,.1,12,.1,'',value=>eachVoice(voice=>voice.setFilterControl('resonance',value)),true),
-          toneControl('Envの効き',player.toneSettings.filter.amount,0,3,.1,' oct',value=>eachVoice(voice=>{voice.toneSettings.filter.amount=value}),true),
-        ]),envelopeView('filter')]),
-      ]),
-    ]),
-    h('div',{id:'otto-advanced-settings',hidden:settingsOpen.value!=='advanced'},[h('div',{class:'otto-lab'},[
-      ...groups.map(group=>h('section',{class:'otto-lab-group'},[h('h3',group.name),...group.toggles.map(([id,label])=>h('label',{class:'oto-checkbox'},[h('input',{type:'checkbox',checked:Reflect.get(lab.value,id),onChange:(/** @type {Event} */ e)=>update(id,(/** @type {HTMLInputElement} */(e.target)).checked)}),h('span',label)])),
-      h('div',{class:'otto-lab-knobs'},group.knobs.map(([id,label,min,max])=>{
-        const value=Number(Reflect.get(lab.value,String(id)))
-        return h('label',{class:'otto-lab-knob'},[h('span',String(label)),h('span',{class:'volume-knob',style:`--angle:${-135+(value-Number(min))/(Number(max)-Number(min))*270}deg`},[h('input',{type:'range',min,max,step:1,value,disabled:lab.value.pentatonic&&['tension','avoid','syncopation','contrast'].includes(String(id)),'aria-label':String(label),onInput:(/** @type {Event} */ e)=>update(String(id),Number((/** @type {HTMLInputElement} */(e.target)).value)),onPointerdown:(/** @type {PointerEvent} */ event)=>{
-          if(event.button!==0||(/** @type {HTMLInputElement} */(event.target)).disabled)return;event.preventDefault()
-          const input=/** @type {HTMLInputElement} */(event.target),x=event.clientX,y=event.clientY
-          input.focus();input.setPointerCapture(event.pointerId)
-          const move=(/** @type {PointerEvent} */ e)=>update(String(id),Math.round(Math.max(Number(min),Math.min(Number(max),value+(e.clientX-x-e.clientY+y)*.5))))
-          const end=()=>{input.removeEventListener('pointermove',move);input.removeEventListener('pointerup',end);input.removeEventListener('pointercancel',end)}
-          input.addEventListener('pointermove',move);input.addEventListener('pointerup',end);input.addEventListener('pointercancel',end)
-        }}),h('span',{'aria-hidden':'true'})]),h('output',String(value)+(id==='register'||id==='highest'?' MIDI':id==='maxLeap'?' 半音':'%'))])
-      })),group.name==='音階'?h('label',['終わりの音 ',h('select',{'aria-label':'終わりの音',value:lab.value.ending,onChange:(/** @type {Event} */ e)=>update('ending',(/** @type {HTMLSelectElement} */(e.target)).value)},[h('option',{value:'chord'},'コードのR・3・5度'),h('option',{value:'tonic'},'キーの1・3・5度')])]):null,
-      group.name==='リズム'?h('label',['フレーズ ',h('select',{'aria-label':'フレーズの小節数',value:lab.value.phraseBars,onChange:(/** @type {Event} */ e)=>update('phraseBars',Number((/** @type {HTMLSelectElement} */(e.target)).value))},[h('option',{value:2},'2小節'),h('option',{value:4},'4小節')])]):null])),
-    ])]),
-  ]}}).mount(labHost)
-  }
+          ...(prefix === 'backing' && timbreProfile(player.timbre).fm ? [] : [toneControl('Envの効き',player.toneSettings.filter.amount,0,3,.1,' oct',value=>eachVoice(voice=>{voice.toneSettings.filter.amount=value}),true)]),
+        ]),prefix === 'backing' && timbreProfile(player.timbre).fm ? null : envelopeView('filter')]),
+      ])
+}

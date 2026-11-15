@@ -516,6 +516,8 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
     else open(mode)
   })
   const midiButton = document.querySelector('#mode-midi')
+  const aboutDialog = /** @type {HTMLDialogElement|null} */ (document.querySelector('#about-dialog'))
+  document.querySelector('#mode-about')?.addEventListener('click', () => aboutDialog?.showModal())
   if (midiButton instanceof HTMLButtonElement) midiButton.addEventListener('click', async () => {
     midiButton.disabled = true
     try { midiButton.textContent = await connectMidi() }

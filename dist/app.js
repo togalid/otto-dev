@@ -1499,6 +1499,7 @@ function captureArrangement() {
   const studioAccompaniment = {
     pickupChord:pickupChord.value,
     backing: studioAccompanimentEditors.backing?.getNotes() ?? [],
+    backingTechniques: studioAccompanimentEditors.backing?.getBassTechniques(),
     drums: studioAccompanimentEditors.drums?.getNotes() ?? [],
     drumPatterns: studioAccompanimentEditors.drums?.getDrumPatterns() ?? (studioAccompanimentLoad ? studioAccompanimentLoad.drumPatterns ?? [null,null,null,null] : defaultDrumPatterns()),
     drumAssignments: studioAccompanimentEditors.drums?.getDrumAssignments() ?? studioAccompanimentLoad?.drumAssignments ?? [],
@@ -1580,6 +1581,7 @@ async function applyArrangementJson(json, selectedStyle = false) {
         studioAccompanimentLoad = score.studioAccompaniment
         pickupChord.value = studioAccompanimentLoad?.pickupChord ?? null
         studioAccompanimentEditors.backing?.setNotes(studioAccompanimentLoad?.backing ?? [])
+        if (studioAccompanimentLoad?.backingTechniques) studioAccompanimentEditors.backing?.setBassTechniques(studioAccompanimentLoad.backingTechniques)
         studioAccompanimentEditors.drums?.setNotes(studioAccompanimentLoad?.drums ?? [])
         studioAccompanimentEditors.drums?.setDrumPatterns(studioAccompanimentLoad?.drumPatterns ?? [null,null,null,null])
         studioAccompanimentEditors.drums?.setDrumAssignments(studioAccompanimentLoad?.drumAssignments ?? [])
@@ -1767,14 +1769,15 @@ mountStudioEditors({
   onAccompanimentMounted(part, editor) {
     studioAccompanimentEditors[part] = editor
     editor.setNotes(studioAccompanimentLoad?.[part] ?? [])
+    if (part === 'backing' && studioAccompanimentLoad?.backingTechniques) editor.setBassTechniques(studioAccompanimentLoad.backingTechniques)
     if (part === 'drums') {
       if (studioAccompanimentLoad) editor.setDrumPatterns(studioAccompanimentLoad.drumPatterns ?? [null,null,null,null])
       editor.setDrumAssignments(studioAccompanimentLoad?.drumAssignments ?? [])
     }
     progression[part === 'backing' ? 'studioBacking' : 'studioDrums'] = () => {
-      const notes = editor.getNotes()
+      const notes = editor.getNotes(part === 'backing')
       if (part === 'drums') return drumPlaybackNotes(notes, editor.getDrumPatterns(), editor.getDrumAssignments(), progression.barCount())
-      return notes.length ? notes : undefined
+      return notes.length || Object.keys(editor.getBassTechniques()).length ? notes : undefined
     }
   },
 })

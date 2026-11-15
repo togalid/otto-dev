@@ -258,15 +258,15 @@ export function scoreRhythmGroups(notes) {
   return groups
 }
 
-/** @param {{midi:number, duration:number, beam?:boolean, staccato?:boolean, dotY?:number, ledger?:boolean, ledgerOffsets?:number[], stemDown?:boolean, stemLength?:number, headScale?:number, unpitched?:boolean}} props */
-export function tutorialPitchSymbol({midi,duration,beam=false,staccato=false,dotY=15,ledger=midi===60,ledgerOffsets,stemDown,stemLength=17,headScale=1,unpitched=false}) {
+/** @param {{midi:number, duration:number, beam?:boolean, staccato?:boolean, dotY?:number, ledger?:boolean, ledgerOffsets?:number[], stemDown?:boolean, stemLength?:number, headScale?:number, unpitched?:boolean, slash?:boolean}} props */
+export function tutorialPitchSymbol({midi,duration,beam=false,staccato=false,dotY=15,ledger=midi===60,ledgerOffsets,stemDown,stemLength=17,headScale=1,unpitched=false,slash=false}) {
   const down = stemDown ?? scoreStemDown(midi)
   const headX = 5 + (down ? -1 : 1) * 4 * (1 - headScale)
   return h('span',{class:['tutorial-slide-symbol', {'score-unpitched':unpitched}],'data-ledger':!ledgerOffsets && ledger ? '' : undefined}, [
     ...(ledgerOffsets ?? []).map(offset => h('span',{class:'score-ledger',style:{top:`calc(var(--tutorial-notehead-offset) + ${offset * 3}px * var(--tutorial-staff-scale))`}})),
     h('svg',{class:'tutorial-note-symbol',viewBox:'0 0 16 24','aria-hidden':'true'},[
-      h('ellipse',{cx:headX,cy:19,rx:4 * headScale,ry:2.8 * headScale,transform:`rotate(${midi >= 62 ? -28 : -18} ${headX} 19)`,fill:duration >= 2 ? 'none' : 'currentColor',stroke:'currentColor','stroke-width':1.5 * headScale}),
-      duration < 4 ? h('path',{d:down ? `M1.2 19V${19 + stemLength}` : `M8.8 19V${19 - stemLength}`,fill:'none',stroke:'currentColor','stroke-width':1.5}) : null,
+      slash ? h('path',{class:'score-slash-head',d:`M${headX - 3.8 * headScale} ${19 + 3 * headScale} L${headX + 3.8 * headScale} ${19 - 5 * headScale} L${headX + 3.8 * headScale} ${19 - 1 * headScale} L${headX - 3.8 * headScale} ${19 + 7 * headScale} Z`,fill:duration >= 2 ? 'white' : 'currentColor',stroke:'currentColor','stroke-width':.7}) : h('ellipse',{cx:headX,cy:19,rx:4 * headScale,ry:2.8 * headScale,transform:`rotate(${midi >= 62 ? -28 : -18} ${headX} 19)`,fill:duration >= 2 ? 'none' : 'currentColor',stroke:'currentColor','stroke-width':1.5 * headScale}),
+      duration < 4 ? h('path',{d:down ? `M1.2 19V${19 + stemLength}` : `M8.8 ${slash ? 18 : 19}V${19 - stemLength}`,fill:'none',stroke:'currentColor','stroke-width':1.5}) : null,
       !beam && duration <= .75 ? h('path',{d:down ? 'M1.2 36c1.4 -2.4 5 -3 4.2 -7' : 'M9 2c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
       duration < .5 && !staccato && !beam ? h('path',{d:down ? 'M1.2 32c1.4 -2.4 5 -3 4.2 -7' : 'M9 6c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,
       duration <= .1875 && !staccato && !beam ? h('path',{d:down ? 'M1.2 28c1.4 -2.4 5 -3 4.2 -7' : 'M9 10c1.4 2.4 5 3 4.2 7',fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round'}) : null,

@@ -1,3 +1,4 @@
+import { desktopApi } from './desktop-platform.js'
 import { edition } from './edition.js'
 
 // Add a feature here when its availability differs between editions.
@@ -6,4 +7,4 @@ export const editionFeatures = {
   full: { stemSeparation: true },
 }
 
-export const features = editionFeatures[edition]
+export const features = editionFeatures[desktopApi ? 'full' : edition]

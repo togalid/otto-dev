@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local server.mjs",
-    "dev:free": "node server.mjs --free",
+    "dev": "node --watch --env-file-if-exists=.env.local server.mjs",
+    "desktop:dev": "tauri dev --no-watch",
+    "desktop:build": "tauri build",
+    "dev:free": "node --watch server.mjs --free",
     "test": "node --test tests/*.test.mjs",
     "typecheck": "../node_modules/.bin/tsc -p jsconfig.json",
     "style:default": "node scripts/set-style-default.mjs",
@@ -13,5 +15,8 @@
   },
   "dependencies": {
     "tone": "15.1.22"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.4"
   }
 }

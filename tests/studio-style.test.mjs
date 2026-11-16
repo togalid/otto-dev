@@ -59,17 +59,45 @@ test('drum playback resolves assigned patterns by bar and preserves legacy recor
 })
 
 
-test('new drum patterns begin with independent four-on-the-floor kick', async () => {
-  const {defaultDrumPatterns, drumPlaybackNotes} = await import('../dist/studio-style.js')
-  const patterns = defaultDrumPatterns()
-  assert.deepEqual(patterns[0].map(({beat,midi})=>({beat,midi})), [0,1,2,3].map(beat=>({beat,midi:0})))
-  assert.deepEqual(drumPlaybackNotes([], patterns, [0,1], 2).map(note=>note.beat), [0,1,2,3,4,5,6,7])
-  patterns[0].length = 0
-  assert.equal(defaultDrumPatterns()[0].length, 4)
+test('new drum scores start with a kick on each beat', async () => {
+  const {defaultDrumNotes, decodeStudioAccompaniment} = await import('../dist/studio-style.js')
+  assert.deepEqual(defaultDrumNotes(2).map(({beat, midi})=>[beat,midi]),
+    Array.from({length:8}, (_, beat)=>[beat,0]))
+  assert.equal(decodeStudioAccompaniment({backing:[], drums:[], drumScore:true}).drumScore, true)
 })
 
 test('Studio styles preserve bass page links and reject links on the first page', () => {
   const saved = {arrangement:'{}', melody:[], bass:[], bassTechniques:{0:'straight8',1:'previous',2:'none',3:'custom'}}
   assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)), saved)
   assert.throws(() => decodeStudioStyle(JSON.stringify({...saved, bassTechniques:{0:'previous'}})), /Invalid Studio style/)
+})
+
+test('original page references round-trip in all four Studio parts', async () => {
+  const {decodeStudioAccompaniment} = await import('../dist/studio-style.js')
+  const melodyTechniques = {0:'page:3', 3:'custom'}
+  const bassTechniques = {0:'straight8', 1:'previous', 2:'custom', 4:'page:2'}
+  const drumsTechniques = {1:'custom', 2:'page:1'}
+  const backingTechniques = {0:'custom', 2:'page:0'}
+  const studioAccompaniment = {backing:[], drums:[], drumsTechniques, backingTechniques}
+  const saved = {arrangement:'{}', melody:[], bass:[], melodyTechniques, bassTechniques}
+  assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)), saved)
+  assert.deepEqual(decodeStudioAccompaniment(JSON.parse(JSON.stringify(studioAccompaniment))), studioAccompaniment)
+})
+
+test('cyclic, self and malformed references are rejected before restoring a Studio part', async () => {
+  const {decodeStudioAccompaniment} = await import('../dist/studio-style.js')
+  for (const map of [{0:'page:0'}, {1:'page:1'}, {1:'page:2', 2:'page:1'}, {2:'page:01'}, {2:'page:-1'}]) {
+    for (const field of ['melodyTechniques', 'bassTechniques']) {
+      assert.throws(() => decodeStudioStyle(JSON.stringify({arrangement:'{}', melody:[], [field]:map})), /Invalid Studio style/)
+    }
+    for (const field of ['backingTechniques', 'drumsTechniques']) {
+      assert.throws(() => decodeStudioAccompaniment({backing:[], drums:[], [field]:map}), /Invalid .* techniques/)
+    }
+  }
+})
+
+test('Studio songs preserve explicit score page breaks on save and load', () => {
+  const saved = {arrangement:'{}', melody:[], bass:[], scorePageBreaks:[12, 5, 12]}
+  assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)).scorePageBreaks, [5, 12])
+  assert.throws(() => decodeStudioStyle(JSON.stringify({...saved, scorePageBreaks:[0]})), /Invalid Studio style/)
 })

@@ -33,9 +33,12 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 | Shared score navigation, pagination for melody, bass, backing, chord and drums, lanes, note rendering and editing adapters | `score-navigation.js`, `tutorial-view.js`, `melody-arrange.js` | `score-navigation`, `tutorial`, browser |
 | Tutorial curriculum, eight-bar clock, dedicated lesson UI | `tutorial.js`, `tutorial-view.js`; mode lifecycle in `melody-view.js` | `tests/tutorial.test.mjs`, browser |
 | Drum tutorial, mirrored Beat course, staged rhythm practice and sessions | `drum-tutorial.js`; category navigation in `melody-view.js` | `drum-tutorial`, browser |
+| Two-bar composition tutorial and draft playback | `composition-tutorial.js`; mode lifecycle in `melody-view.js` | browser |
 | Shared tutorial score, stamp and count label | `tutorial-view.js`; count sound in `tutorial.js` | `tests/tutorial.test.mjs`, browser |
 | Instrument and chord choice menus | `choice-menu.js`, `part-steppers.js` | browser |
 | Song session and melody arrangement octave control | `part-steppers.js` (`octaveControl`), `song-session.js`, `melody-arrange.js` | browser |
+| Live MP3 melody call and response | `otto-live-parts.js` and `sad-idol-parts.js` hold the MIDI parts relative to their first Otto bar; `song-session.js` selects the song, key, BPM and fixed source bar (8 or 5), schedules Otto, judges user notes against MP3 time, and adapts `score-navigation.js` into pages | `otto-live-parts`, `sad-idol-parts`, browser |
+| Live pickup for 1億年のゆりかご | `cradle-parts.js` uses source beat 3 as score time zero; `song-session.js` plays the two-beat pickup from the beginning and offsets later bar seeks, scheduling and judgment against the MP3 | `cradle-parts`, browser |
 | Score grid and part pattern controls | `chord-grid.js`, `backing-detail.js`, `part-steppers.js` | browser |
 | Harmony, chord labels | `chord-harmony.js`, `music.js`, `presets.js` | `music`, `presets` |
 | Chord register, voice leading and Pad voicings | `chord-voicing.js` | `chord-voicing`, `chord-pad-voicing` |
@@ -48,7 +51,7 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 | Synth/mono/timbre | `audio.js`, `tone-engine.js`, `timbres.js` | `mono-line`, `tone-engine`, timbre tests |
 | Basic accompaniment | `backing.js`, `groove.js`, `rhythm.js` | matching tests |
 | Ornament arrangement | `ornaments.js`, `ornament-audio.js`, `style-ornaments.js` | matching tests |
-| Style and progression selectors | `arrangement-selects.js`, arrangement handlers in `app.js` | browser |
+| Accompaniment IDs and chord progression controls | `arrangement-selects.js`, arrangement handlers in `app.js` | browser |
 | Studio melody, bass, backing and drum editor mounting, step entry and playback | `studio-editors.js`, `melody-arrange.js`, `progression.js` | `melody-arrange`, `progression`, browser |
 | Studio melody and bass rhythm patterns, button notation and score preview glyphs | `studio-rhythm.js`, editor state and insertion in `melody-arrange.js` | `melody-arrange`, browser |
 | Studio style envelope and shared pitch bounds | `studio-style.js`; apply order in `app.js` | `studio-style`, `app-settings` |
@@ -89,7 +92,7 @@ Sections optionally carry `performance: {key, drums?, bass?}`. Undefined part ar
 
 ## Score Pad prototype
 
-Selecting the unified chord-name button or an empty beat opens the bottom Pad dock (`score-pad.js`); native button Enter/Space activation is supported. Root and quality selects remain internal label/state adapters, outside keyboard focus and the accessibility tree. Desktop and mobile use the same Pad trigger. The dock embeds the same-origin `chord-pad.html?embedded=1` audition surface. Origin/source-checked messages commit only on a short tap, while long presses configure the Pad. Score writes use the existing custom-preset and harmony refresh path. Sequential input defaults on and advances by one bar, two beats, or one beat, stopping at the final position. Opening a score cell selects one bar on beat 1, two beats on beat 3, and one beat otherwise; users can override the interval or turn sequential input off. Previous/next controls move the input position by the selected interval. Live transport recording is not part of this prototype.
+Selecting the unified chord-name button or an empty beat opens the bottom Pad dock (`score-pad.js`); native button Enter/Space activation is supported. Root and quality selects remain internal label/state adapters, outside keyboard focus and the accessibility tree. Studio uses the same `melody-arrange.js` notation renderer for editable melody and the inert, faded chord reference mounted by `chord-melody-overlay.js`. Melody and chord share an eight-bar page state and page breaks; a page change moves an out-of-page melody input cursor to the new page start, preserving the current cursor when it remains visible; their right-hand tool column contains rhythm choices or chord choices. Chord writes remain owned by `score-pad.js`, while reference notes are excluded from focus and pointer input. This layout applies to Web and desktop. OttoStudio keeps the same Pad beside the score, with one row per chromatic root and the main chord followed by its four options. In OttoStudio, choosing a score cell moves the chord input target; choosing the pink bar header sets the playback start. The palette advances by one beat, two beats, or one bar, aligned to that bar’s first beat. Paging resets the input target if it is no longer visible. The dock embeds the same-origin `chord-pad.html?embedded=1` audition surface. Origin/source-checked messages commit only on a short tap, while long presses configure the Pad. Score writes use the existing custom-preset and harmony refresh path. Studio uses the embedded sequential palette on Web and desktop; its duration selector determines the chord span. Live transport recording is not part of this prototype.
 
 ## Shared reference audio
 
@@ -153,7 +156,7 @@ Large preset/timbre tables are mostly data and are lower priority. Do not migrat
 
 Mode and tutorial-instrument selection use the shared Vue selector in `melody-view.js`: browsing changes the preview, and a separate confirmation enters the mode. New mode entries belong in its option data. The planned curated-MP3 mode (“曲でセッション”) is a preview-only, unavailable entry; it does not load audio or claim a catalog exists. A future catalog should provide preconfigured source timing and session settings before enabling entry.
 
-`arrangement-selects.js` owns the style list, selected-detail preview and explicit application through the existing `chooseStyle` path. `selection-browser.css` supplies its responsive appearance. The song/settings dialog remains JSON save/load. Validate preview/cancel without changing active music, confirmation, keyboard focus, and narrow screens.
+`arrangement-selects.js` owns the internal accompaniment selection and chord progression controls. `studio-songs.js` owns Studio song actions, unsaved-change confirmation, and session restore. `studio-song-files.js` stores the folder handle in IndexedDB and keeps song, source audio, and session files in that folder. The older settings dialog still imports and exports arrangement-only JSON.
 
 スタイルのメロディプリセットは `scripts/set-melody-preset.mjs` でMIDIから登録し、`dist/melody-presets.js` のノートを `progression.js` が伴奏と一緒に予約します。
 
@@ -164,3 +167,16 @@ The Studio drum kit UI lives in `quick-mixer.js`. `DrumSynth` in `rhythm.js` own
 Studio drum display order and WAV slot labels share the layout in `rhythm.js`. Display positions are separate from the pad IDs stored in version-1 scores.
 
 Bundled drum kits are listed in `dist/drum-kit-manifest.js` and served from `dist/samples/` by both static hosting and the development server. `npm run drum:kits` copies the source WAVs and regenerates the manifest. Local drum kits are also discovered from folders under `~/Desktop/Otto用素材/電子ドラムサンプル/` by `server/drum-kits.mjs`. The existing drum timbre control selects a kit. `app.js` loads and decodes the files together, with a generation guard for changes while loading. Arrangement settings store the folder name, not audio files; static hosting only exposes bundled kits.
+
+
+## Desktop host
+
+`src-tauri` embeds the same `dist/` as the Web server. `desktop-platform.js` connects the shared MIDI input flow to the native MIDI worker, and `desktop-audio.js` selects native audio commands or the existing Web API. The native Studio adapter in `studio-song-files.js` uses folder IDs and the same on-disk song format as the browser. Only the selected folder path is remembered in the desktop app's data directory.
+
+### OttoStudioのSuno連携
+
+設定の「Suno連携」から、Studioの演奏を先頭から一度再生し、各パートの出力をステレオWAVにまとめる。参照MP3はミックスに含めない。Tauriは保存先の選択とWAVの書き込みを担当する。WAVの添付、Sunoへのログイン、Cover／Extendの実行はSuno MCPに接続したチャットが担当する。
+
+OttoStudioのメロディ・ベース・バッキングのページ区切りは、ソングの `scorePageBreaks` に小節位置として保存する。表示は1ページに最大8小節とし、奏法の参照範囲は保存済みデータと同じ4小節単位を使う。
+
+OttoStudio shares saved score page breaks across melody, chord, bass, backing, and drums. `studio-score-pages.js` calculates page ranges; `studio-page-menu.js` opens the bar-number menu on long press, context menu, or Shift+F10.

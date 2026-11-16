@@ -1,13 +1,18 @@
 import { chordChoices } from './chord-harmony.js'
 
 export const studioPitchRange = {
-  melody: {min: 53, max: 84},
+  melody: {min: 36, max: 96},
   bass: {min: 24, max: 60},
   backing: {min: 24, max: 96},
   drums: {min: 0, max: 7},
 }
 
 /** @typedef {{beat:number, duration:number, midi:number, role?:'R', backingTechnique?:'hold'|'strumUp'|'strumDown'|'arpeggio'|'arpeggioDown', unpitched?:boolean, notationSplit?:number, tuplet?:3|5|6|7|9|11, tupletRest?:number, tupletPitches?:Array<number|null>}} StudioNote */
+
+/** @param {number} bars @returns {StudioNote[]} */
+export function defaultDrumNotes(bars) {
+  return Array.from({length:bars * 4}, (_, beat) => ({beat, duration:.25, midi:0}))
+}
 
 /** @returns {(StudioNote[]|null)[]} */
 export function defaultDrumPatterns() {
@@ -26,14 +31,45 @@ function validNotes(notes, {min, max}) {
     Number.isInteger(note.midi) && note.midi >= min && note.midi <= max)
 }
 
+const pageNumber = /^(0|[1-9][0-9]{0,2})$/
+const accompanimentTechniques = ['straight8', 'straight4', 'straight16', 'offbeat', 'support_hold']
+
+/** @param {string|undefined} technique @param {number} page */
+export function pageTechniqueSource(technique, page) {
+  if (!technique?.startsWith('page:')) return undefined
+  const source = technique.slice(5)
+  if (pageNumber.test(source) && Number(source) !== page) return Number(source)
+}
+
+/** @param {unknown} value @param {boolean} [accompaniment] @returns {value is Record<number,string>} */
+function validPageTechniques(value, accompaniment = false) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const techniques = /** @type {Record<number,string>} */ (value)
+  if (!Object.entries(techniques).every(([page, technique]) =>
+    pageNumber.test(page) && typeof technique === 'string' &&
+    (technique === 'none' || technique === 'custom' || pageTechniqueSource(technique, Number(page)) !== undefined ||
+      accompaniment && (accompanimentTechniques.includes(technique) || technique === 'previous' && page !== '0')))) return false
+  for (const key of Object.keys(techniques)) {
+    let page = /** @type {number|undefined} */ (Number(key))
+    const visited = new Set()
+    while (page !== undefined) {
+      if (visited.has(page)) return false
+      visited.add(page)
+      page = techniques[page] === 'previous' ? page - 1 : pageTechniqueSource(techniques[page], page)
+    }
+  }
+  return true
+}
+
 /** @param {unknown} value */
 export function decodeStudioAccompaniment(value) {
   if (value === undefined) return {backing:[], drums:[]}
-  const {backing, drums, drumPatterns, drumAssignments, pickupChord, backingTechniques} = /** @type {{backing?:unknown, drums?:unknown, drumPatterns?:unknown, drumAssignments?:unknown, pickupChord?:unknown, backingTechniques?:unknown}} */ (value ?? {})
+  const {backing, drums, drumScore, drumPatterns, drumAssignments, pickupChord, backingTechniques, drumsTechniques} = /** @type {{backing?:unknown, drums?:unknown, drumScore?:unknown, drumPatterns?:unknown, drumAssignments?:unknown, pickupChord?:unknown, backingTechniques?:unknown, drumsTechniques?:unknown}} */ (value ?? {})
   if (!validNotes(backing, studioPitchRange.backing) || !validNotes(drums, studioPitchRange.drums)) {
     throw new Error('Invalid Studio accompaniment')
   }
   if (!backing.every(note => note.backingTechnique === undefined || ['hold','strumUp','strumDown','arpeggio','arpeggioDown'].includes(note.backingTechnique))) throw new Error('Invalid backing technique')
+  if (drumScore !== undefined && typeof drumScore !== 'boolean') throw new Error('Invalid drum score flag')
   if (drumPatterns !== undefined && (!Array.isArray(drumPatterns) || drumPatterns.length !== 4 ||
       !drumPatterns.every(pattern => pattern === null || validNotes(pattern, studioPitchRange.drums) &&
         pattern.every(note => note.beat >= 0 && note.beat < 4 && note.beat + note.duration <= 4)))) {
@@ -41,15 +77,22 @@ export function decodeStudioAccompaniment(value) {
   }
   if (drumAssignments !== undefined && (!Array.isArray(drumAssignments) || drumAssignments.length > 1000 || !drumAssignments.every(value => Number.isInteger(value) && value >= 0 && value < 4))) throw new Error('Invalid drum assignments')
   if (pickupChord !== undefined && pickupChord !== null && !chordChoices.some(({id}) => id === pickupChord)) throw new Error('Invalid pickup chord')
-  if (backingTechniques !== undefined && (!backingTechniques || typeof backingTechniques !== 'object' || Array.isArray(backingTechniques) ||
-      !Object.entries(backingTechniques).every(([page, technique]) => /^(0|[1-9][0-9]{0,2})$/.test(page) &&
-        (['none','straight8','straight4','straight16','offbeat','support_hold','custom'].includes(String(technique)) && typeof technique === 'string' || technique === 'previous' && page !== '0')))) throw new Error('Invalid backing techniques')
-  return {backing, drums, ...(backingTechniques === undefined ? {} : {backingTechniques:/** @type {Record<number,string>} */ (backingTechniques)}), ...(pickupChord === undefined ? {} : {pickupChord:/** @type {string|null} */ (pickupChord)}), ...(drumPatterns === undefined ? {} : {drumPatterns}), ...(drumAssignments === undefined ? {} : {drumAssignments})}
+  if (backingTechniques !== undefined && !validPageTechniques(backingTechniques, true)) throw new Error('Invalid backing techniques')
+  if (drumsTechniques !== undefined && !validPageTechniques(drumsTechniques)) throw new Error('Invalid drum techniques')
+  return {
+    backing, drums,
+    ...(drumScore === undefined ? {} : {drumScore}),
+    ...(backingTechniques === undefined ? {} : {backingTechniques}),
+    ...(drumsTechniques === undefined ? {} : {drumsTechniques}),
+    ...(pickupChord === undefined ? {} : {pickupChord:/** @type {string|null} */ (pickupChord)}),
+    ...(drumPatterns === undefined ? {} : {drumPatterns}),
+    ...(drumAssignments === undefined ? {} : {drumAssignments}),
+  }
 }
 
 /** @param {string} json */
 export function decodeStudioStyle(json) {
-  const {arrangement, melody, bass = [], bassAccent, bassTechniques} = JSON.parse(json)
+  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks} = JSON.parse(json)
   const validRhythm = (/** @type {StudioNote} */ note, /** @type {{min:number,max:number}} */ range) =>
     (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) &&
     (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet)) &&
@@ -62,14 +105,19 @@ export function decodeStudioStyle(json) {
       !melody.every(note => validRhythm(note, studioPitchRange.melody) && (note.unpitched === undefined || typeof note.unpitched === 'boolean')) ||
       !validNotes(bass, studioPitchRange.bass) ||
       !bass.every(note => validRhythm(note, studioPitchRange.bass) && (note.role === undefined || note.role === 'R')) ||
-      (bassTechniques !== undefined && (!bassTechniques || typeof bassTechniques !== 'object' || Array.isArray(bassTechniques) ||
-        !Object.entries(bassTechniques).every(([page, technique]) => /^(0|[1-9][0-9]{0,2})$/.test(page) &&
-          ['none','previous','straight8','straight4','straight16','offbeat','support_hold','custom'].includes(typeof technique === 'string' ? technique : '') &&
-          (page !== '0' || technique !== 'previous')))) ||
+      (bassTechniques !== undefined && !validPageTechniques(bassTechniques, true)) ||
+      (melodyTechniques !== undefined && !validPageTechniques(melodyTechniques)) ||
+      (scorePageBreaks !== undefined && (!Array.isArray(scorePageBreaks) || scorePageBreaks.length > 1023 || scorePageBreaks.some(bar => !Number.isInteger(bar) || bar < 1 || bar >= 1024))) ||
       (bassAccent !== undefined && bassAccent !== 'front' && bassAccent !== 'back')) {
     throw new Error('Invalid Studio style')
   }
-  return {arrangement, melody, bass, ...(bassTechniques === undefined ? {} : {bassTechniques}), ...(bassAccent === undefined ? {} : {bassAccent:/** @type {'front'|'back'} */ (bassAccent)})}
+  return {
+    arrangement, melody, bass,
+    ...(scorePageBreaks === undefined ? {} : {scorePageBreaks: /** @type {number[]} */ ([...new Set(scorePageBreaks)].sort((a, b) => a - b))}),
+    ...(melodyTechniques === undefined ? {} : {melodyTechniques}),
+    ...(bassTechniques === undefined ? {} : {bassTechniques}),
+    ...(bassAccent === undefined ? {} : {bassAccent:/** @type {'front'|'back'} */ (bassAccent)}),
+  }
 }
 
 /**

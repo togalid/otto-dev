@@ -44,7 +44,8 @@ slashDefaults.forEach((choices,index)=>choices.forEach(([upper,quality],choice)=
 const params=new URLSearchParams(location.search)
 const backing=params.has('backing')
 const embedded=params.has('embedded')&&window.parent!==window
-document.body.classList.add('keyboard-pad')
+const palette=embedded&&params.has('palette')
+document.body.classList.add(palette?'score-palette':'keyboard-pad')
 if(backing) document.body.classList.add('backing-pad')
 if(embedded){
  document.documentElement.classList.add('embedded-pad-root')
@@ -66,7 +67,7 @@ if(embedded){
  })
  document.addEventListener('keydown',event=>{
   if(event.key==='Escape')parent.postMessage({type:'oto-pad-close'},location.origin)
-  if(event.code==='Space'&&!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!(event.target instanceof Element&&event.target.closest('dialog[open]'))){
+  if(event.code==='Space'&&!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!(event.target instanceof Element&&event.target.closest(palette?'dialog[open], button':'dialog[open]'))){
    event.preventDefault();parent.postMessage({type:'oto-pad-play'},location.origin)
   }
  })
@@ -167,14 +168,20 @@ function finish(commit){
  }
  active=null
 }
-const padOrder = [...degrees.keys()]
+const padOrder = palette ? [0,7,1,8,2,3,9,4,10,5,11,6] : [...degrees.keys()]
 padOrder.forEach(index=>{
- const degree=degrees[index]
  const pad=document.createElement('div'); pad.className='chord-pad'+(index>=7?' chromatic-pad':'')
  pad.dataset.degree=String(index)
- for(const [zone,label] of [['tl','dim7'],['tr','7'],['center',chord(index,'center').label],['bl','sus2'],['br','m7']]) {
+ for(const zone of palette ? ['center','tl','tr','bl','br'] : ['tl','tr','center','bl','br']) {
   const button=document.createElement('button'); button.type='button'; button.className=zone==='center'?'pad-center':'corner '+zone
   button.dataset.zone=zone
+  if(palette){
+   const preview = (/** @type {boolean} */ active)=>parent.postMessage({type:'oto-pad-preview',active,...(active?{id:chord(index,zone).id}:{})},location.origin)
+   button.addEventListener('pointerenter',()=>preview(true))
+   button.addEventListener('pointerleave',()=>preview(false))
+   button.addEventListener('focus',()=>preview(true))
+   button.addEventListener('blur',()=>preview(false))
+  }
   renderPadLabel(index,zone,button)
   let timer=/** @type {ReturnType<typeof setTimeout>|undefined} */(undefined)
   let held=false

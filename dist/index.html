@@ -64,10 +64,11 @@
             <path class="record-bow" d="M20 5q-6-6-5 1l5 1q7 4 5-3z"/>
             <g class="record-headphones"><path d="M3 14V11a11 11 0 0 1 22 0v3"/><rect x="1" y="11" width="4" height="8" rx="2"/><rect x="23" y="11" width="4" height="8" rx="2"/></g>
           </svg>
-        </button><p id="buddy-message" class="buddy-message" role="status" aria-live="polite">スタイルを選んで再生してみよう。鳴らしながら各パートの奏法を変えると、曲の表情が変わるよ。</p></div>
+        </button><p id="buddy-message" class="buddy-message" role="status" aria-live="polite">ソングを開いて再生してみよう。鳴らしながら各パートの奏法を変えると、曲の表情が変わるよ。</p></div>
         </div>
-        <div class="player-transport"><div class="style-stepper" role="group" aria-label="スタイルを切り替え"><button id="style-prev" type="button" aria-label="前のスタイル">←</button><button id="style-next" type="button" aria-label="次のスタイル">→</button></div><div id="transport" class="transport"></div></div></div>
+        <div class="player-transport"><div id="transport" class="transport"></div><button id="studio-song-save" class="appearance-open studio-save-button" type="button">保存</button><button id="studio-restart" class="appearance-open studio-save-button" type="button" hidden>再起動</button></div></div>
         <div id="player-display"></div>
+        <p id="studio-song-status" class="studio-song-feedback" role="status"></p>
         <div class="player-actions">
           <details id="settings-menu">
             <summary id="settings-open" class="appearance-open" aria-label="設定" title="設定">
@@ -77,6 +78,7 @@
               <div id="count-in-control"></div>
               <button id="song-open" type="button" aria-haspopup="dialog" aria-controls="song-dialog">設定保存／ロード</button>
               <button id="appearance-open" type="button" aria-haspopup="dialog" aria-controls="appearance-dialog">外観</button>
+              <button id="studio-suno-open" type="button" aria-haspopup="dialog" aria-controls="studio-suno" hidden>Suno連携</button>
               <a class="settings-credits" href="https://github.com/togalid/otto">Otto © 2026 そそろ</a>
             </div>
           </details>
@@ -88,7 +90,6 @@
             <legend class="sr-only">編集ビュー</legend>
             <label><input type="radio" name="workspace-view" value="melody"><span>メロディ</span></label>
             <label><input type="radio" name="workspace-view" value="mixer" checked><span>楽器ミキサー</span></label>
-            <label><input type="radio" name="workspace-view" value="score"><span>コード進行</span></label>
           </fieldset>
           <div id="score-section-context" aria-live="polite"></div>
         </div>
@@ -103,9 +104,9 @@
             <div id="score-length-host"></div>
           </div>
           <div class="mixer-watermark" aria-hidden="true"><span>Arrange Mixer</span></div>
-          <div class="genre-row" role="group" aria-label="ジャンルを選択">
-            <label class="groove-field">ジャンル<select id="genre-group" aria-label="ジャンルの大分類"></select></label>
-            <select id="genre" aria-label="ジャンルのスタイル" hidden></select>
+          <div hidden>
+            <select id="genre-group"></select>
+            <select id="genre"></select>
           </div>
           <div class="groove-settings">
             <div class="timing-control swing-control"><button id="swing-toggle" type="button" aria-pressed="false">シャッフル</button><input id="swing" type="range" min="0" max="100" value="0" step="1"><output id="swing-value" for="swing" hidden>0%</output></div>
@@ -265,6 +266,70 @@
         </div>
       </form>
     </dialog>
+    <dialog id="studio-suno" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-suno-title">
+      <form method="dialog" class="dialog-heading">
+        <h2 id="studio-suno-title">Suno連携</h2>
+        <button class="dialog-close" aria-label="閉じる">×</button>
+      </form>
+      <p>ソングをWAVに書き出して、Suno MCPを接続したチャットに添付します。読み込んだ参照音源はWAVに含まれません。</p>
+      <div class="studio-song-actions">
+        <button type="button" data-guide>MCP接続ガイド</button>
+        <button type="button" data-export>WAVを書き出す</button>
+        <button type="button" data-cancel hidden>書き出しを中止</button>
+      </div>
+      <div class="studio-song-actions">
+        <label>作り方
+          <select>
+            <option value="cover">元の曲をアレンジ（Cover）</option>
+            <option value="extend">曲の続きを作る（Extend）</option>
+          </select>
+        </label>
+        <button type="button" data-copy>生成の指示をコピー</button>
+      </div>
+      <textarea aria-label="生成の指示" rows="4" readonly hidden></textarea>
+      <p role="status"></p>
+    </dialog>
+    <dialog id="studio-songs" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-songs-title">
+      <div class="dialog-heading">
+        <h2 id="studio-songs-title">ソング</h2>
+        <button type="button" class="dialog-close" data-action="close" aria-label="閉じる">×</button>
+      </div>
+      <p data-song-directory></p>
+      <div class="studio-song-actions">
+        <button type="button" data-action="folder" autofocus>保存フォルダを選ぶ</button>
+        <button type="button" data-action="reconnect" hidden>前回のフォルダに接続</button>
+      </div>
+      <div data-song-library hidden>
+        <form class="studio-song-actions" data-song-save>
+          <label>新しいソング名 <input type="text" maxlength="100" required></label>
+          <button type="submit" data-action="save">保存</button>
+        </form>
+        <h3>保存済みのソング</h3>
+        <div class="studio-song-list" data-song-list></div>
+        <div class="studio-song-legacy">
+          <h3>ブラウザから取り込む</h3>
+          <div class="studio-song-list" data-song-legacy></div>
+        </div>
+      </div>
+      <p role="status"></p>
+    </dialog>
+    <dialog id="studio-song-edit" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-song-edit-title">
+      <h2 id="studio-song-edit-title"></h2>
+      <p data-song-delete-message hidden></p>
+      <form method="dialog" class="studio-song-actions">
+        <label>ソング名 <input type="text" maxlength="100" required></label>
+        <button value="apply">保存</button>
+        <button value="cancel" formnovalidate>キャンセル</button>
+      </form>
+    </dialog>
+    <dialog id="studio-song-confirm" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-song-confirm-title">
+      <h2 id="studio-song-confirm-title">編集内容を保存しますか？</h2>
+      <form method="dialog" class="studio-song-actions">
+        <button value="save">保存して切り替え</button>
+        <button value="discard">保存せず切り替え</button>
+        <button value="cancel" autofocus>キャンセル</button>
+      </form>
+    </dialog>
     <dialog id="song-dialog" class="appearance-dialog" aria-labelledby="song-title"></dialog>
     <dialog id="about-dialog" class="appearance-dialog" aria-labelledby="about-title">
       <form method="dialog" class="dialog-heading">
@@ -288,7 +353,7 @@
         <p>Google Chromeで、Mac、iPad、iPhone、Google Pixelの動作を確認しています。WindowsとChrome以外のブラウザーは未確認です。</p>
         <h3>音源と設定の扱い</h3>
         <p>読み込んだ音源の通常再生とMIDI演奏は端末内で処理します。ローカル版のステム分離では、処理対象の音声を同じ端末上のOttoのローカルサーバーに送ります。</p>
-        <p>外観など一部の設定はブラウザーに保存されます。編成を残すには、スタジオの「設定保存／ロード」から「編成JSONを書き出す」を選び、端末に保存してください。同じ画面から読み戻せます。元の音源ファイルは別に保管してください。</p>
+        <p>外観など一部の設定はブラウザーに保存されます。スタジオのソングは、選んだフォルダに譜面、編成、読み込んだ原曲と一緒に保存できます。</p>
         <h3>作者・クレジット</h3>
         <p>制作・運営はそそろです。不具合や利用については<a href="https://github.com/togalid">作者のGitHubプロフィール</a>に掲載の連絡先へお問い合わせください。</p>
         <p>同梱ライブラリと楽譜フォントのライセンスは、<a href="./vendor/VUE-LICENSE.txt">Vue（MIT）</a>、<a href="./vendor/TONE-LICENSE.txt">Tone.js（MIT）</a>、<a href="./vendor/BRAVURA-LICENSE.txt">Bravura（SIL OFL 1.1）</a>をご覧ください。</p>

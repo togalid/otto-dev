@@ -74,6 +74,7 @@ export const presets = Object.freeze([
   preset('vocal-chip', '1', 'ボカロ', 'ポケットの流星群', '小さな電子音のリフに、借りてきた和音が一瞬だけ違う色を添えるよ。', [c.I, c.VI7, c.ii, c.V, c.I, c.bIII, c.IV, c.V]),
   preset('vocal-theatre', '3', 'ボカロ', 'からくり夜行', '半音の寄り道と短い和音で、舞台の照明が切り替わるように進むよ。', [c.iii, c.III7, c.vi, c.VI7, c.ii9, c.bII7, c.IM7, c.IIIb9]),
   preset('vocal-rocket', '6', 'ボカロ', '透明ロケット', '走る八分の上で、後半だけ景色を持ち上げ、元の場所へ帰るよ。', [c.vi, c.IV, c.V, c.I, c.vi, c.IV, c.ii, c.V], [], [0, 0, 2, -2]),
+  preset('otto-live', '4', 'ボカロ', 'Otto_Live', 'ライブ用の曲を元にしたスタイル。', [c.IVM7,c.V,c.iii,c.vi]),
   preset('glove', '6', '洋楽ポップ', '街灯のムーンステップ', '短調のリフに戻るたび、裏で刻む和音がくっきり浮かぶよ。', [c.vi, c.vi, c.ii9, c.vi, c.vi, c.IV9, c.ii9, c.III7]),
   preset('mirror', '2', '洋楽ポップ', 'ミラー・ブギー', '跳ね上がる低音の上で、最後の長三和音が次の周回を呼び込むよ。', [c.ii9, c.V13, c.iii, c.vi9, c.ii9, c.V13, c.I9, c.VI7]),
   preset('radio', '1', '洋楽ポップ', 'ラジオの帰り道', '明るい4を短く曇らせると、帰ってきた1が懐かしく響くね。', [c.I9, c.iii, c.IV9, c.iv6, c.I9, c.VI7, c.ii9, c.V13]),

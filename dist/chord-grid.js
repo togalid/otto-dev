@@ -63,7 +63,7 @@ export function scoreKeyStepper({label, id, transpose}) {
 }
 
 /** @typedef {{ selectStart: (bar: number) => void, barSetting: (bar: number, field: keyof import('./progression.js').BarSettings, value: number | import('./progression.js').BarMeter | undefined) => void,
- * transpose: (bar: number, delta: number) => void,
+ * transpose: (bar: number, delta: number) => void, pageMenu?:boolean,
  * root: (bar: number, beat: number, value: string) => void,
  * quality: (bar: number, beat: number, select: HTMLSelectElement) => void,
  * openQuality: (select: HTMLSelectElement, bar: number, beat: number) => void,
@@ -77,10 +77,10 @@ export function mountChordGrid(bars, actions) {
     const label = `${bar + 1}小節目`
     return h('div', {class: 'score-bar-heading'}, [
       h('button', {
-        type: 'button', class: 'bar-label', 'aria-label': label + 'を再生開始位置にする',
+        type: 'button', class: 'bar-label', ...(actions.pageMenu ? {'data-page-bar':bar,'aria-keyshortcuts':'Shift+F10'} : {}), 'aria-label': label + 'を再生開始位置にする',
         'aria-pressed': 'false', onClick: () => actions.selectStart(bar),
       }, String(bar + 1)),
-      h('div', {class: 'score-bar-settings', role: 'group', 'aria-label': label + 'の設定'}, [
+      h('details', {class:'score-bar-options'}, [h('summary', {'aria-label':label + 'の設定'}, '⋯'), h('div', {class: 'score-bar-settings', role: 'group', 'aria-label': label + 'の設定'}, [
         scoreTempoInput({label:label + 'のBPM', onChange:input=>{
           if (input.validity.valid) actions.barSetting(bar, 'bpm', input.value ? input.valueAsNumber : undefined)
           else actions.refresh()
@@ -93,7 +93,7 @@ export function mountChordGrid(bars, actions) {
           },
         }, [h('option', {value: ''}), ...barMeters.map(meter => h('option', {value: meter}, typeof meter === 'number' ? `${meter}/4` : meter))]),
         scoreKeyStepper({label:label + 'のキー', transpose:delta=>actions.transpose(bar, delta)}),
-      ]),
+      ])]),
     ])
   }
 
@@ -183,36 +183,36 @@ chordDetail?.querySelector('.chord-grid-scroll')?.before(scoreHint)
 
 }
 
-/** @param {{sectionBars:NumberState, changeBarCount:(delta:number)=>void}} state */
-export function mountScoreBarCount({sectionBars, changeBarCount}) {
+/** @param {{sectionBars:NumberState, maxBars:number, changeBarCount:(delta:number)=>void}} state */
+export function mountScoreBarCount({sectionBars, maxBars, changeBarCount}) {
 createApp({setup: () => () => h('div', {class:'section-bar-count'}, [
   h('span', {}, '小節数'),
   h('div', {class:'style-stepper'}, [
     h('button', {type:'button', disabled:sectionBars.value <= 1, 'aria-label':'小節数を減らす', onClick:() => changeBarCount(-1)}, '−'),
     h('output', {'aria-live':'polite'}, String(sectionBars.value)),
-    h('button', {type:'button', disabled:sectionBars.value >= 1024, 'aria-label':'小節数を増やす', onClick:() => changeBarCount(1)}, '＋'),
+    h('button', {type:'button', disabled:sectionBars.value >= maxBars, 'aria-label':'小節数を増やす', onClick:() => changeBarCount(1)}, '＋'),
   ]),
 ])}).mount('#section-bar-count')
 
 }
 
-/** @param {{scorePage:NumberState, sectionBars:NumberState, refreshLabels:()=>void, changeBarCount:(delta:number)=>void}} state */
-export function mountScorePaging({scorePage, sectionBars, refreshLabels, changeBarCount}) {
+/** @param {{scorePage:NumberState, sectionBars:NumberState, maxBars:number, pageSize?:number, pageRanges?:()=>{start:number,end:number}[], refreshLabels:()=>void, changeBarCount:(delta:number)=>void}} state */
+export function mountScorePaging({scorePage, sectionBars, maxBars, pageSize = 16, pageRanges, refreshLabels, changeBarCount}) {
   const scoreHeading = document.querySelector('#detail-chord .chord-heading')
   const scoreSettings = document.querySelector('#detail-chord .chord-settings')
   const host = document.querySelector('#score-pagination')
   if (scoreHeading && scoreSettings) scoreSettings.after(scoreHeading)
   if (!host) return
   createApp({render:()=>[scorePagination({
-    page:scorePage.value, pageSize:16, totalBars:sectionBars.value, maxBars:Math.max(100, sectionBars.value), label:'コード進行のページ', leadingLabel:'page',
+    page:scorePage.value, pageSize, totalBars:sectionBars.value, ...(pageRanges ? {barRange:{first:(pageRanges()[scorePage.value]?.start ?? 0)+1,last:pageRanges()[scorePage.value]?.end ?? sectionBars.value}} : {}), maxBars:Math.max(maxBars, sectionBars.value), label:'コード進行のページ', leadingLabel:'page',
     onPageChange:page=>{
-      if (page * 16 >= sectionBars.value) changeBarCount(Math.min(16, 100 - sectionBars.value))
+      if (!pageRanges && page * pageSize >= sectionBars.value) changeBarCount(Math.min(pageSize, maxBars - sectionBars.value))
       scorePage.value = page
       refreshLabels()
     },
   }), h(Teleport, {to:'#score-length-host'}, h('label', {class:'score-length'}, [
     h('span', '小節数'),
-    h('input', {type:'number', min:1, max:100, step:1, value:sectionBars.value, 'aria-label':'曲の小節数', onChange:(/** @type {Event} */ event)=>{
+    h('input', {type:'number', min:maxBars === 16 ? 16 : 1, max:Math.max(maxBars, sectionBars.value), readOnly:maxBars === 16, step:1, value:sectionBars.value, 'aria-label':'曲の小節数', onChange:(/** @type {Event} */ event)=>{
       const input = /** @type {HTMLInputElement} */ (event.currentTarget)
       if (input.value && input.validity.valid) changeBarCount(input.valueAsNumber - sectionBars.value)
       input.value = String(sectionBars.value)

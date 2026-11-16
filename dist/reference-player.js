@@ -1,3 +1,4 @@
+import { requestStemSeparation } from './desktop-audio.js'
 import { encodeClip, analyzeSharedReference } from './reference-import.js'
 export { analyzeSharedReference } from './reference-import.js'
 import { features } from './features.js'
@@ -33,9 +34,7 @@ export function mountReferencePlayer(state, applyArrangement, _getSectionBars = 
   /** @param {AudioBuffer} audio @param {number} start @param {number} end @param {AbortSignal} signal */
   async function separateRegion(audio, start, end, signal) {
     if (!features.stemSeparation) throw new Error('Stem分離はFull版で利用できます。')
-    const response = await fetch('/api/stems', {method:'POST', headers:{'Content-Type':'audio/wav'}, body:encodeClip(audio, start, end), signal})
-    if (!response.ok) throw new Error(response.status === 404 ? '分離サーバーを起動してください。' : await response.text())
-    const payload = await response.arrayBuffer()
+    const payload = await requestStemSeparation(encodeClip(audio, start, end), signal)
     const view = new DataView(payload)
     let cursor = 0
     return Promise.all(Array.from({length: 4}, () => {
@@ -50,6 +49,7 @@ export function mountReferencePlayer(state, applyArrangement, _getSectionBars = 
 
   /** @type {AudioContext | undefined} */ let context
   /** @type {AudioBuffer | undefined} */ let buffer
+  /** @type {File | undefined} */ let originalFile
   /** @type {GainNode | undefined} */ let gain
   /** @type {AnalyserNode | undefined} */ let analyser
   const meterSamples = new Float32Array(256)
@@ -233,6 +233,38 @@ export function mountReferencePlayer(state, applyArrangement, _getSectionBars = 
     cancelCrop.hidden = !busy
   }
 
+  /** @param {File} selected */
+  async function decodeReference(selected) {
+    if (selected.size > 100 * 1024 * 1024) throw new Error('100MB以下の音声を選んでください。')
+    context ??= getContext()
+    if (!gain) {
+      gain = context.createGain()
+      gain.gain.value = volume
+      analyser = context.createAnalyser()
+      analyser.fftSize = 256
+      gain.connect(analyser)
+      analyser.connect(context.destination)
+    }
+    const decoded = await context.decodeAudioData(await selected.arrayBuffer())
+    if (decoded.duration < .1) throw new Error('短すぎる音声です。')
+    return decoded
+  }
+
+  /** @param {File} selected @param {AudioBuffer} decoded @param {number} offset */
+  function installReference(selected, decoded, offset) {
+    pendingStemSections = undefined
+    stop()
+    originalFile = selected
+    buffer = decoded
+    position = Math.max(0, Math.min(decoded.duration - .1, offset))
+    timingOffsets.fill(position)
+    sections = Array.from({length:32}, () => ({start:0, end:decoded.duration, stemStart:0, stems:[]}))
+    state.stemEnabled.fill(true)
+    Object.assign(state, {duration:decoded.duration, filename:selected.name, stemsReady:false, message:''})
+    removeReference.disabled = false
+    document.dispatchEvent(new Event('reference-timing-refresh'))
+  }
+
   /** @param {File} selected @param {number | null} [previousOffset] @param {boolean} [skipStems] */
   async function loadFile(selected, previousOffset = null, skipStems = true) {
     if (activeImport) return
@@ -242,28 +274,15 @@ export function mountReferencePlayer(state, applyArrangement, _getSectionBars = 
     state.importing = true
     const {signal} = request
     try {
-      if (selected.size > 100 * 1024 * 1024) throw new Error('100MB以下の音声を選んでください。')
-      context ??= getContext()
-      if (!gain) { gain = context.createGain(); gain.gain.value = volume; analyser = context.createAnalyser(); analyser.fftSize = 256; gain.connect(analyser); analyser.connect(context.destination) }
-      const decoded = await context.decodeAudioData(await selected.arrayBuffer())
+      const decoded = await decodeReference(selected)
       signal.throwIfAborted()
-      if (decoded.duration < .1) throw new Error('短すぎる音声です。')
       // Publish the playable original before analysis or the local separation request.
-      pendingStemSections=undefined
-      stop()
-      buffer=decoded
-      const offset=Math.max(0,Math.min(decoded.duration-.1,previousOffset ?? 0))
-      timingOffsets.fill(offset)
-      sections=Array.from({length:32},()=>({start:0,end:decoded.duration,stemStart:0,stems:[]}))
-      position=offset
-      state.stemEnabled.fill(true)
-      Object.assign(state,{duration:decoded.duration,filename:selected.name,stemsReady:false,message:'テンポとキーを読み取っています…'})
-      removeReference.disabled=false
+      installReference(selected, decoded, previousOffset ?? 0)
+      state.message = 'テンポとキーを読み取っています…'
       let touched=false
       const interactions=new AbortController()
       const touch=()=>{touched=true}
       for(const name of ['pointerdown','keydown','input'])document.addEventListener(name,touch,{capture:true,signal:interactions.signal})
-      document.dispatchEvent(new Event('reference-timing-refresh'))
       try {
         await nextTick()
         signal.throwIfAborted()
@@ -339,19 +358,22 @@ export function mountReferencePlayer(state, applyArrangement, _getSectionBars = 
     cancelImport()
     setImportStatus('', false)
   })
-  removeReference.addEventListener('click', () => {
+  function clearReference() {
     cancelImport()
     pendingStemSections=undefined
     stop()
     buffer = undefined
+    originalFile = undefined
+    timingOffsets.fill(0)
     sections = []
     document.dispatchEvent(new Event('reference-timing-refresh'))
     position = 0
     state.stemEnabled.fill(true)
     Object.assign(state, {duration: 0, filename: '', stemsReady: false, message: ''})
     document.dispatchEvent(new Event('reference-removed'))
-    cropDialog.close()
-  })
+    if (cropDialog.open) cropDialog.close()
+  }
+  removeReference.addEventListener('click', clearReference)
   /** @param {File} selected */
   function chooseImport(selected) {
     cancelImport()
@@ -498,6 +520,12 @@ export function mountReferencePlayer(state, applyArrangement, _getSectionBars = 
       document.querySelector('.reference-timing-row')?.scrollIntoView({behavior:'smooth', block:'center'})
     },
     cancelImport,
-    remove() { removeReference.click() },
+    remove: clearReference,
+    snapshot() { return originalFile ? {file:originalFile, offset:timingOffsets[0]} : undefined },
+    /** @param {import('./studio-song-files.js').StudioAudio} audio */
+    async prepareSnapshot(audio) {
+      const decoded = await decodeReference(audio.file)
+      return () => installReference(audio.file, decoded, audio.offset)
+    },
   }
 }

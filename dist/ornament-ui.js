@@ -12,22 +12,6 @@ export function mountOrnaments(tracks, partSettings) {
   caption.setAttribute('role', 'group')
   caption.setAttribute('aria-label', '表示するパート')
   const bank = ref(0)
-  const genre = /** @type {HTMLElement} */ (document.querySelector('#genre-group'))
-  const heading = document.createElement('div')
-  heading.className = 'genre-caption'
-  const label = document.createElement('label')
-  label.htmlFor = 'genre-group'; label.textContent = 'ジャンル'
-  const field = genre.parentElement
-  if (field) {
-    field.firstChild?.remove()
-    field.prepend(heading)
-    heading.append(label)
-    // Avoid interactive buttons nested in a label.
-    const replacement = document.createElement('div')
-    replacement.className = field.className
-    replacement.append(...Array.from(field.childNodes))
-    field.replaceWith(replacement)
-  }
   const layoutSwitch = document.querySelector('.mixer-layout-tools > .workspace-switch')
   layoutSwitch?.after(caption)
   const icons = ['✦', '♪', '≋', '◌']

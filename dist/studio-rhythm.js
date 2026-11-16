@@ -1,3 +1,5 @@
+export const rhythmScaleChoices = /** @type {const} */ ([[1, '4分'], [2, '2分'], [4, '全音']])
+
 import { h } from './vendor/vue.runtime.esm-browser.prod.js'
 
 /** @param {boolean} palette */
@@ -49,6 +51,11 @@ function buildRhythmPatterns(palette) {
     if (parent !== undefined) {
       pairs.set(parent, phrases.length)
       phrases.push({durations:[-.5, .25, .25]})
+    }
+    const pickup = paletteIndices.find(index => phrases[index].durations.join(',') === '0.25,0.25,0.25,0.25')
+    if (pickup !== undefined) {
+      pairs.set(pickup, phrases.length)
+      phrases.push({durations:[-.75, .25]})
     }
   }
   return {phrases, paletteIndices, pairs}

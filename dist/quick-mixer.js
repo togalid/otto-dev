@@ -461,11 +461,6 @@ export function mountQuickMixer({
     mixerToggle.setAttribute('aria-pressed', String(open))
     updateQuickMixer()
   })
-  document.querySelector('.mixer-score-link')?.addEventListener('click', () => {
-    ;/** @type {HTMLInputElement|null} */ (
-      document.querySelector('input[name="workspace-view"][value="score"]')
-    )?.click()
-  })
   genreSelect.addEventListener('change', () => queueMicrotask(updateQuickMixer))
 
   for (const button of trackButtons) {

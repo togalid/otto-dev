@@ -44,7 +44,7 @@ assign('groove', `vocal_room vocal_dance magic_satin newmusic_coast clear_horizo
   vt_afterglow kpop_dance kpop_rnb kpop_bright kpop_mellow edm_rain edm_float edm_motor
   glove mirror socket prismbell nightlane`)
 assign('guitar', `arc_shibuya`)
-assign('pulse', `vocal_sky parade_trance parade_shadow scene_signal scene_blue scene_night vt_orbit
+assign('pulse', `vocal_sky otto-live parade_trance parade_shadow scene_signal scene_blue scene_night vt_orbit
   vt_horizon anime_electro idol_dance arc_trance arc_tech edm_nova edm_warp edm_voyage edm_ritual
   dance dance_house bitgate`)
 assign('jazz', `arc_swing arc_cabaret edm_owl jazz ballroom alley blueglass`)
@@ -57,7 +57,9 @@ assign('pop', `vocal_piano pop magic_prism scene_paper scene_prism novel_keys id
   game_danmaku_melody arc_piano edm_glass edm_aria`)
 // Each style keeps its rhythmic family but gets its own sequence of pickups.
 // The catalogue index supplies seven independent, stable rhythmic choices.
-Object.keys(assignments).sort().forEach((id, index) => {
+const stableStyleOrder = Object.keys(assignments).filter(id => id !== 'otto-live').sort()
+stableStyleOrder.push('otto-live')
+stableStyleOrder.forEach((id, index) => {
   const base = assignments[id]
   const notes = base.invitation.map((note, i) => {
     if (i === 0 || i === base.invitation.length - 1) return {...note}

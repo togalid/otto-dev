@@ -1,10 +1,12 @@
-import { mountSongSession } from './song-session.js'
+import { mountCompositionTutorial } from './composition-tutorial.js'
+import { isLiveSong, liveSongs, mountSongSession } from './song-session.js'
 import { mountDrumTutorial } from './drum-tutorial.js'
 import { mountTutorial } from './tutorial-view.js'
 import { lessons, readDevelopmentScreen, saveDevelopmentScreen } from './tutorial.js'
 import { createApp, h, ref } from './vendor/vue.runtime.esm-browser.prod.js'
 import { genres } from './groove.js'
 import { presets, notes, melodyPalette, melodyRole, displayChordParts } from './music.js'
+import { desktopApi } from './desktop-platform.js'
 
 /** Pads depend on harmony, not on each incoming melody note. Keep one current
  * palette and stable DOM references; feedback alone changes while Otto plays.
@@ -138,8 +140,8 @@ if (melodyLabHost) melodyChoices.after(melodyLabHost)
 /** Visual feedback only; musical timing is supplied by the application.
  * @param {{genreSelect:HTMLSelectElement, presetSelect:HTMLSelectElement,
  * status:Element|null, progressionStatus:Element|null, startButton:HTMLButtonElement,
- * trackGrid:HTMLElement, running:()=>boolean, setStyle:(label:string,group:string)=>void}} options */
-export function mountBuddyFeedback({genreSelect, presetSelect, status, progressionStatus, startButton, trackGrid, running, setStyle}) {
+ * trackGrid:HTMLElement, running:()=>boolean}} options */
+export function mountBuddyFeedback({genreSelect, presetSelect, status, progressionStatus, startButton, trackGrid, running}) {
 // Short responses belong to the object that the user just touched.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 /** @type {WeakMap<Element, Animation>} */
@@ -198,10 +200,6 @@ function refreshBuddyLook() {
   buddy.dataset.look = buddyLooks.get(group) ?? 'fringe'
 }
 genreSelect.addEventListener('change', refreshBuddyLook)
-genreSelect.addEventListener('change', () => {
-  const style = genres.find(item => item.id === genreSelect.value)
-  setStyle(style?.label ?? '', style?.group ?? '')
-})
 refreshBuddyLook()
 function refreshBuddy() {
   const failed = Boolean(status?.textContent?.trim() || progressionStatus?.textContent?.trim())
@@ -280,14 +278,14 @@ export function mountMobileLayout() {
   panel.setAttribute('aria-label', '演奏の設定')
   panel.innerHTML = `
     <div class="mobile-control-row">
-      <span>パート <strong class="mobile-part-name"></strong></span>
+      <span class="mobile-part-label"><span class="mobile-field-label">パート</span><span class="mobile-part-value"><span class="mobile-part-icon" aria-hidden="true"></span><strong class="mobile-part-name"></strong></span></span>
       <div class="style-stepper">
         <button type="button" aria-label="前のパート">←</button>
         <button type="button" aria-label="次のパート">→</button>
       </div>
     </div>
     <button type="button" class="mobile-control-row mobile-mixer-toggle" aria-expanded="false" aria-controls="mobile-performance-mixer">
-      <span>テンポ / キー</span><strong class="mobile-key-tempo"></strong><span>ミキサー</span>
+      <span class="mobile-field-label">テンポ / キー</span><strong class="mobile-key-tempo"></strong>
     </button>
     <div class="mobile-control-row mobile-play-row"></div>`
   mixer.id ||= 'mobile-performance-mixer'
@@ -297,16 +295,37 @@ export function mountMobileLayout() {
   const playRow = panel.querySelector('.mobile-play-row')
   const toggle = /** @type {HTMLButtonElement} */ (panel.querySelector('.mobile-mixer-toggle'))
   const partName = /** @type {HTMLElement} */ (panel.querySelector('.mobile-part-name'))
+  const partIcon = /** @type {HTMLElement} */ (panel.querySelector('.mobile-part-icon'))
   const keyTempo = /** @type {HTMLElement} */ (panel.querySelector('.mobile-key-tempo'))
-  const parts = ['メロディ', 'ドラム', 'ベース', 'バッキング']
-  const ids = ['melody', 'drums', 'bass', 'chord']
-  const partButtons = ids.map(id => /** @type {HTMLButtonElement|null} */ (grid.querySelector(`[data-track="${id}"]`)))
+  const parts = ['メロディ', 'コード', 'ドラム', 'ベース', 'バッキング', 'ミキサー']
+  const ids = ['melody', 'score', 'drums', 'bass', 'chord']
+  const partButtons = ids.map(id => /** @type {HTMLButtonElement|null} */ (grid.querySelector(id === 'score' ? '.studio-chord-preview-link' : `[data-track="${id}"]`)))
+  const workspace = mixer.closest('main')
+  const mixerButton = /** @type {HTMLButtonElement|null} */ (document.querySelector('#mixer-layout-toggle'))
+  const settings = mixer.querySelector('.groove-settings')
+  /** @type {HTMLDialogElement|null} */
+  let settingsDialog = null
+  if (!desktopApi && settings) {
+    settingsDialog = document.createElement('dialog')
+    settingsDialog.className = 'appearance-dialog mobile-tempo-dialog'
+    settingsDialog.setAttribute('aria-labelledby', 'mobile-tempo-title')
+    settingsDialog.innerHTML = '<div class="dialog-heading"><h2 id="mobile-tempo-title">テンポ / キー</h2><button type="button" class="dialog-close" aria-label="閉じる">×</button></div><div class="groove mobile-tempo-settings"></div>'
+    settingsDialog.querySelector('.mobile-tempo-settings')?.append(settings)
+    document.body.append(settingsDialog)
+    settingsDialog.querySelector('.dialog-close')?.addEventListener('click', () => settingsDialog?.close())
+    settingsDialog.addEventListener('close', () => { toggle.setAttribute('aria-expanded', 'false'); toggle.focus() })
+    toggle.setAttribute('aria-haspopup', 'dialog')
+    toggle.removeAttribute('aria-controls')
+  }
   function selected() {
+    if (workspace?.dataset.mixerLayout === 'detail') return parts.length - 1
     return partButtons.findIndex(button => button?.getAttribute('aria-pressed') === 'true')
   }
   function refresh() {
     const index = selected()
     partName.textContent = index < 0 ? '選択なし' : parts[index]
+    const icon = partButtons[index]?.querySelector('.part-icon')
+    partIcon.replaceChildren(...(icon ? [icon.cloneNode(true)] : []))
     const key = document.querySelector('#section-key-value')?.textContent
     const tempo = /** @type {HTMLInputElement|null} */ (document.querySelector('#section-tempo-value'))
     keyTempo.textContent = [tempo?.value, key].filter(Boolean).join(' / ')
@@ -315,17 +334,31 @@ export function mountMobileLayout() {
     button.addEventListener('click', () => {
       const current = selected()
       const next = current < 0 ? (index === 0 ? parts.length - 1 : 0) : (current + (index === 0 ? -1 : 1) + parts.length) % parts.length
-      partButtons[next]?.click()
+      if (next === parts.length - 1) {
+        mixer.setAttribute('data-mobile-mixer-open', '')
+        if (workspace?.dataset.mixerLayout !== 'detail') mixerButton?.click()
+      } else {
+        if (workspace?.dataset.mixerLayout === 'detail') mixerButton?.click()
+        partButtons[next]?.click()
+      }
       refresh()
     })
   })
   toggle.addEventListener('click', () => {
+    if (settingsDialog) {
+      toggle.setAttribute('aria-expanded', 'true')
+      settingsDialog.showModal()
+      return
+    }
     const open = toggle.getAttribute('aria-expanded') !== 'true'
     toggle.setAttribute('aria-expanded', String(open))
     mixer.toggleAttribute('data-mobile-mixer-open', open)
   })
   new MutationObserver(refresh).observe(mixer, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['aria-pressed','value']})
+  if (workspace) new MutationObserver(refresh).observe(workspace, {attributes:true, attributeFilter:['data-mixer-layout']})
   mixer.addEventListener('input', refresh)
+  settings?.addEventListener('input', refresh)
+  if (settings) new MutationObserver(refresh).observe(settings, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['value']})
   const melodyPanel = document.querySelector('#detail-melody')
   const melodyTop = melodyPanel?.querySelector('.melody-top-row')
   const bassPanel = document.querySelector('#detail-bass')
@@ -359,15 +392,16 @@ export function mountMobileLayout() {
 
 /** @typedef {{id:string, title:string, detailTitle?:string, subtitle:string, description:string, badge:string, icon:string, image?:string, disabled?:boolean, previewOnly?:boolean}} MenuChoice */
 /** Shared selection stage: selection previews; only the explicit start enters a mode.
- * @param {Element} host @param {MenuChoice[]} choices @param {(id:string)=>void} confirm */
-export function mountSelectionStage(host, choices, confirm) {
+ * @param {Element} host @param {MenuChoice[]} choices @param {(id:string)=>void} confirm
+ * @param {{listLabel?:string, startLabel?:string}} [labels] */
+export function mountSelectionStage(host, choices, confirm, {listLabel = '遊び方を選ぶ', startLabel = 'これであそぶ'} = {}) {
   const selected = ref(choices[0].id)
   const hasSwitched = ref(false)
   const current = () => choices.find(choice => choice.id === selected.value) ?? choices[0]
   const app = createApp({render: () => {
     const item = current()
     return h('div', {class:'selection-stage'}, [
-      h('div', {class:'selection-list', role:'group', 'aria-label':'遊び方を選ぶ'}, choices.map((choice, index) =>
+      h('div', {class:'selection-list', role:'group', 'aria-label':listLabel}, choices.map((choice, index) =>
         h('button', {type:'button', class:'selection-choice', 'aria-pressed':choice.id === selected.value, disabled:choice.disabled,
           onClick:() => {
             if (selected.value === choice.id) return
@@ -399,7 +433,7 @@ export function mountSelectionStage(host, choices, confirm) {
             h('span',{class:'selection-badge'},item.badge),h('h2',item.detailTitle ?? item.title),h('p',item.description),
           ]),
         ]),
-        h('button',{type:'button',class:'selection-start',disabled:item.disabled || item.previewOnly,onClick:()=>{if (!item.disabled && !item.previewOnly) confirm(item.id)}},[h('span',item.disabled || item.previewOnly ? '準備中' : 'これであそぶ'),h('span',{'aria-hidden':'true'},'▶')]),
+        h('button',{type:'button',class:'selection-start',disabled:item.disabled || item.previewOnly,onClick:()=>{if (!item.disabled && !item.previewOnly) confirm(item.id)}},[h('span',item.disabled || item.previewOnly ? '準備中' : startLabel),h('span',{'aria-hidden':'true'},'▶')]),
       ]),
     ])
   }})
@@ -408,8 +442,8 @@ export function mountSelectionStage(host, choices, confirm) {
 }
 
 /** @param {() => void} stopPlayback @param {() => Promise<string>} connectMidi
- * @param {() => void} selectSession */
-export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
+ * @param {() => void} selectSession @param {() => void} [enterStudio] */
+export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStudio) {
   const free = /** @type {HTMLElement} */ (document.querySelector('.shell'))
   const menu = /** @type {HTMLElement} */ (document.querySelector('#mode-menu'))
   const tutorial = /** @type {HTMLElement} */ (document.querySelector('#tutorial-menu'))
@@ -418,51 +452,52 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   categories.hidden = true
   categories.innerHTML = '<div class="selection-header"><button type="button" data-category-back>← メニュー</button><span class="selection-step">TUTORIAL</span></div><h1>どの楽器で遊ぶ？</h1><p class="selection-intro">気になる楽器を選んで、Ottoとチャレンジ。</p><div class="category-selection"></div>'
 
+  const composition = document.createElement('section')
+  composition.className = 'tutorial-screen composition-tutorial'
+  composition.setAttribute('aria-labelledby', 'composition-title')
+  composition.hidden = true
+  const compositionView = mountCompositionTutorial(composition, () => open('categories'))
+
   const drumRoot = document.createElement('section')
   drumRoot.className = 'tutorial-screen drum-tutorial'
   drumRoot.hidden = true
+  const liveSelection = document.createElement('section')
+  liveSelection.className = 'mode-screen tutorial-categories live-selection'
+  liveSelection.hidden = true
+  liveSelection.innerHTML = '<div class="selection-header"><button type="button" data-live-menu>← メニュー</button></div><h1>ライブの曲を選ぶ</h1><div class="live-song-selection"></div>'
+  liveSelection.querySelector('[data-live-menu]')?.addEventListener('click', () => open('menu'))
+
   const songPrototype = document.createElement('section')
   songPrototype.className = 'tutorial-screen song-session-prototype'
   songPrototype.hidden = true
-  songPrototype.innerHTML = '<header class="selection-header"><button type="button" data-song-back>← メニュー</button><h1>ライブ</h1></header><section class="live-setup"></section><main aria-label="ライブ演奏" hidden></main>'
+  songPrototype.innerHTML = '<header class="selection-header"><button type="button" data-song-back>← メニュー</button><h1>ライブ</h1></header><div class="live-performance-actions"><button type="button" data-song-reselect>選び直す</button></div><main aria-label="ライブ演奏"></main>'
   songPrototype.querySelector('[data-song-back]')?.addEventListener('click', () => open('menu'))
-  menu.after(categories, drumRoot, songPrototype)
+  songPrototype.querySelector('[data-song-reselect]')?.addEventListener('click', () => {
+    open('song-session')
+    const selected = liveSelection.querySelector('.selection-choice[aria-pressed="true"]')
+    if (selected instanceof HTMLElement) selected.focus()
+  })
+  menu.after(categories, drumRoot, composition, liveSelection, songPrototype)
+
   const livePerformance = /** @type {HTMLElement} */ (songPrototype.querySelector('main'))
-  const songSession = mountSongSession(livePerformance)
-  const liveStep = ref(0)
-  const playMode = ref('')
-  const playModes = ['Ottoとセッション', '自分で弾く', 'ゲームモード']
-  const liveSetup = /** @type {HTMLElement} */ (songPrototype.querySelector('.live-setup'))
-  /** @param {string} label @param {()=>void} select */
-  const liveChoice = (label, select) => h('button', {type:'button', onClick:select}, label)
-  createApp({render: () => {
-    if (!songSession.hasTrack) return h('p', 'ライブ用の曲は準備中です。')
-    if (liveStep.value === 3) return [
-      h('p', playMode.value === '自分で弾く' ? playMode.value : `${playMode.value}（試作では自由演奏）`),
-      liveChoice('選び直す', () => {
-        songSession.stop()
-        livePerformance.hidden = true
-        liveStep.value = 0
-      }),
-    ]
-    const title = ['曲を選ぶ', '遊び方を選ぶ', '楽器を選ぶ'][liveStep.value]
-    const choices = liveStep.value === 0 ? [liveChoice('ライブ用の曲', () => {liveStep.value = 1})]
-      : liveStep.value === 1 ? playModes.map(mode => liveChoice(mode, () => {
-        playMode.value = mode
-        liveStep.value = 2
-      }))
-      : songSession.parts.map(part => liveChoice(part.label, () => {
-        songSession.selectPart(part.id)
-        livePerformance.hidden = false
-        liveStep.value = 3
-        void songSession.togglePlayback()
-      }))
-    return [
-      h('h2', {tabindex:-1}, title),
-      h('div', {class:'song-session-parts', role:'group', 'aria-label':title}, choices),
-      liveStep.value ? liveChoice('← 戻る', () => {liveStep.value--}) : null,
-    ]
-  }}).mount(liveSetup)
+  const songSession = mountSongSession(livePerformance, liveSongs.otto.url)
+  const liveHost = /** @type {HTMLElement} */ (liveSelection.querySelector('.live-song-selection'))
+  if (songSession.hasTrack) {
+    const choices = Object.entries(liveSongs).map(([id, song]) => ({
+      id, title:song.title, subtitle:`${song.bpm} BPM · ${song.keyName}`,
+      description:song.description, badge:`${song.bpm} BPM · ${song.keyName}`, icon:'session', image:'./mode-song.svg',
+    }))
+    mountSelectionStage(liveHost, choices, id => {
+      if (!isLiveSong(id) || liveSelection.hidden) return
+      songSession.selectSong(id)
+      songSession.selectPart('melody')
+      liveSelection.hidden = true
+      songPrototype.hidden = false
+      void songSession.togglePlayback()
+      const reselect = songPrototype.querySelector('[data-song-reselect]')
+      if (reselect instanceof HTMLElement) reselect.focus()
+    }, {listLabel:'ライブの曲を選ぶ', startLabel:'プレイ'})
+  } else liveHost.textContent = 'ライブ用の曲は準備中です。'
   const drumView = mountDrumTutorial(drumRoot, () => open('categories'))
   categories.querySelector('[data-category-back]')?.addEventListener('click', () => open('menu'))
 
@@ -470,15 +505,14 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   function open(mode, restore = false) {
     stopPlayback()
     if (!songPrototype.hidden) songSession.stop()
-    if (mode === 'song-session') {
-      liveStep.value = 0
-      livePerformance.hidden = true
-    }
     tutorialView.close()
     drumView.close()
+    compositionView.stop()
+    composition.hidden = mode !== 'composition'
     categories.hidden = mode !== 'categories'
     drumRoot.hidden = mode !== 'drum-tutorial'
-    songPrototype.hidden = mode !== 'song-session'
+    liveSelection.hidden = mode !== 'song-session'
+    songPrototype.hidden = true
     if (mode === 'drum-tutorial') drumView.open(restore)
     document.body.dataset.appMode = mode
     saveDevelopmentScreen('mode', mode)
@@ -486,10 +520,12 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
     menu.hidden = mode !== 'menu'
     tutorial.hidden = mode !== 'tutorial'
     if (mode === 'tutorial') tutorialView.open(restore)
+    if (mode === 'composition') compositionView.open()
     const target = mode === 'free' ? free.querySelector('.mode-back')
-      : mode === 'song-session' ? songPrototype.querySelector('[data-song-back]') : mode === 'categories' ? categories.querySelector('[data-category-back]') : null
+      : mode === 'song-session' ? liveSelection.querySelector('[data-live-menu]') : mode === 'categories' ? categories.querySelector('[data-category-back]') : null
     if (target instanceof HTMLElement) target.focus()
     else if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    if (mode === 'free') enterStudio?.()
   }
   const tutorialView = mountTutorial(tutorial, mode => {
     open(mode === 'menu' ? 'categories' : mode)
@@ -498,19 +534,19 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   const modeHost = menu.querySelector('#mode-selection')
   if (modeHost) mountSelectionStage(modeHost, [
     {id:'categories',title:'チュートリアル',subtitle:'お手本に合わせてチャレンジ',description:'聴いて、まねして、ひとつずつ。楽器を選んでリズムの冒険へ。',badge:'はじめてでも大丈夫',icon:'keys',image:'./mode-tutorial.svg'},
-    {id:'song-session',title:'ライブ',subtitle:'曲に合わせて演奏',description:'ライブ用の曲は準備中です。',badge:'ベータ',icon:'session',image:'./mode-song.svg'},
+    {id:'song-session',title:'ライブ',subtitle:'曲に合わせて演奏',description:'Ottoと交代でメロディを弾こう。',badge:'ベータ',icon:'session',image:'./mode-song.svg'},
     {id:'free',title:'スタジオ',subtitle:'自由に作曲・演奏',description:'音色や伴奏にこだわって、自由に作曲・演奏を楽しもう。',badge:'じっくり音楽づくり',icon:'session',image:'./mode-free.svg'},
   ], mode => open(mode))
   const categoryHost = categories.querySelector('.category-selection')
   if (categoryHost) mountSelectionStage(categoryHost, [
     {id:'melody-basic',title:'メロディ編 1',detailTitle:'きほんのそうさ',subtitle:'鍵盤で音とリズムを楽しもう',description:'ひとつの音からスライドまで。Ottoのお手本に合わせて弾いてみよう。',badge:`${lessons.filter(lesson=>(lesson.settings?.course ?? 'basic') === 'basic').length} LESSONS`,icon:'keys'},
     {id:'melody-advanced',title:'メロディ編 2',detailTitle:'いろんな曲',subtitle:'曲のメロディを弾こう',description:'「ちょうちょう」から、シャープやフラットが出てくる曲まで。',badge:`${lessons.filter(lesson=>lesson.settings?.course === 'songs').length} LESSONS`,icon:'keys'},
-    {id:'adlib',title:'メロディ編 3',detailTitle:'即興アレンジ',subtitle:'好きな音でメロディをつくろう',description:'好きな音を選んで、その場でメロディをつくろう。Ottoとのセッションにも挑戦！',badge:`${lessons.filter(lesson=>lesson.settings?.course === 'adlib').length} LESSONS`,icon:'keys'},
     {id:'drum-tutorial',title:'ビート編',subtitle:'8つのパッドでビートを刻もう',description:'左右の手で、トン、タン。基本のリズムからセッションまで、少しずつステップアップ。',badge:'10 LESSONS',icon:'drums'},
+    {id:'composition',title:'作曲編',subtitle:'2小節のフレーズを作ろう',description:'音符の長さを選んでリズムを作り、鍵盤で音の高さをつけよう。',badge:'2小節のフレーズ',icon:'keys'},
     {id:'bass',title:'ベース編',subtitle:'',description:'',badge:'',icon:'keys',disabled:true},
     {id:'chords',title:'コード編',subtitle:'',description:'',badge:'',icon:'keys',disabled:true},
   ], mode => {
-    const course = { 'melody-basic':'basic', 'melody-advanced':'songs', 'adlib':'adlib' }[mode]
+    const course = { 'melody-basic':'basic', 'melody-advanced':'songs' }[mode]
     const index = course === undefined ? -1 : lessons.findIndex(lesson=>(lesson.settings?.course ?? 'basic') === course)
     if (index >= 0) { open('tutorial'); tutorialView.selectLesson(index) }
     else open(mode)
@@ -531,10 +567,16 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   for (const type of ['keydown', 'keyup']) {
     document.addEventListener(type, event => {
       if (event.target instanceof Element && event.target.closest('.tutorial-keyboard button[data-midi]')) return
-      if (document.body.dataset.appMode === 'song-session' && event instanceof KeyboardEvent && event.key === ' ') {
+      if (!songPrototype.hidden && event instanceof KeyboardEvent && event.key === ' ') {
         event.preventDefault()
         event.stopImmediatePropagation()
         if (event.type === 'keydown' && !event.repeat) void songSession.togglePlayback()
+        return
+      }
+      if (!songPrototype.hidden && event instanceof KeyboardEvent &&
+          event.type === 'keydown' && songSession.handleDrumKey(event)) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
         return
       }
       if (['tutorial','drum-tutorial'].includes(document.body.dataset.appMode ?? '') && event instanceof KeyboardEvent && event.key === ' ') {
@@ -555,5 +597,8 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession) {
   free.hidden = true
   const previousMode = readDevelopmentScreen('mode')
   open(previousMode && ['menu','categories','free','tutorial','drum-tutorial','song-session'].includes(previousMode) ? previousMode : 'menu', true)
-  return Object.assign(tutorialView, { songMidiAttack: songSession.midiAttack, songMidiRelease: songSession.midiRelease })
+  return Object.assign(tutorialView, {
+    songMidiAttack: (/** @type {number} */ midi) => { if (!songPrototype.hidden) songSession.midiAttack(midi) },
+    songMidiRelease: songSession.midiRelease,
+  })
 }

@@ -137,3 +137,73 @@ html.embedded-pad-root,html.embedded-pad-root body{background:transparent}
 .keyboard-pad .chromatic-pad button.sequencer-hit:not(:active) {
   background: color-mix(in srgb, var(--oto-key) 30%, transparent);
 }
+
+/* Score sidebar: show each existing pad as a row of five direct choices. */
+.score-palette .pad-shell,
+.score-palette .pad-case { padding:2px 0 4px; }
+html.embedded-pad-root:has(.score-palette) { scrollbar-width:none; }
+html.embedded-pad-root:has(.score-palette)::-webkit-scrollbar { display:none; }
+.score-palette .pads { width:100%; display:grid; gap:4px; grid-template-columns:minmax(0,1fr); }
+.score-palette .pads .chord-pad:nth-child(n) {
+  grid-area:auto; grid-template: minmax(29px, auto) / minmax(0,1.1fr) repeat(4,minmax(0,1fr));
+  border-radius:7px; overflow:visible;
+}
+.score-palette .chord-pad :is(.pad-center,.corner) {
+  grid-area:auto; padding:3px 2px; min-height:29px;
+  font-size:12px; border:0; border-radius:0;
+}
+.score-palette .chord-pad .pad-center {
+  border-right:1px solid var(--oto-seam); border-radius:7px 0 0 7px;
+  font-size:15px;
+}
+.score-palette .chord-pad .corner:last-child { border-radius:0 7px 7px 0; }
+.score-palette .chromatic-pad .pad-center { background:var(--oto-display); color:var(--oto-display-ink); }
+.score-palette .chord-pad button:active { background:var(--oto-selection); color:var(--oto-selection-ink); }
+
+/* Match the studio rhythm palette's quiet, joined key surfaces. */
+.score-palette .pads { gap:0; border:1px solid var(--oto-seam); border-radius:7px; overflow:hidden; }
+.score-palette .pads .chord-pad:nth-child(n) { border-radius:0; box-shadow:none; overflow:hidden; }
+.score-palette .chord-pad :is(.pad-center,.corner) {
+  background:linear-gradient(var(--oto-key),var(--oto-key-low)); color:var(--oto-ink);
+  border:0; border-right:1px solid var(--oto-seam); border-bottom:1px solid var(--oto-seam);
+  border-radius:0; box-shadow:inset 0 1px 0 #ffffffa6; font-size:12px;
+}
+.score-palette .chord-pad .pad-center { font-size:14px; font-weight:700; }
+.score-palette .chord-pad .corner:last-child { border-radius:0; border-right:0; }
+.score-palette .chord-pad:last-child button { border-bottom:0; }
+@media (hover:hover) { .score-palette .chord-pad button:hover { background:var(--oto-key-low); color:var(--oto-secondary); } }
+.score-palette .chord-pad button:focus-visible { background:var(--oto-key-low); color:var(--oto-secondary); outline:2px solid var(--oto-accent); outline-offset:-2px; }
+.score-palette .chord-pad button:active { background:var(--oto-case-low); color:var(--oto-ink); box-shadow:var(--oto-recess); }
+
+/* Keep every chord reachable by keyboard while revealing alternatives on focus. */
+.score-palette .pads .chord-pad:nth-child(n) {
+  grid-template:minmax(34px, auto) / minmax(64px,1.5fr) repeat(4,minmax(0,1fr));
+}
+.score-palette .chord-pad :is(.pad-center,.corner) { min-height:34px; font-size:13px; }
+.score-palette .chord-pad .pad-center {
+  text-align:left;
+  padding-left:8px;
+  border-right:0;
+  font-size:16px;
+  white-space:nowrap;
+}
+.score-palette .chord-pad .corner {
+  visibility:hidden;
+  border-right-color:transparent;
+}
+.score-palette .chord-pad .pad-center { grid-column:1 / -1; grid-row:1; }
+.score-palette .chord-pad .corner { grid-row:1; }
+.score-palette .chord-pad .tl { grid-column:2; }
+.score-palette .chord-pad .tr { grid-column:3; }
+.score-palette .chord-pad .bl { grid-column:4; }
+.score-palette .chord-pad .br { grid-column:5; }
+.score-palette .chord-pad:focus-within .pad-center { grid-column:1; }
+.score-palette .chord-pad:focus-within .corner { visibility:visible; }
+@media (hover:hover) {
+  .score-palette .chord-pad:hover .pad-center { grid-column:1; }
+  .score-palette .chord-pad:hover .corner { visibility:visible; }
+}
+@media (hover:none) {
+  .score-palette .chord-pad .pad-center { grid-column:1; }
+  .score-palette .chord-pad .corner { visibility:visible; }
+}

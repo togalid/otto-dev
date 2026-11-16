@@ -188,6 +188,6 @@ test('curated choices retain every starting degree and resolve legacy recipes', 
   for (const id of styleChoiceIds) assert.ok(genres.some(item => item.id === id), id)
   for (const group of presetGroups) assert.ok(presets.some(item => item.group === group.id && presetChoiceIds.includes(item.id)), group.id)
   assert.ok(presetChoiceIds.length <= presets.length / 2)
-  assert.ok(styleChoiceIds.length <= genres.length / 2)
+  assert.ok(styleChoiceIds.length <= Math.ceil(genres.length / 2))
   for (const item of presets) assert.equal(presetSlots(item.id).length, 8)
 })

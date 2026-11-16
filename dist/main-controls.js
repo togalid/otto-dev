@@ -10,21 +10,18 @@ export function mountReferenceControls() {
     stemEnabled: [true, true, true, true],
     dragging: false, meterLevel: 0,
   }).value
-  const style = ref('')
-  const customStyle = ref('')
-  const genre = ref('')
+  const songTitle = ref('無題のソング')
   const segmentCount = 26
   createApp({
     render: () => [
       h('input', {id: 'ref-file', type: 'file', accept: 'audio/*,.mp3', hidden: true}),
       h('div', { class: 'lcd-screen' }, [
-        h('button', {id: 'style-open', type: 'button', class: 'lcd-title', title: state.filename || customStyle.value || style.value, 'aria-label': 'ジャンルとスタイルを選ぶ'}, [
-          h('span', {class: 'lcd-caption'}, state.filename ? 'ユーザーのお気に入り曲' : genre.value),
+        h('button', {id: 'studio-song-open', type: 'button', class: 'lcd-title', title: songTitle.value, 'aria-haspopup':'dialog', 'aria-controls':'studio-songs'}, [
+          h('span', {class: 'lcd-caption'}, 'ソングを開く・保存'),
           h('span', {class: 'lcd-style-line'}, [
             h('span', {class: 'lcd-note', 'aria-hidden': 'true'}, '♪'),
-            h('span', {class: 'lcd-style-name'}, state.filename || customStyle.value || style.value || 'oto'),
+            h('span', {class: 'lcd-style-name'}, songTitle.value),
           ]),
-          state.filename ? h('span', {class: 'lcd-applied-style'}, customStyle.value || style.value) : null,
         ]),
         h('div', {class: 'lcd-meters', 'aria-hidden': 'true'},
           meterParts.map(part => h('span', {class: 'channel-meter', 'data-channel-meter': part, title: part},
@@ -37,10 +34,8 @@ export function mountReferenceControls() {
   const displayedLevels = meterParts.map(() => 0)
   return {
     state,
-    /** @param {string} name @param {string} group */
-    setStyle(name, group) { style.value = name; genre.value = group },
     /** @param {string} name */
-    setCustomStyle(name) { customStyle.value = name },
+    setSongTitle(name) { songTitle.value = name },
     /** @param {AudioContext | undefined} context */
     meter(context) {
       if (frame || !context) return
@@ -93,7 +88,7 @@ export function mountBasicParts(reference, player) {
               h('path', {d: 'M2 10v4m4-7v10m4-14v18m4-15v12m4-10v8m4-6v4',
                 fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round'}),
             ]),
-            h('span', 'MP3 読み込み'),
+            h('span', 'MP3'),
           ]) : !reference.stemsReady ? h('div', {class:'reference-stem-panel'}, [
             h('div', {class:'reference-stem-header'}, [h('span', '元音源'), features.stemSeparation ? h('button', {type:'button', class:'reference-stem-action', disabled:reference.importing || reference.message.includes('次の再生'), onClick:player.separateStems}, 'Stem') : null]),
             reference.message ? h('span', {class:'reference-stem-status', role:'status'}, reference.message) : null,
@@ -271,7 +266,7 @@ export function mountBasicParts(reference, player) {
         referencePart,
         melody,
         h('div', {key:'score', class:'score-part-controls', role:'group', 'aria-label':'コード進行'}, [
-          h('button', {type:'button', class:'part-heading track-select mixer-score-link', 'aria-controls':'detail-chord', 'aria-pressed':'false'}, [
+          h('button', {type:'button', class:'part-heading track-select studio-chord-preview-link', 'aria-controls':'detail-melody', 'aria-pressed':'false'}, [
             h('svg', {class:'part-icon', viewBox:'0 0 24 24', 'aria-hidden':'true', focusable:'false'}, [
               h('rect', {class:'stamp', x:1, y:4, width:22, height:16, rx:2}),
               h('path', {class:'cut', fill:'none', d:'M5 8h14M5 12h14M5 16h14'}),

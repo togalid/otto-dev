@@ -21,6 +21,7 @@ const K = 'crash-one', N = 'reverse-four', Z = 'transition'
 export const styleOrnaments = Object.freeze({
   // Vocal synth: bedroom detail, cut-up electronics, piano urgency and guitar space.
   vocal_sky: arrangement([B,'bell',.20],[T,'pluck',.19],[L,'strings',.17],[Z,'noise',.18]),
+  'otto-live': arrangement([B,'bell',.20],[T,'pluck',.19],[L,'strings',.17],[Z,'noise',.18]),
   vocal_room: arrangement([A,'mallet',.14],[S,'electric',.18],[O,'strings',.12],[N,'noise',.12]),
   vocal_cut: arrangement([F,'bell',.15],[C,'pluck',.19],[V,'strings',.12],[Z,'noise',.19]),
   vocal_piano: arrangement([F,'mallet',.12],[O,'electric',.12],[P,'piano',.12],[K,'cymbal',.20]),

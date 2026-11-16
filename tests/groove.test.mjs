@@ -138,8 +138,8 @@ test('bass lines alternate motifs and combine held notes with rests', () => {
 
  test('Vocaloid catalog spans electronic and acoustic arrangements with independent recipes', () => {
   const vocal = genres.filter(genre => genre.group === 'ボカロ')
-  assert.equal(vocal.length, 10)
-  assert.equal(new Set(vocal.map(genre => genreProgressions[genre.id])).size, 10)
+  assert.equal(vocal.length, 11)
+  assert.equal(new Set(vocal.map(genre => genreProgressions[genre.id])).size, 11)
   assert.ok(vocal.some(genre => genre.drum === 'acoustic'))
   assert.ok(vocal.some(genre => genre.drum === 'electronic'))
   assert.ok(vocal.some(genre => genre.rhythm === 'fragment_clock'))

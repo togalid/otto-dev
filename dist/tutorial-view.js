@@ -11,6 +11,11 @@ import { readDevelopmentScreen, saveDevelopmentScreen } from './tutorial.js'
 const pitches = [60,62,64,65,67,69,71,72]
 const names = pitches.map(pianoWhiteLabel)
 
+/** @param {number} index */
+function lessonIsAvailable(index) {
+  return Number.isInteger(index) && !!lessons[index] && lessons[index].settings?.course !== 'adlib'
+}
+
 function TutorialStamp() {
   return h('svg',{class:'tutorial-stamp',viewBox:'0 0 100 100','aria-hidden':'true'},[
     h('path',{d:'M50 3 L59 9 69 6 75 15 85 17 87 27 96 34 93 44 98 53 92 62 93 72 83 77 79 87 68 88 61 96 51 92 41 97 33 90 23 89 19 79 9 74 10 63 4 54 8 44 5 35 14 28 16 18 27 15 33 6 43 9 Z',fill:'var(--oto-key)',stroke:'#e23c39','stroke-width':2.5}),
@@ -419,7 +424,7 @@ export function mountTutorial(root, navigate) {
       h(TutorialSelector,{
         onBack:()=>navigate('menu'),onSelect:i=>select(indices[i]),index:courseIndex,count:indices.length,label:'チュートリアル番号',
         options:indices.map((index,i)=>{
-          return h('option',{value:i},`No.${i + (lesson.settings?.course === 'adlib' ? 8 : 1)} · ${lessons[index].title}`)
+          return h('option',{value:i},`No.${i + 1} · ${lessons[index].title}`)
         }),
         onStop:running?()=>{stop();dialogue.value=false}:undefined,
       }),
@@ -613,8 +618,8 @@ export function mountTutorial(root, navigate) {
       if (held.value === midi) release(isSlide())
     },
     advanceMessage(){ if (visible) advance() },
-    selectLesson(/** @type {number} */ index){ select(index); start() },
-    open(restore = false){visible=true;const saved=readDevelopmentScreen('melody-lesson');const namedIndex=lessons.findIndex(lesson=>lesson.title===saved);const index=namedIndex>=0 ? namedIndex : saved === null ? 0 : Number(saved);selected.value=restore && Number.isInteger(index) && index>=0 && index<lessons.length ? index : 0;saveDevelopmentScreen('melody-lesson',currentLesson().title);sessionLevel.value=0;resetRetryTempo();start()},
+    selectLesson(/** @type {number} */ index){ if (lessonIsAvailable(index)) { select(index); start() } },
+    open(restore = false){visible=true;const saved=readDevelopmentScreen('melody-lesson');const namedIndex=lessons.findIndex(lesson=>lesson.title===saved);const index=namedIndex>=0 ? namedIndex : saved === null ? 0 : Number(saved);selected.value=restore && lessonIsAvailable(index) ? index : 0;saveDevelopmentScreen('melody-lesson',currentLesson().title);sessionLevel.value=0;resetRetryTempo();start()},
     close(){visible=false;midiHeld.clear();stop()},
   }
 }

@@ -20,6 +20,11 @@ test('style changes and arrangement round trips keep score and section settings 
   }
   window.HTMLAnchorElement.prototype.click = () => {}
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  window.HTMLDialogElement.prototype.close = function (value = '') {
+    this.open = false
+    this.returnValue = value
+    this.dispatchEvent(new Event('close'))
+  }
   try {
     await import('../dist/app.js')
     const byId = id => document.getElementById(id)
@@ -33,11 +38,29 @@ test('style changes and arrangement round trips keep score and section settings 
       byId('song-save').click()
       return JSON.parse(await savedBlobs.at(-1).text())
     }
-    const initialSlots = (await save()).slots
-    byId('style-next').click()
+    const initial = await save()
+    const initialSlots = initial.slots
+    const controlValue = id => initial.controls.find(control => control.id === id).value
+    assert.equal(controlValue('key'), '0')
+    assert.equal(controlValue('tempo'), '120')
+    assert.equal(controlValue('tempo-value'), '120')
+    assert.equal(controlValue('chord-backing'), 'whole')
+    assert.equal(controlValue('bass-pattern'), 'off')
+    assert.deepEqual(initial.studioAccompaniment.drums.slice(0, 4).map(({beat, midi}) => [beat, midi]),
+      [[0, 0], [1, 0], [2, 0], [3, 0]])
+    assert.equal(initial.studioAccompaniment.drumScore, true)
+    assert.equal(initial.studioAccompaniment.drumPatterns, undefined)
+    assert.deepEqual(initial.studioAccompaniment.backingTechniques, {})
+    assert.equal(byId('style-next'), null)
+    assert.equal(byId('style-prev'), null)
+    assert.equal(document.querySelector('[aria-label="ジャンルを選択"]'), null)
+    assert.ok(byId('genre-group').closest('[hidden]'))
+    assert.ok(initialSlots.every(chord => chord === 'C'))
+    // Arrangement compatibility still uses its stored accompaniment ID.
+    const style = genres.find(item => item.group === genres[0].group && item.id !== genres[0].id)
+    byId('genre').value = style.id
+    byId('genre').dispatchEvent(new Event('change', {bubbles:true}))
     await new Promise(resolve => setImmediate(resolve))
-    const style = genres.find(item => item.id === byId('genre').value)
-    assert.equal(style.id, genres.find(item => item.group === genres[0].group && item.id !== genres[0].id).id)
     assert.equal(byId('drum-timbre').value, style.drum)
     assert.equal(byId('bass-pattern').value, style.bassPattern)
     assert.equal(bar.value, '1')
@@ -47,6 +70,10 @@ test('style changes and arrangement round trips keep score and section settings 
       const file = new File([JSON.stringify(arrangement)], 'settings.json')
       Object.defineProperty(input, 'files', {configurable: true, value: [file]})
       input.dispatchEvent(new Event('change', {bubbles: true}))
+      await new Promise(resolve => setImmediate(resolve))
+      const confirmation = byId('studio-song-confirm')
+      assert.equal(confirmation.open, true)
+      confirmation.close('discard')
       await new Promise(resolve => setImmediate(resolve))
       assert.equal(byId('song-status').textContent, '保存した設定を読み込みました。')
     }
@@ -73,11 +100,17 @@ test('style changes and arrangement round trips keep score and section settings 
       {...section, endBar: 8},
       {...section, name: 'B', startBar: 8, partSettings: {...section.partSettings, 'drum-timbre': alternate}},
     ]
+    arrangement.studioAccompaniment.drums = []
+    delete arrangement.studioAccompaniment.drumScore
+    arrangement.studioAccompaniment.drumPatterns = [[{beat:0,duration:.25,midi:0}], [{beat:1,duration:.25,midi:1}], null, null]
+    arrangement.studioAccompaniment.drumAssignments = [0,1]
     await load(arrangement)
     assert.equal(drum.value, style.drum)
     assert.equal(document.querySelector('#song-sections'), null)
     assert.equal(document.querySelector('.bar-label').textContent, '1')
     const roundTrip = await save()
+    assert.deepEqual(roundTrip.studioAccompaniment.drums.slice(0,3).map(({beat,midi})=>[beat,midi]), [[0,0],[5,1],[8,0]])
+    assert.equal(roundTrip.studioAccompaniment.drumPatterns, undefined)
     await load(roundTrip)
     const reloaded = await save()
     assert.deepEqual(reloaded.sections.map(({startBar, endBar, partSettings}) => ({startBar, endBar, partSettings})),

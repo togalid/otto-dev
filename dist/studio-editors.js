@@ -7,6 +7,10 @@ import { rootPitch, bassHarmonyNotes } from './music.js'
 
 /**
  * @param {{
+ *   melodyPages?: EditorOptions['desktopPages'],
+ *   pageState?: EditorOptions['pageState'],
+ *   chordStrip?: EditorOptions['chordStrip'],
+ *   desktopPages?: EditorOptions['desktopPages'],
  *   progression: import('./progression.js').Progression,
  *   seekMelodyBar: NonNullable<EditorOptions['selectBar']>,
  *   togglePlayback: NonNullable<EditorOptions['togglePlayback']>,
@@ -22,20 +26,21 @@ import { rootPitch, bassHarmonyNotes } from './music.js'
  * }} options
  */
 export function mountStudioEditors({
-  progression, seekMelodyBar, togglePlayback, readChordRevision, displayParts,
+  progression, desktopPages, melodyPages, pageState, chordStrip, seekMelodyBar, togglePlayback, readChordRevision, displayParts,
   previewTimbre, previewBass, previewDrum, bassTimbre, onMelodyMounted, onBassMounted, onAccompanimentMounted,
 }) {
   const studioMelodyHost = document.createElement('section')
   studioMelodyHost.className = 'melody-arrange tutorial-screen studio-melody-editor'
   studioMelodyHost.setAttribute('aria-label', 'メロディを編集')
   document.querySelector('#detail-melody')?.append(studioMelodyHost)
-  void import('./melody-arrange.js').then(({mountMelodyEditor}) => {
+  return import('./melody-arrange.js').then(({mountMelodyEditor}) => {
     /** @type {Parameters<typeof mountMelodyEditor>[1]} */
     const editorOptions = {
       empty:true,
       paginationTarget:'#melody-score-pagination',
       defaultKeyboardOctaves:window.matchMedia('(min-width: 701px)').matches ? 2 : 1,
-      barCount:()=>progression.barCount(),
+      desktopPages,
+      barCount:()=>{ readChordRevision(); return progression.barCount() },
       selectBar:seekMelodyBar,
       keyForBar:bar=>{
         readChordRevision()
@@ -77,7 +82,7 @@ export function mountStudioEditors({
       },
       togglePlayback,
     }
-    const editor = mountMelodyEditor(studioMelodyHost, {...editorOptions, previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
+    const editor = mountMelodyEditor(studioMelodyHost, {...editorOptions, desktopPages:melodyPages ?? desktopPages, pageState, chordStrip, previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
     onMelodyMounted(editor)
     progression.studioMelody = () => {
       const notes = editor.getNotes(true)
@@ -90,7 +95,7 @@ export function mountStudioEditors({
       host.setAttribute('aria-label', label + 'を編集')
       document.querySelector('.studio-accompaniment-scores')?.append(host)
       const editor = mountMelodyEditor(host, {
-        ...editorOptions, part, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
+        ...editorOptions, part, desktopPages, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
         keyForBar:part === 'drums' ? undefined : editorOptions.keyForBar,
       })
       onAccompanimentMounted(part, editor)
@@ -120,7 +125,6 @@ export function mountStudioEditors({
       previewBass,
 
     })
-    bassEditor.initializeBass()
     onBassMounted(bassEditor)
     progression.studioBass = bassEditor.getPlaybackNotes
   })

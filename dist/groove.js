@@ -13,6 +13,7 @@ export const genres = Object.freeze([
   { id: 'vocal_chip', group: 'ボカロ', label: 'ポケットの流星群', bpm: 144, rhythm: 'denpa_call', swing: 0, bass: 'synth', bassPattern: 'straight8', drum: 'electronic', backing: 'eighths', chord: 'pulse-stack', melody: 'lead-chip' },
   { id: 'vocal_theatre', group: 'ボカロ', label: 'からくり夜行', bpm: 136, rhythm: 'piano_skip', swing: 0, bass: 'acoustic', bassPattern: 'line_walk', drum: 'acoustic', backing: 'bass-chord', chord: 'organ', melody: 'lead-marimba' },
   { id: 'vocal_rocket', group: 'ボカロ', label: '透明ロケット', bpm: 194, rhythm: 'eight_drive', swing: 0, bass: 'electric', bassPattern: 'straight8', drum: 'acoustic', backing: 'eighths', chord: 'piano', melody: 'lead-saw' },
+  { id: 'otto-live', group: 'ボカロ', label: 'Otto_Live', bpm: 117, rhythm: 'four_drive', swing: 0, bass: 'synth', bassPattern: 'offbeat', drum: 'electronic', backing: 'offbeat', chord: 'supersaw', melody: 'lead-saw' },
   { id: 'pop', group: 'J-POP', label: 'ハロー・ポップ', bpm: 100, rhythm: 'eight', swing: 0, bass: 'electric', bassPattern: 'pop', drum: 'acoustic', backing: 'quarters', chord: 'piano', melody: 'lead-round' },
   { id: 'parade_trance', group: '幻想エレクトロ', label: 'ラスト・カーテン', bpm: 144, rhythm: 'trance_roll', swing: 0, bass: 'synth', bassPattern: 'offbeat', drum: 'electronic', backing: 'offbeat', chord: 'supersaw', melody: 'lead-supersaw' },
   { id: 'parade_shadow', group: '幻想エレクトロ', label: 'メリーゴーラウンドの裏側', bpm: 132, rhythm: 'fragment_clock', swing: 0, bass: 'synth', bassPattern: 'support_pulse', drum: 'electronic', backing: 'quarters', chord: 'bell', melody: 'lead-bowed' },
@@ -130,6 +131,7 @@ export const genres = Object.freeze([
 /** Suggested progressions are starting points, not genre rules. */
 export const genreProgressions = Object.freeze({
   vocal_sky: 'vocal-sky',
+  'otto-live': 'otto-live',
   vocal_room: 'vocal-room',
   vocal_cut: 'vocal-cut',
   vocal_piano: 'vocal-piano',
@@ -432,6 +434,7 @@ export function createPartMixer(parts) {
 // Distinct starting arrangements for browsing; legacy recipes stay loadable.
 export const styleChoiceIds = Object.freeze([
   "vocal_sky",
+  "otto-live",
   "vocal_room",
   "vocal_cut",
   "vocal_piano",

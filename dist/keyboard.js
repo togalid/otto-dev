@@ -238,7 +238,7 @@ export function mountMidiInput(source, host = document.querySelector('.settings-
  if (button.disabled) {button.textContent='MIDI非対応';button.title='このブラウザはMIDI入力に対応していません'}
  const connect = async (userGesture = true) => {
   try {
-    if (userGesture) await source.ready()
+    if (userGesture) void source.ready().catch(()=>{})
     if (desktop) {
       if (button.textContent === 'MIDIを接続' || button.textContent === 'MIDIを再接続') showPorts([])
       await desktop()

@@ -25,6 +25,26 @@ export const ottoAccompanimentStyles = {
 export const barMeters = /** @type {const} */ ([2, 3, 4, 5, '6/8', '3/8'])
 export const maxChordBeats = 6
 
+/** @param {number|'6/8'|'3/8'} signature */
+export function studioAccompanimentGridLength(signature) {
+  return signature === 2 ? 2 : 4
+}
+
+/** @param {number} gridBeat @param {number|'6/8'|'3/8'} signature @param {number} quarterBeats */
+export function studioGridToSeekBeat(gridBeat, signature, quarterBeats) {
+  const length = studioAccompanimentGridLength(signature)
+  return Math.max(0, Math.min(gridBeat, length - .001)) * quarterBeats / length
+}
+
+/** @param {number} bar @param {number} beat @param {(bar:number)=>number} meter @param {(bar:number)=>number} bpm */
+export function studioSourceOffset(bar, beat, meter, bpm) {
+  let seconds = 0
+  for (let index = 0; index <= bar; index++) {
+    seconds += (index === bar ? beat : meter(index)) * 60 / bpm(index)
+  }
+  return seconds
+}
+
 /** @param {{beat:number,duration:number,midi:number}[]} notes @param {{beat:number,duration:number,midi:number}} note @param {number} seconds */
 function repeatedNoteDuration(notes, note, seconds) {
   if ((note.duration !== .5 && note.duration !== 1) || !notes.some(next => next !== note && next.midi === note.midi && Math.abs(next.beat - note.beat - note.duration) < 1e-7)) return seconds
@@ -194,7 +214,8 @@ export class Progression {
     const {slots, beatSlots, modulation} = this.sections[section]
     const key = this.keyForBar(bar, section)
     const preview = chord !== (beat ? beatSlots[bar]?.[beat] : slots[bar])
-    const signature = JSON.stringify([this.beatsPerBar, this.barSettings, this.songMode ? this.sections.map(section=>[section.startBar,section.endBar,section.meter,section.key,section.backingExpression?.voicing]) : null, this.sections[section].backingExpression?.voicing, this.key, modulation, slots, beatSlots, preview ? [bar, beat, chord] : null])
+    const fallbackMeter = this.songMode && this.running ? this.songMeter : this.beatsPerBar
+    const signature = JSON.stringify([fallbackMeter, this.barSettings, this.songMode ? this.sections.map(section=>[section.startBar,section.endBar,section.meter,section.key,section.backingExpression?.voicing]) : null, this.sections[section].backingExpression?.voicing, this.key, modulation, slots, beatSlots, preview ? [bar, beat, chord] : null])
     if (signature !== this.voicedSignature) {
       const cells = []
       for (let index = 0; index < slots.length; index++) {
@@ -294,6 +315,8 @@ export class Progression {
   nextStep = 0
   startBeat = 0
   playbackStartTime = 0
+  playbackStartBar = 0
+  playbackStartBeat = 0
   nextTime = 0
   scheduledTempo = { bpm: 0, time: 0 }
 
@@ -322,6 +345,7 @@ export class Progression {
   /** @type {(time: number, offset: number, section: number) => void} */
   onStart = () => {}
   onStop = () => {}
+  onDeadlineMiss = () => {}
 
   /** @param {string} style @param {number} startBeat @param {number} duration */
   scheduleStudioMelody(style, startBeat, duration) {
@@ -359,14 +383,15 @@ export class Progression {
   scheduleStudioBass(notes, startBeat, duration) {
     // Scale the four-beat notation grid to the active meter.
     const barBeat = this.nextStep * 4
-    const gridLength = this.meterSignatureForBar(this.nextStep) === 2 ? 2 : 4
+    const gridLength = studioAccompanimentGridLength(this.meterSignatureForBar(this.nextStep))
     for (const note of notes) {
       if (note.beat < barBeat || note.beat >= barBeat + gridLength) continue
       const beat = (note.beat - barBeat) * this.beatsPerBar / gridLength
       if (beat < startBeat || !this.bass) continue
       const from = swungBassBeat((note.beat - barBeat) * 2, this.swing)
       const to = swungBassBeat((note.beat - barBeat + note.duration) * 2, this.swing)
-      const time = this.nextTime + (from * this.beatsPerBar / gridLength - swungBassBeat(startBeat * 2 * gridLength / this.beatsPerBar, this.swing) * this.beatsPerBar / gridLength) * duration / this.beatsPerBar
+      const seekGridBeat = startBeat * gridLength / this.beatsPerBar
+      const time = this.nextTime + (from - swungBassBeat(seekGridBeat * 2, this.swing)) * duration / gridLength
       this.queuePadHit(time, {part:'bass', midi:note.midi})
       this.bass.playAt(note.midi, time, studioNoteDuration(Math.min(to - from, gridLength - (note.beat - barBeat)) * duration / gridLength), note.velocity)
     }
@@ -497,14 +522,13 @@ export class Progression {
         this.nextTime += pickupDuration
         beat = 0
       }
-      let offset=(bar * this.beatsPerBar + beat)*60/this.bpmForBar(bar)
-      if(this.songMode){
-        offset=0
-        for(let index=0;index<=bar;index++){
-          offset+=(index===bar?beat:this.meterForBar(index))*60/this.bpmForBar(index)
-        }
-      }
+      // The reference is continuous source audio, including bars skipped in the arrangement.
+      const offset = this.songMode
+        ? studioSourceOffset(bar, beat, index => this.meterForBar(index), index => this.bpmForBar(index))
+        : (bar * this.beatsPerBar + beat) * 60 / this.bpmForBar(bar)
       this.scheduledTempo = { bpm: this.bpmForBar(bar), time: this.nextTime }
+      this.playbackStartBar = bar
+      this.playbackStartBeat = beat
       this.playbackStartTime = this.nextTime
       this.onStart(this.nextTime, offset, this.nextSection)
       this.tick()
@@ -538,7 +562,15 @@ export class Progression {
       this.stop()
       return
     }
-    if (this.nextTime < now - 0.15) this.nextTime = now + 0.05
+    if (this.nextTime < now - 0.15) {
+      if (this.songMode) {
+        const finished = !this.loopSong && this.nextStep >= this.barCount()
+        this.stop()
+        if (!finished) this.onDeadlineMiss()
+        return
+      }
+      this.nextTime = now + 0.05
+    }
     while (this.nextTime < now + 0.12) {
       if(this.songMode && !this.loopSong && this.nextStep>=this.barCount()){if(this.pending.length===0 && now>=this.nextTime)this.stop();break}
       // A live length edit takes effect at the next unscheduled bar.
@@ -609,7 +641,7 @@ export class Progression {
         const touch = chordMode === 'otto' ? 'strum' : expression?.touch
         for(const attack of backingAttacks(notes,touch))originalInstrument.playAt(attack.notes,time+attack.delay,Math.max(.01,length-attack.delay),level*attack.gain,attack.notes.map(note=>weights[notes.indexOf(note)]))
       }
-      const gridLength = this.meterSignatureForBar(this.nextStep) === 2 ? 2 : 4
+      const gridLength = studioAccompanimentGridLength(this.meterSignatureForBar(this.nextStep))
       const gridStart = this.nextStep * 4 + startBeat * gridLength / this.beatsPerBar
       const gridEnd = this.nextStep * 4 + gridLength
       const recordedBacking = this.studioBacking()
@@ -809,7 +841,8 @@ export class Progression {
       this.nextStep = (this.nextStep + 1) % this.barCount(section)
     }
     while (this.pendingLiveBass.length && this.pendingLiveBass[0].time <= now + .03) {
-      this.pendingLiveBass.shift()?.play()
+      const event = this.pendingLiveBass.shift()
+      if (event && event.time >= now - .03) event.play()
     }
     while (this.pending.length && this.pending[0].time <= now) {
       const step = this.pending.shift()

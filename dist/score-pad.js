@@ -26,6 +26,8 @@ export function mountScorePad(actions) {
   for (const entry of entries) dock.style.setProperty('--chord-score-height', `${entry.target.getBoundingClientRect().height}px`)
  })
  const notationButton=/** @type {HTMLButtonElement|null} */(dock.querySelector('.pad-notation'))
+ const notationModes=['chord','number','roman']
+ const nextNotation=()=>notationModes[(notationModes.indexOf(actions.notation())+1)%notationModes.length]
  const deleteButton = document.createElement('button')
  deleteButton.type = 'button'
  deleteButton.className = 'pad-delete'
@@ -33,8 +35,7 @@ export function mountScorePad(actions) {
  deleteButton.title = '選択した小節途中のコードを消す (Delete)'
  if (sidebar) dock.querySelector('.score-pad-tools')?.append(deleteButton)
  notationButton?.addEventListener('click',()=>{
-  const modes=['chord','number','roman']
-  const next=modes[(modes.indexOf(actions.notation())+1)%modes.length]
+  const next=nextNotation()
   const input=/** @type {HTMLInputElement|null} */(document.querySelector(`#notation input[value="${next}"]`))
   if(input){input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}))}
  })
@@ -45,6 +46,9 @@ export function mountScorePad(actions) {
  const prev=dock.querySelector('.prev')
  const next=dock.querySelector('.next')
  let bar=0,beat=0,section=0
+ /** @type {{bar:number,beat:number,section:number,original:string}|null} */
+ let voicingTarget=null
+
  /** @type {{section:number, bar:number, beat:number, before:(string|null)[][], after:(string|null)[][], detached:number[], backing?:unknown}[]} */
  const history=[]
  /** @type {{rows:(string|null)[][], lengths:number[]}|null} */
@@ -130,8 +134,9 @@ export function mountScorePad(actions) {
   if(notationButton){
    const labels={chord:'コード名',number:'数字',roman:'ローマ字'}
    const mode=/** @type {'chord'|'number'|'roman'} */(actions.notation())
-   notationButton.textContent=labels[mode]
-   notationButton.setAttribute('aria-label',`コードの表示形式 ${labels[mode]}、押して切り替え`)
+   const next=/** @type {'chord'|'number'|'roman'} */(nextNotation())
+   notationButton.textContent=labels[next]
+   notationButton.setAttribute('aria-label',`コードの表示形式を${labels[next]}に切り替え（現在：${labels[mode]}）`)
   }
   const measures=slots?.querySelectorAll('.chord-slot')
   if(sidebar && (section!==actions.section() || bar>=actions.bars() || measures?.[bar]?.hasAttribute('hidden') || beat>=actions.beats(bar))){
@@ -154,7 +159,7 @@ export function mountScorePad(actions) {
   position.textContent=`${bar+1}小節・${beat+1}拍目`
   if(prev instanceof HTMLButtonElement)prev.disabled=bar===0&&beat===0
   if(next instanceof HTMLButtonElement)next.disabled=barStart(bar)+beat>=totalBeats()-1
-  frame.contentWindow?.postMessage({type:'oto-pad-key',key:actions.key(bar),notation:actions.notation(),skin:document.documentElement.dataset.skin ?? 'milk'},frame.ownerDocument.location.origin)
+  frame.contentWindow?.dispatchEvent(new CustomEvent('oto-pad-state',{detail:{type:'oto-pad-key',key:actions.key(bar),notation:actions.notation(),skin:document.documentElement.dataset.skin ?? 'milk'}}))
  }
  function close(){if(sidebar){opener?.focus({preventScroll:true});return}dock.hidden=true;document.body.classList.remove('score-pad-open');sync();opener?.focus({preventScroll:true})}
  function deleteChord() {
@@ -191,21 +196,31 @@ export function mountScorePad(actions) {
   document.querySelector('.pad-input-target')?.scrollIntoView({block:'nearest',behavior:'smooth'})
  }
  prev?.addEventListener('click',()=>move(-1));next?.addEventListener('click',()=>move(1))
- window.addEventListener('message',event=>{
-  if(event.origin!==location.origin||event.source!==frame.contentWindow||dock.hidden)return
-  if(sidebar && event.data?.type==='oto-pad-preview'){
-   previewing=event.data.active===true
-   previewId=previewing && typeof event.data.id==='string' ? event.data.id : null
+ /** @param {MessageEvent['data']} data */
+ function receive(data){
+  if(dock.hidden)return
+  if (data?.type === 'oto-voicing-apply' && typeof data.id === 'string') {
+   const target=voicingTarget
+   voicingTarget=null
+   if (!target || target.section !== actions.section() || target.bar >= actions.bars() ||
+       actions.read(target.bar,target.beat) !== target.original) return
+   recordChange(()=>actions.write(target.bar,target.beat,data.id))
    sync()
    return
   }
-  if(event.data?.type==='oto-pad-undo'){if(document.querySelector('[data-studio-chord-preview]'))undoChord();return}
-  if(event.data?.type==='oto-pad-close'){close();return}
-  if(event.data?.type==='oto-pad-play'){if(section===actions.section()&&bar<actions.bars())actions.play(bar);return}
-  if(event.data?.type!=='oto-pad-chord'||typeof event.data.id!=='string')return
+  if(sidebar && data?.type==='oto-pad-preview'){
+   previewing=data.active===true
+   previewId=previewing && typeof data.id==='string' ? data.id : null
+   sync()
+   return
+  }
+  if(data?.type==='oto-pad-undo'){if(document.querySelector('[data-studio-chord-preview]'))undoChord();return}
+  if(data?.type==='oto-pad-close'){close();return}
+  if(data?.type==='oto-pad-play'){if(section===actions.section()&&bar<actions.bars())actions.play(bar);return}
+  if(data?.type!=='oto-pad-chord'||typeof data.id!=='string')return
   if(sidebar)sync()
   if(section!==actions.section()||bar>=actions.bars()){close();return}
-  const id=event.data.id
+  const id=data.id
   const range=sidebar ? chordRange(bar,beat,Number(interval()),actions.bars(),actions.beats,actions.beatLength ?? (()=>1)) : null
   recordChange(()=>{
    if(sidebar && actions.writeRange)actions.writeRange(bar,beat,id,Number(interval()))
@@ -222,6 +237,10 @@ export function mountScorePad(actions) {
   }
   revealTarget()
   document.querySelector('.pad-input-target')?.scrollIntoView({block:'nearest',behavior:'smooth'})
+ }
+ frame.addEventListener('oto-pad-input',event=>receive(/** @type {CustomEvent} */(event).detail))
+ window.addEventListener('message',event=>{
+  if(event.origin===location.origin && event.source===frame.contentWindow)receive(event.data)
  })
  /** @type {Element | undefined} */
  let hoverTarget
@@ -259,6 +278,17 @@ export function mountScorePad(actions) {
   if(!sidebar)cell.scrollIntoView({block:'center',behavior:'smooth'})
  },true)
  return {
+  /** @param {number} targetBar @param {number} targetBeat @param {string} id */
+  editVoicing(targetBar,targetBeat,id) {
+   if (targetBar < 0 || targetBar >= actions.bars() || actions.read(targetBar,targetBeat) !== id) return
+   bar=targetBar
+   beat=targetBeat
+   section=actions.section()
+   voicingTarget={bar,beat,section,original:id}
+   dock.hidden=false
+   sync()
+   frame.contentWindow?.dispatchEvent(new CustomEvent('oto-voicing',{detail:{type:'oto-voicing-edit',id,key:actions.key(bar)}}))
+  },
   historyToken() { return history.at(-1) ?? null },
   /** @param {ReturnType<typeof snapshot>} state */
   matchesSnapshot(state) { return JSON.stringify(snapshot()) === JSON.stringify(state) },

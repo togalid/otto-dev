@@ -1059,3 +1059,14 @@ test('rhythm palette scales note and rest durations and advances by the scaled p
     dom.window.close()
   }
 })
+
+
+test('sixteenth note and rest alternations appear as a matching pair in the rhythm palette', async () => {
+  const { rhythmPalette } = await import('../dist/studio-rhythm.js')
+  const index = rhythmPalette.paletteIndices.find(index =>
+    rhythmPalette.phrases[index].durations.join(',') === '0.25,-0.25,0.25,-0.25')
+  assert.notEqual(index, undefined)
+  const partner = rhythmPalette.pairs.get(index)
+  assert.notEqual(partner, undefined)
+  assert.deepEqual(rhythmPalette.phrases[partner].durations,[-.25,.25,-.25,.25])
+})

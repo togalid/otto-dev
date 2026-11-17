@@ -67,9 +67,22 @@ for (let offset=0;offset<12;offset++) {
   }
 }
 
+/** @param {string} id @returns {{base:string,name:string,notes:number[]}|null} */
+export function recordedChord(id) {
+  if (!id.startsWith('v:') || id.length > 1800) return null
+  try {
+    const [base,name,notes] = JSON.parse(id.slice(2))
+    if (typeof base !== 'string' || base.startsWith('v:') || typeof name !== 'string' ||
+        !name.trim() || name.length > 80 || !Array.isArray(notes) || !notes.length ||
+        notes.length > 128 || !notes.every(note => Number.isInteger(note) && note >= 0 && note <= 127)) return null
+    return {base,name,notes:[...new Set(/** @type {number[]} */ (notes))].sort((a,b)=>a-b)}
+  } catch { return null }
+}
+
 /** @typedef {{root: number, quality: string, extension: string, alter: number}} ChordConfig */
 /** @param {string} id @returns {ChordConfig} */
 export function chordConfig(id) {
+  id = recordedChord(id)?.base ?? id
   const known = chordChoices.find((choice) => choice.id === id)
   if (known)
     return {
@@ -139,6 +152,8 @@ export function isPlainFifthSeven(config) {
 
 /** @param {string} id @param {number} key */
 export function bassHarmonyNotes(id, key) {
+  const recorded = recordedChord(id)
+  if (recorded) return recorded.notes
   const chord = chordConfig(id)
   if (!Number.isInteger(key) || !keys[key]) throw new RangeError('Unknown key')
   const offset = key > 6 ? key - 12 : key

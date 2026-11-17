@@ -80,3 +80,24 @@ test('open and closed voicings keep harmonic pitches and bass while changing spa
  assert.notDeepEqual(open,closed)
  open.forEach((notes,i)=>{assert.equal(notes[0]%12,closed[i][0]%12);assert.deepEqual([...new Set(notes.map(n=>n%12))].sort(),[...new Set(closed[i].map(n=>n%12))].sort());assert.ok(Math.max(...notes)<=84)})
 })
+
+
+test('chord changes keep five unique recent qualities, newest first', async () => {
+  const { qualityGroups, rememberChordQuality } = await import('../dist/music.js')
+  const previous = Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  const storage = new Map()
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,value),
+  }})
+  try {
+    for (const value of ['maj:none','maj:7','min:7','maj:maj7','maj:9','min:9','maj:7']) rememberChordQuality(value)
+    const groups=qualityGroups('C')
+    assert.equal(groups[0].label,'履歴')
+    assert.deepEqual(groups[0].options.map(option=>option.value),['maj:7','min:9','maj:9','maj:maj7','min:7'])
+    const values=groups.flatMap(group=>group.options.map(option=>option.value))
+    assert.equal(values.length,new Set(values).size)
+  } finally {
+    if (previous) Object.defineProperty(globalThis,'localStorage',previous)
+    else delete globalThis.localStorage
+  }
+})

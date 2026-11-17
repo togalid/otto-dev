@@ -106,6 +106,7 @@ export class Instrument {
   glideSeconds = .025
   expressiveVibrato = true
   singing = false
+  polyphonic = false
   /** @param {import('./tone-engine.js').MeterPart} [meterPart] */
   constructor(meterPart) {
     this.meterPart = meterPart
@@ -294,7 +295,7 @@ export class Instrument {
       const Voice = createTimbreVoice(Tone, this.timbre, () => this.toneSettings.amp,
         this.meterPart === 'chord' ? () => this.toneSettings.filter : undefined, () => this.fmAmount)
       if (this.toneSettings.resonance !== undefined) this.filter.Q.value = this.toneSettings.resonance
-      if (this.timbre.startsWith('lead-')) {
+      if (this.timbre.startsWith('lead-') && !this.polyphonic) {
         this.synth = new Voice({...options, portamento:0.025}).connect(this.filter)
         this.vibrato = new Tone.LFO({frequency:5.2,min:this.singing?-65:-14,max:this.singing?65:14,amplitude:0}).connect(this.synth.detune).start()
         this.mono = new MonoLine((midi,time,level,legato) => {

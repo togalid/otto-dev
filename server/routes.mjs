@@ -3,6 +3,9 @@ import { bundledDrumKits } from '../dist/drum-kit-manifest.js'
 // Explicit public files: server code, configuration, and user files are never exposed.
 export const routes = new Map([
   ['/song-sketch.js', ['song-sketch.js', 'text/javascript']],
+  ['/studio-loop-view.js', ['studio-loop-view.js', 'text/javascript']],
+  ['/studio-loop-player.js', ['studio-loop-player.js', 'text/javascript']],
+  ['/studio-loop-patterns.js', ['studio-loop-patterns.js', 'text/javascript']],
   ['/studio-rhythm.js', ['studio-rhythm.js', 'text/javascript']],
   ['/rhythm-audition.js', ['rhythm-audition.js', 'text/javascript']],
   ['/drum-kit-manifest.js', ['drum-kit-manifest.js', 'text/javascript']],
@@ -30,6 +33,7 @@ export const routes = new Map([
   ['/otto-live.mp3', ['otto-live.mp3', 'audio/mpeg']],
   ['/song-session.js', ['song-session.js', 'text/javascript']],
   ...['mode-tutorial.svg','mode-free.svg','mode-song.svg'].map(file => [`/${file}`, [file, 'image/svg+xml']]),
+  ['/studio-loop.css', ['studio-loop.css', 'text/css']],
   ['/selection-browser.css', ['selection-browser.css', 'text/css']],
   ...['tutorial.js', 'tutorial-view.js', 'drum-tutorial.js', 'composition-tutorial.js'].map(file => [`/${file}`, [file, 'text/javascript']]),
   ['/features.js', ['features.js', 'text/javascript']],
@@ -39,6 +43,7 @@ export const routes = new Map([
   ['/song-score.js', ['song-score.js', 'text/javascript']],
   ['/studio-score-pages.js', ['studio-score-pages.js', 'text/javascript']],
   ['/studio-page-menu.js', ['studio-page-menu.js', 'text/javascript']],
+  ['/studio-bar-edit.js', ['studio-bar-edit.js', 'text/javascript']],
   ['/chord-range.js', ['chord-range.js', 'text/javascript']],
   ['/chord-melody-overlay.js', ['chord-melody-overlay.js', 'text/javascript']],
   ['/score-navigation.js', ['score-navigation.js', 'text/javascript']],

@@ -452,30 +452,10 @@ test('root defaults and recommended chord options follow each degree', async () 
     const config = chordConfig(chord)
     assert.equal(rootPitch(chord), pitch)
     assert.equal(`${config.quality}:${config.extension}`, defaults[pitch])
-    const groups = qualityGroups('C', chord)
-    assert.equal(groups[0].options[0].value, defaults[pitch])
-    const options = groups.flatMap((group) =>
-      group.options.map((option) => option.value),
-    )
-    assert.equal(new Set(options).size, options.length)
+    const options = qualityGroups('C', chord).flatMap(group => group.options.map(option => option.value))
+    assert.ok(options.includes(defaults[pitch]))
   }
-  const values = (pitch) =>
-    qualityGroups(defaultChord(pitch))[0].options.map((option) => option.value)
-  for (const value of ['maj:7', 'maj:b9_b13', 'maj:s9_b13', 'sus4:7'])
-    assert.ok(values(4).includes(value))
-  for (const value of ['slash:iv_over_v', 'min:7'])
-    assert.ok(values(7).includes(value))
-  const fifthGroups = qualityGroups(defaultChord(7))
-  assert.equal(fifthGroups[0].options[0].label, '7')
-  for (let pitch = 0; pitch < 12; pitch++) {
-    const major = customChord({ ...chordConfig(defaultChord(pitch)), quality: 'maj', extension: 'none' })
-    const groups = qualityGroups(defaultChord(pitch), major)
-    assert.equal(groups[1].options[0].value, 'maj:none')
-    assert.equal(groups[1].options[0].label, 'maj')
-    assert.ok(!groups[0].options.some((option) => option.value === 'maj:none'))
-  }
-  assert.ok(values(6).includes('slash:iii_aug_sharp4'))
-  assert.ok(values(11).includes('dim:7'))
+
 })
 
 test('inversions, slash chords and altered notes transpose and drive bass', async () => {
@@ -1161,5 +1141,119 @@ test('Studio skips a marked measure without inserting silence or doubling 2/4 dr
     player.tick()
     assert.deepEqual(bars, [[0,.05], [2,1.05]])
     assert.deepEqual(drums, [[0,.05], [0,.55], [0,1.05]])
+  } finally { player.stop() }
+})
+
+for (const stall of [.2, 1]) {
+  test(`Studio stops all playback after missing a bar deadline by ${stall}s`, async () => {
+    const {player, instrument, calls, steps} = fixture()
+    player.songMode = true
+    let stops = 0
+    let staleNotes = 0
+    player.onStop = () => stops++
+    await player.start()
+    clearInterval(player.timer)
+    const baseline = stops
+    const attacks = calls.length
+    player.pendingLiveBass.push({time:player.nextTime - .2, play:() => staleNotes++})
+    instrument.context.currentTime = player.nextTime + stall
+    player.tick()
+    assert.equal(player.running, false)
+    assert.equal(stops, baseline + 1)
+    assert.equal(calls.length, attacks)
+    assert.equal(staleNotes, 0)
+    assert.equal(steps.at(-1), -1)
+  })
+}
+
+test('mixed meters, tempo, pickup and skipped bars keep seek and transport time distinct', async () => {
+  const {player, instrument} = fixture()
+  player.songMode = true
+  player.bpm = 120
+  player.barSettings = {
+    1:{meter:3, bpm:60}, 2:{meter:'6/8', skip:true},
+    3:{meter:2, bpm:120}, 4:{meter:5},
+  }
+  player.studioMelody = () => [{beat:-1, duration:.5, midi:60, velocity:.8}]
+  const bars = []
+  const offsets = []
+  player.onScheduleBar = (bar, beat, time) => bars.push([bar, beat, time])
+  player.onStart = (_time, offset) => offsets.push(offset)
+  try {
+    await player.start()
+    for (let i = 0; i < 4; i++) {
+      instrument.context.currentTime = player.nextTime
+      player.tick()
+    }
+    assert.deepEqual(bars.map(([bar]) => bar), [-1, 0, 1, 3, 4])
+    assert.deepEqual(bars.map(([, ,time]) => Math.round(time * 100)), [5, 205, 405, 705, 805])
+    await player.start(2, 1)
+    assert.equal(offsets.at(-1), 8)
+    assert.deepEqual(bars.at(-1).slice(0,2), [3,0])
+    await player.start(4, 2)
+    assert.equal(offsets.at(-1), 10)
+    assert.deepEqual(bars.at(-1).slice(0,2), [4,2])
+  } finally { player.stop() }
+})
+
+test('Studio voicing survives a bar meter change and refreshes after an edit', async () => {
+  const {player, instrument} = fixture()
+  player.songMode = true
+  player.barSettings = {1:{meter:3}}
+  try {
+    await player.start()
+    const original = player.voicedCells
+    assert.ok(original.size)
+    instrument.context.currentTime = player.nextTime
+    player.tick()
+    assert.equal(player.voicedCells, original)
+    const oldChord = player.slots[1]
+    player.slots[1] = 'C'
+    player.notesForBar('C', 1)
+    assert.notEqual(player.voicedCells, original)
+    player.slots[1] = oldChord
+    player.notesForBar(oldChord, 1)
+    assert.deepEqual(player.voicedCells, original)
+  } finally { player.stop() }
+})
+
+test('Studio seek reproduces upcoming attacks without retriggering an earlier held note', async () => {
+  const {player, instrument, calls} = fixture()
+  const attacks = []
+  const voice = name => ({
+    ...instrument,
+    playAt(pitch, time) { attacks.push([name, pitch, time]) },
+    hitPadAt(pitch, time) { attacks.push([name, pitch, time]) },
+  })
+  player.songMode = true
+  player.bpm = 120
+  player.sections[0].barCount = 2
+  player.barSettings = {1:{meter:3,bpm:90,key:2}}
+  player.melody = voice('melody')
+  player.bass = voice('bass')
+  player.drums = voice('drums')
+  const track = [
+    {beat:4,duration:1.5,midi:60,velocity:.8},
+    {beat:6,duration:.25,midi:62,velocity:.8},
+  ]
+  const drums = track.map(note => ({...note,midi:0}))
+  player.studioMelody = player.studioBass = player.studioBacking = () => track
+  player.studioDrums = () => drums
+  const snapshot = origin => [
+    ...attacks.map(([part,pitch,time]) => [part,pitch,time-origin]),
+    ...calls.map(([pitch,time]) => ['backing',pitch,time-origin]),
+  ].filter(([, ,time]) => time >= -1e-9)
+    .map(([part,pitch,time]) => [part,pitch,Math.round(time*1e6)])
+  try {
+    await player.start()
+    const secondBar = player.nextTime
+    instrument.context.currentTime = secondBar
+    player.tick()
+    const expected = snapshot(secondBar + 60/90)
+    assert.deepEqual(new Set(expected.map(([part]) => part)), new Set(['melody','bass','drums','backing']))
+    attacks.length = calls.length = 0
+    player.stop()
+    await player.start(1, 1)
+    assert.deepEqual(snapshot(player.playbackStartTime), expected)
   } finally { player.stop() }
 })

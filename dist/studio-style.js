@@ -1,4 +1,4 @@
-import { chordChoices } from './chord-harmony.js'
+import { chordChoices, recordedChord } from './chord-harmony.js'
 
 export const studioPitchRange = {
   melody: {min: 36, max: 96},
@@ -92,7 +92,7 @@ export function decodeStudioAccompaniment(value) {
     throw new Error('Invalid drum patterns')
   }
   if (drumAssignments !== undefined && (!Array.isArray(drumAssignments) || drumAssignments.length > 1000 || !drumAssignments.every(value => Number.isInteger(value) && value >= 0 && value < 4))) throw new Error('Invalid drum assignments')
-  if (pickupChord !== undefined && pickupChord !== null && !chordChoices.some(({id}) => id === pickupChord)) throw new Error('Invalid pickup chord')
+  if (pickupChord !== undefined && pickupChord !== null && !(typeof pickupChord === 'string' && (recordedChord(pickupChord) || chordChoices.some(({id}) => id === pickupChord)))) throw new Error('Invalid pickup chord')
   if (backingTechniques !== undefined && !validPageTechniques(backingTechniques, true)) throw new Error('Invalid backing techniques')
   if (backingPageInheritance !== undefined && !validPageInheritance(backingPageInheritance)) throw new Error('Invalid backing page inheritance')
   if (drumsTechniques !== undefined && !validPageTechniques(drumsTechniques)) throw new Error('Invalid drum techniques')

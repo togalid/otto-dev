@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom'
 
 test('chord pages inherit the first page and detach on edit, including undo', async () => {
   const dom = new JSDOM('<main data-studio-chord-preview><div id="detail-chord"><div class="chord-grid-scroll"></div></div><div id="chord-slots"></div></main>', {url:'http://localhost'})
-  const globals = ['window', 'document', 'Element', 'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement', 'HTMLFieldSetElement', 'MutationObserver', 'location']
+  const globals = ['window', 'document', 'Element', 'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement', 'HTMLFieldSetElement', 'MutationObserver', 'location', 'CustomEvent']
   const previous = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name))
   globals.forEach(name => Object.defineProperty(globalThis, name, {configurable:true, writable:true, value:dom.window[name]}))
   try {
@@ -17,6 +17,16 @@ test('chord pages inherit the first page and detach on edit, including undo', as
       read:(bar,beat)=>rows[bar][beat], write:(bar,beat,value)=>{rows[bar][beat]=value},
       play(){}, preview(){},
     })
+    rows[0][2] = 'G'
+    pad.editVoicing(0, 2, 'G')
+    const voicing = 'v:'+JSON.stringify(['G','G/B',[47,55,62]])
+    document.querySelector('iframe').dispatchEvent(new CustomEvent('oto-pad-input', {
+      detail:{type:'oto-voicing-apply', id:voicing},
+    }))
+    assert.deepEqual(rows[0], ['C', null, voicing, null])
+    assert.equal(pad.undoToken(pad.historyToken()), true)
+    assert.deepEqual(rows[0], ['C', null, 'G', null])
+    rows[0][2] = null
     const interval = value => document.querySelector(`input[name="pad-interval"][value="${value}"]`)
     pad.select(0, 2)
     assert.equal(interval(2).checked, true)
@@ -59,7 +69,7 @@ test('chord pages inherit the first page and detach on edit, including undo', as
 
 test('page paste maps differing beat grids and preserves bars outside the copied span', async () => {
   const dom = new JSDOM('<main><div id="detail-chord"><div class="chord-grid-scroll"></div></div><div id="chord-slots"></div></main>', {url:'http://localhost'})
-  const globals = ['window', 'document', 'Element', 'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement', 'HTMLFieldSetElement', 'MutationObserver', 'location']
+  const globals = ['window', 'document', 'Element', 'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement', 'HTMLFieldSetElement', 'MutationObserver', 'location', 'CustomEvent']
   const previous = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name))
   globals.forEach(name => Object.defineProperty(globalThis, name, {configurable:true, writable:true, value:dom.window[name]}))
   try {

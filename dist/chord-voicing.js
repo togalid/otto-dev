@@ -1,5 +1,5 @@
 /** Pure register/voice-leading policy, separate from chord identity and labels. */
-import { chordConfig, bassHarmonyNotes, orderedSlashShapes, isPlainFifthSeven, keys } from './chord-harmony.js'
+import { recordedChord, chordConfig, bassHarmonyNotes, orderedSlashShapes, isPlainFifthSeven, keys } from './chord-harmony.js'
 /** @typedef {import('./chord-harmony.js').ChordConfig} ChordConfig */
 
 /** @typedef {{notes: number[], hand: number[], bass?: number, cost: number}} Voicing */
@@ -94,7 +94,7 @@ export function voicePhrase(cells) {
   if (!cells.length) return []
   const options = cells.map(cell => {
     const original=chordOptions(cell.id,cell.key,true)
-    if(!cell.voicing || cell.voicing==='auto')return original
+    if(recordedChord(cell.id) || !cell.voicing || cell.voicing==='auto')return original
     const candidates=original.flatMap(option=>{
       const variants=[option.hand]
       if(cell.voicing==='open' && option.hand.length>=3){
@@ -153,6 +153,8 @@ function compingOptions(config, harmony) {
 
 /** @param {string} id @param {number} key @param {boolean} phrase @returns {Voicing[]} */
 function chordOptions(id, key, phrase) {
+  const recorded = recordedChord(id)
+  if (recorded) return [{notes:recorded.notes, hand:recorded.notes.slice(1), bass:recorded.notes[0], cost:0}]
   const config = chordConfig(id)
   const harmony = bassHarmonyNotes(id, key)
   if (config.quality === 'maj' && config.extension === 'b13') {
@@ -217,6 +219,8 @@ export function constrainVoicing(notes) {
 /** Explicit voicings for the chord-pad audition, transposed from key C.
  * @param {string} id @param {number} key @returns {number[]} */
 export function padChordNotes(id, key) {
+  const recorded = recordedChord(id)
+  if (recorded) return recorded.notes
   const config = chordConfig(id)
   const voicings = new Map([
     ['3:maj:maj7', [41, 57, 60, 64]],

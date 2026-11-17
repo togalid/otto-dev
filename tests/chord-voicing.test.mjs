@@ -24,3 +24,12 @@ test('loop voicing retains established register and does not mutate score cells'
   }
   assert.deepEqual(voicePhrase([]), [])
 })
+
+test('recorded slash chords keep their name, bass and exact MIDI voicing', () => {
+  const id = 'v:'+JSON.stringify(['x:0:maj:maj7:0','C/D',[67,50,60,64]])
+  const expected = [50,60,64,67]
+  assert.deepEqual(music.displayChordParts(id,0,'number'),{main:'C/D',suffix:''})
+  assert.deepEqual(padChordNotes(id,0),expected)
+  assert.deepEqual(bassHarmonyNotes(id,0),expected)
+  assert.deepEqual(voicePhrase([{id,key:0,voicing:'open'}]),[expected])
+})

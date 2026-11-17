@@ -44,7 +44,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
       const {slots, nextStep} = transport
       return {
         bpm: sessionBpm,
-        key: transport.keyForBar(Math.floor(Math.max(0, position()) / beats)),
+        key: keyAt(Math.floor(Math.max(0, position()) / beats)),
         beats, bars,
         chords: Array.from({length:bars}, (_, index) => slots[(nextStep + index) % slots.length]),
       }
@@ -71,6 +71,18 @@ export function mountBuddy(source, mountView = mountBuddyView) {
   /** @type {PhraseNote[]} */
   let replyPlan = []
   let countBeats = 4
+  let sessionStartBar = 0
+  let firstAttackTime = -Infinity
+  /** @param {number} relativeBar */
+  function keyAt(relativeBar) {
+    const {bar, section} = transport.positionAt(sessionStartBar + relativeBar)
+    return transport.keyForBar(bar, section)
+  }
+  /** @param {number} beat @param {number} relativeBar */
+  function notesAt(beat, relativeBar) {
+    const absoluteBar = sessionStartBar + relativeBar
+    return source.notesAt(absoluteBar % transport.slots.length, beat, absoluteBar)
+  }
   let origin = 0, active = false, preparing = false, generation = 0, lastBlock = -1
   let midiModulation = 0
   let lastReplyModulation = -1
@@ -88,6 +100,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
   function stop(stopTransport = true) {
     const owned = active || preparing
     generation++; active = false; preparing = false
+    sessionStartBar = 0; firstAttackTime = -Infinity
     listening = false; firstEcho = false; answeringUntil = 0; tempoChange = undefined
     clearInterval(timer); timer = undefined
     if (owned && stopTransport) { transport.stop(); player.silence() }
@@ -149,16 +162,16 @@ export function mountBuddy(source, mountView = mountBuddyView) {
     if(mode==='all-pc'&&labMode.value){
      const paletteAt=/** @param {number} beat */(beat)=>{
       const absoluteBar=block*lab.value.phraseBars+Math.floor(beat/meter())
-      return source.notesAt(absoluteBar%transport.slots.length,beat%meter(),absoluteBar)
+      return notesAt(beat%meter(),absoluteBar)
      }
-     const key=transport.keyForBar(block*lab.value.phraseBars)
+     const key=keyAt(block*lab.value.phraseBars)
      const solo=performOttoStyle(ottoLabPhrase(paletteAt,soloSettings,block,meter(),key,replyPlan.at(-1)?.midi),personality,phraseBeats(),paletteAt,key,block)
      return block===0 ? [...gentleOpening(paletteAt,meter(),openingVariant),...solo.filter(note=>note.at>=meter())] : solo
     }
     const phrase = mode === 'all-pc' ? [] : recorded
     if(personality==='imitate'&&phrase.length)return phrase.filter(n=>n.at<phraseBeats()).map(n=>{
       const bar=block*turnBars+Math.floor(n.at/meter())
-      const palette=source.notesAt(bar%transport.slots.length,n.at%meter(),bar)
+      const palette=notesAt(n.at%meter(),bar)
       const exact=palette.find(p=>p.midi===n.midi)
       const selected=exact&&!exact.clash?n.midi:[...palette].filter(p=>!p.clash).sort((a,b)=>Math.abs(a.midi-(n.midi??72))-Math.abs(b.midi-(n.midi??72)))[0]?.midi
       return {...n,midi:selected,duration:Math.min(n.duration,phraseBeats()-n.at)}
@@ -174,7 +187,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
     const response = Array.from({length: Math.ceil(phraseBeats() / 8)}, (_, chunk) => ottoReply(phrase.filter(note => note.at >= chunk * 8 && note.at < (chunk + 1) * 8).map(note => ({...note, at: note.at - chunk * 8})), offset => {
       const beat = offset + chunk * 8
       const absoluteBar = block * turnBars + Math.floor(beat / meter())
-      return source.notesAt(absoluteBar % transport.slots.length, beat % meter(), absoluteBar)
+      return notesAt(beat % meter(), absoluteBar)
     }, transport.swing, transport.bpm, style).map(note => ({...note, at: note.at + chunk * 8})))
       .flat().filter(note => note.at < phraseBeats()).map(note => ({...note, duration: Math.min(note.duration, phraseBeats() - note.at)}))
     if(!sessionMode.value)return response
@@ -187,7 +200,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
     const flourish=personality!=='gentle'&&turnIndex>0&&(personality==='shred'||personality==='scale'||(turnIndex*17+11)%7===0||(turnIndex*17+11)%7===3)&&phrase.length<=12
     if(flourish){
       const from=phraseBeats()-(turnIndex%2===0?2:3)
-      const palette=source.notesAt((block*turnBars+1)%transport.slots.length,0,block*turnBars+1).filter(p=>!p.clash&&p.midi>=60&&p.midi<=84)
+      const palette=notesAt(0,block*turnBars+1).filter(p=>!p.clash&&p.midi>=60&&p.midi<=84)
       const pitches=[...new Set(palette.filter(p=>personality==='classical'?p.category==='chord':true).map(p=>p.midi))].sort((a,b)=>a-b)
       if(pitches.length){
         response.splice(0,response.length,...response.filter(n=>n.at+n.duration<=from))
@@ -202,13 +215,13 @@ export function mountBuddy(source, mountView = mountBuddyView) {
     const bounded=styled.map((note,index)=>({...note,duration:Math.max(.04,Math.min(note.duration,(styled[index+1]?.at??phraseBeats())-note.at))})).filter(note=>note.at<phraseBeats())
     const paletteAt=/** @param {number} beat */(beat)=>{
       const bar=block*turnBars+Math.floor(beat/meter())
-      return source.notesAt(bar%transport.slots.length,beat%meter(),bar)
+      return notesAt(beat%meter(),bar)
     }
-    const performed=performOttoStyle(bounded,personality,phraseBeats(),paletteAt,transport.keyForBar(block*turnBars),block,phrase.length>0)
+    const performed=performOttoStyle(bounded,personality,phraseBeats(),paletteAt,keyAt(block*turnBars),block,phrase.length>0)
     if(block===0 && !phrase.length) performed.splice(0,performed.length,...gentleOpening(paletteAt,meter(),openingVariant),...performed.filter(note=>note.at>=meter()))
     const reply=followPlayerMotion(addChromaticApproaches(performed,personality!=='classical'&&personality!=='gentle'&&personality!=='jazz',personality!=='classical'&&personality!=='gentle'&&personality!=='jazz',random,84,12,lab.value.ornamentLength??32),phrase,beat=>{
       const bar=block*turnBars+Math.floor(beat/meter())
-      return source.notesAt(bar%transport.slots.length,beat%meter(),bar)
+      return notesAt(beat%meter(),bar)
     })
     const finalReply=block===0 && !phrase.length ? [...gentleOpening(paletteAt,meter(),openingVariant),...reply.filter(note=>note.at>=meter())] : reply
     return personality==='shred'||personality==='scale'?finalReply.map((n,i)=>({...n,duration:Math.min(phraseBeats()-n.at,((reply[i+1]?.at??phraseBeats())-n.at)+.15)})):finalReply
@@ -227,9 +240,11 @@ export function mountBuddy(source, mountView = mountBuddyView) {
       partner.silence(); scheduled.clear()
     }
     const beat = position()
-    if (beat < 0) {
-      view.line = `♪  ${Math.max(1, Math.min(countBeats, Math.floor(beat + countBeats) + 1))} / ${countBeats}`
-      view.status = `カウントイン · ${Math.max(1, Math.min(countBeats, Math.floor(beat + countBeats) + 1))} / ${countBeats}`
+    if (beat < 0 || player.context.currentTime < firstAttackTime) {
+      if (!countBeats) return
+      const countPosition = beat - (firstAttackTime === -Infinity ? 0 : (firstAttackTime - origin) / (60 / sessionBpm))
+      view.line = `♪  ${Math.max(1, Math.min(countBeats, Math.floor(countPosition + countBeats) + 1))} / ${countBeats}`
+      view.status = `カウントイン · ${Math.max(1, Math.min(countBeats, Math.floor(countPosition + countBeats) + 1))} / ${countBeats}`
       return
     }
     if (listening) {
@@ -239,7 +254,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
         const startTime = origin + startBeat * 60 / sessionBpm
         const response = ottoReply(recorded, offset => {
           const absolute = startBeat + offset
-          return source.notesAt(Math.floor(absolute / meter()) % transport.slots.length, absolute % meter(), Math.floor(absolute / meter()))
+          return notesAt(absolute % meter(), Math.floor(absolute / meter()))
         }, transport.swing, sessionBpm, ottoStyleFor(transport.genre))
           .filter(note => note.at < phraseBeats()).map(note => ({...note, duration: Math.min(note.duration, phraseBeats() - note.at)}))
         replyPlan = response
@@ -308,12 +323,12 @@ export function mountBuddy(source, mountView = mountBuddyView) {
     replyPlan.forEach((note, index) => {
       const time = replyStart + note.at * 60 / sessionBpm
       const id = `${targetBlock}:${index}`
-      if (turn.pc && mode !== 'all-you' && !scheduled.has(id) && time < (tempoChange?.time ?? Infinity) && time <= now + 0.12 && time >= now - 0.05 && note.midi !== undefined) {
+      if (turn.pc && mode !== 'all-you' && !scheduled.has(id) && time < (tempoChange?.time ?? Infinity) && time >= firstAttackTime && time <= now + 0.12 && time >= now - 0.05 && note.midi !== undefined) {
         scheduled.add(id)
         partner.playAt([note.midi], time, note.duration * 60 / sessionBpm, note.level ?? 0.8)
         captureNote(note,replyStart)
       }
-      if (turn.pc && now >= time && now < time + note.duration * 60 / sessionBpm) {
+      if (turn.pc && time >= firstAttackTime && now >= time && now < time + note.duration * 60 / sessionBpm) {
         if (note.midi !== undefined) sounding.add(note.midi)
       }
     })
@@ -348,7 +363,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
       if (key.hasAttribute('data-pc-playing') !== playing) key.toggleAttribute('data-pc-playing', playing)
     })
   }
-  async function start(intro = false, startBar = 0) {
+  async function start(intro = false, startBar = 0, startBeat = 0) {
     stop()
     openingVariant = Math.floor(Math.random()*12)
     firstEcho = intro && mode === 'all-you'
@@ -369,15 +384,19 @@ export function mountBuddy(source, mountView = mountBuddyView) {
       const countIn = countBeats > 0
       const countStart = (player.context?.currentTime ?? 0) + (countIn ? 0.12 : 0.03)
       origin = countStart + (countBeats * beatSeconds)
-      await transport.start(startBar, 0, origin)
-      origin = transport.playbackStartTime
+      await transport.start(startBar, startBeat, origin)
       if (ticket !== generation) return
       if (!transport.running) { stop(); return }
+      sessionStartBar = transport.playbackStartBar
+      sessionBpm = transport.scheduledTempo.bpm
+      const secondsPerBeat = 60 / sessionBpm
+      firstAttackTime = transport.playbackStartTime
+      origin = firstAttackTime - transport.playbackStartBeat * secondsPerBeat
       for (let i = 0; countIn && i < countBeats; i++) source.drums.hitAt('hat', countStart + i * beatSeconds, i === 0 ? 0.9 : 0.6, 0.06)
       replyPlan = makeResponse(0)
       if (sessionTurn(0).pc) replyPlan.forEach((note, index) => {
-        if (note.at >= meter()) return
-        if (note.midi !== undefined) {partner.playAt([note.midi], origin + note.at * beatSeconds, note.duration * beatSeconds, note.level ?? 0.8);captureNote(note,origin)}
+        if (note.at < transport.playbackStartBeat || note.at >= meter()) return
+        if (note.midi !== undefined) {partner.playAt([note.midi], firstAttackTime + (note.at - transport.playbackStartBeat) * secondsPerBeat, note.duration * secondsPerBeat, note.level ?? 0.8);captureNote(note,origin)}
         scheduled.add(`0:${index}`)
       })
       lastBlock = -1; active = true; preparing = false

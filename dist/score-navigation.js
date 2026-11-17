@@ -126,9 +126,11 @@ export function scoreAccidentalForNote(notes, index) {
   return previous?.midi === altered ? '♮' : ''
 }
 
-/** @param {number} fifths */
-export function scoreKeySignature(fifths) {
-  const pitches = fifths < 0 ? [71,76,69,74,67,72,65] : [77,72,79,74,69,76,71]
+/** @param {number} fifths @param {boolean} [bass] */
+export function scoreKeySignature(fifths, bass = false) {
+  const pitches = bass
+    ? (fifths < 0 ? [47,52,45,50,43,48,41] : [53,48,55,50,45,52,47])
+    : (fifths < 0 ? [71,76,69,74,67,72,65] : [77,72,79,74,69,76,71])
   return pitches.slice(0, Math.abs(fifths)).map(midi => ({midi, sign:fifths < 0 ? '♭' : '♯'}))
 }
 
@@ -164,17 +166,14 @@ export function scoreKeyedNotes(notes, keyForBar) {
   return notation
 }
 
-const accidentalPaths = {
-  '♯': 'M1.8 -7h1.15V8H1.8z M5.05 -8h1.15V7H5.05z M0 -2.5l8 -2v2.8L0 .3z M0 1.5l8 -2v2.8L0 4.3z',
-  '♭': 'M1 -9h1.2v7C4 -4 7 -4 7 0c0 2.3-3.1 4-6 5V-9zm1.2 7v5C4 2 5.4.8 5.4-.7 5.4-2.3 3.7-2.8 2.2-2z',
-  '♮': 'M1 -8h1.2v6L6 -3v-1h1.2V8H6V3L1 4zm1.2 7v3L6 1v-3z',
-}
+const accidentalCodepoints = { '♭': '\uE260', '♮': '\uE261', '♯': '\uE262' }
 
 /** @param {string} sign */
 export function scoreAccidentalGlyph(sign) {
-  const path = accidentalPaths[/** @type {keyof typeof accidentalPaths} */ (sign)]
-  return path ? h('svg', {class:'score-accidental-glyph',viewBox:'0 -9 8 18','aria-hidden':'true'},
-    [h('path', {d:path,fill:'currentColor','fill-rule':sign === '♯' ? 'nonzero' : 'evenodd'})]) : sign
+  const glyph = accidentalCodepoints[/** @type {keyof typeof accidentalCodepoints} */ (sign)]
+  // SMuFL uses four staff spaces per em and anchors accidentals at y=0.
+  return glyph ? h('svg', {class:'score-accidental-glyph',viewBox:'0 -12 8 24','aria-hidden':'true'},
+    [h('text',{x:0,y:0,fill:'currentColor','font-size':24},glyph)]) : sign
 }
 
 /** @param {string} sign */

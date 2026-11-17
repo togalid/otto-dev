@@ -12,7 +12,7 @@ import { bundledDrumKits } from './drum-kit-manifest.js'
 import { createPartSettings } from './part-settings.js'
 import { mountQuickMixer, bassPadNotes } from './quick-mixer.js'
 import { mountReferenceTiming } from './reference-timing-view.js'
-import { padChordNotes } from './music.js'
+import { padChordNotes, rememberChordQuality } from './music.js'
 import { createBackingDetail } from './backing-detail.js'
 import { performanceMatch } from './buddy.js'
 import { restoreSongSections } from './song-score.js'
@@ -65,7 +65,7 @@ import { timbres, melodyTimbres, melodyTimbreFor } from './timbres.js'
 import { chordBackingPatterns } from './backing.js'
 import { Instrument, audioContext, chordWeights } from './audio.js'
 import { DrumSynth, rhythmPatterns, sketchDrumTimbre } from './rhythm.js'
-import { Progression, maxChordBeats } from './progression.js'
+import { Progression, maxChordBeats, studioGridToSeekBeat } from './progression.js'
 import { BassSynth, genres, genreProgressions, createPartMixer, swungBassBeat } from './groove.js'
 
 /** @type {ReturnType<typeof mountBuddy> | undefined} */
@@ -189,7 +189,7 @@ const notation = /** @type {HTMLFieldSetElement} */ (
   document.querySelector('#notation')
 )
 const defaultNotation = /** @type {HTMLInputElement|null} */ (
-  notation.querySelector(`input[value="${desktopApi ? 'number' : 'chord'}"]`)
+  notation.querySelector('input[value="roman"]')
 )
 if (defaultNotation) defaultNotation.checked = true
 const keySelect = /** @type {HTMLSelectElement} */ (
@@ -355,7 +355,12 @@ progression.onScheduleBar = (/** @type {number} */ bar, /** @type {number} */ be
   for (const editor of Object.values(studioAccompanimentEditors)) editor.schedulePlaybackBar(bar, beat, time, secondsPerBeat, meter, context)
 }
 progression.onStart = referenceTrack.startWithAccompaniment
+let padPlaybackGeneration = 0
+let chordPreviewRequest = 0
+let drumPreviewRequest = 0
+window.addEventListener('pagehide', () => { padPlaybackGeneration++ })
 progression.onStop = () => {
+  padPlaybackGeneration++
   studioEditor?.stopPlaybackPosition()
   studioBassEditor?.stopPlaybackPosition()
   for (const editor of Object.values(studioAccompanimentEditors)) editor.stopPlaybackPosition()
@@ -364,6 +369,10 @@ progression.onStop = () => {
   playerDisplay.stopMeter()
   clearAccompanimentPads()
   studioSongs?.positionChanged()
+}
+progression.onDeadlineMiss = () => {
+  if (buddyController?.active) buddyController.stop(false)
+  if (progressionStatus) progressionStatus.textContent = '再生処理が遅れたため停止しました。再生ボタンで再開できます。'
 }
 const refreshBassDetail = mountBassDetail(progression)
 const drumGrid = mountDrumGrid(hits => {
@@ -390,12 +399,16 @@ const qualityMenu = createChoiceMenu('quality')
 mountSelectMenus()
 /** @param {number} bar @param {number} beat @param {string} chord @param {boolean} [replace] */
 async function previewChord(bar, beat, chord, replace = false) {
+  const generation = padPlaybackGeneration
+  const request = replace ? undefined : ++chordPreviewRequest
+  const active = () => generation === padPlaybackGeneration && (request === undefined || request === chordPreviewRequest)
   try {
     const key = progression.keyForBar(bar)
     const notes = replace ? padChordNotes(chord, key) : progression.notesForBar(chord, bar, beat)
     const recorded = replace && studioAccompanimentEditors.backing?.recordStep(notes)
     await chordInstrument.ready()
-    if (chordInstrument.context) {
+    if (!active()) return
+    if (chordInstrument.context?.state === 'running') {
       if (replace) {
         if (!recorded || !progression.running) chordInstrument.silence()
         if (progression.running && progression.accompanimentModes.chord === 'manual') {
@@ -407,13 +420,14 @@ async function previewChord(bar, beat, chord, replace = false) {
     }
     if (progressionStatus) progressionStatus.textContent = ''
   } catch (error) {
-    if (progressionStatus) progressionStatus.textContent = error instanceof Error ? error.message : 'コードを試聴できませんでした。'
+    if (active() && progressionStatus) progressionStatus.textContent = error instanceof Error ? error.message : 'コードを試聴できませんでした。'
   }
 }
 
 /** @param {HTMLSelectElement} select @param {number} bar @param {number} beat */
 function openQualityMenu(select, bar, beat) {
   if (qualityMenu.busy) return
+  select.dataset.origin = ''
   refreshLabels()
   const groups = Array.from(select.querySelectorAll('optgroup'), group => ({
     heading: group.label,
@@ -479,6 +493,7 @@ const slotElements = mountChordGrid(1024, {
     const current = beat === 0 ? progression.slots[bar] : progression.beatSlots[bar][beat]
     if (!current) return
     const [quality, extension] = select.value.split(':')
+    rememberChordQuality(select.value)
     const chord = customChord({ ...chordConfig(current), quality, extension })
     if (beat === 0) progression.slots[bar] = chord
     else progression.beatSlots[bar][beat] = chord
@@ -509,7 +524,7 @@ function togglePlayback() {
     ((workspace.dataset.mixerPart === 'melody' && !!studioEditor?.isRecordingEnabled()) ||
      (workspace.dataset.mixerPart === 'bass' && !!studioBassEditor?.isRecordingEnabled()))
   const playbackHead = playbackHeads.get(progression.selectedSection)
-  if(buddyController?.autoPlay && progression.studioMelody() === undefined){void buddyController.start(false,resumeMelodyBar)}
+  if(buddyController?.autoPlay && progression.studioMelody() === undefined){void buddyController.start(false,resumeMelodyBar,waveformStartBeats.get(progression.selectedSection) ?? 0)}
   else if (playbackHead !== undefined) {
     const bar = Math.min(playbackHead, progression.barCount() - 1)
     void progression.start(bar, waveformStartBeats.get(progression.selectedSection) ?? 0)
@@ -712,7 +727,7 @@ function updateChordCell(beatElement, bar, beat, keepOptions = null) {
       quality.append(optgroup)
     }
     quality.dataset.origin = groupSignature
-    quality.title = 'ルートに応じた候補。前後のコードによって響きの印象は変わります'
+    quality.title = 'コードの響きを選択'
   }
   quality.value = `${config.quality}:${config.extension}`
   if (padSlash && !quality.selectedOptions.length) {
@@ -1228,21 +1243,27 @@ trackGrid.addEventListener('click', event => {
 async function playAccompanimentPad(part, index, record = true) {
   if (part === 'drums' && !drumPadPlayable(index)) return
   if (part === 'drums' && record) studioAccompanimentEditors.drums?.recordStep([index])
+  if (part === 'chord') {
+    const bar = index % progression.barCount()
+    await previewChord(bar, 0, progression.slots[bar])
+    return
+  }
+  const generation = padPlaybackGeneration
+  const request = part === 'drums' && !record ? ++drumPreviewRequest : undefined
+  const samples = part === 'drums' ? drums.sampleReady : undefined
+  const active = () => generation === padPlaybackGeneration &&
+    (request === undefined || request === drumPreviewRequest) &&
+    (part !== 'drums' || samples === drums.sampleReady)
   try {
     await chordInstrument.ready()
-    const time = chordInstrument.context?.currentTime
-    if (time === undefined) return
-    if (part === 'drums') {
-      await drums.sampleReady
-      drums.hitPadAt(index, time + .01, .85)
-    } else if (part === 'bass') {
-      bass.playAt(bassPadNotes[index], time + .01, .35, .85)
-    } else {
-      const bar = index % progression.barCount()
-      await previewChord(bar, 0, progression.slots[bar])
-    }
+    await samples
+    const context = chordInstrument.context
+    if (!active() || context?.state !== 'running') return
+    const time = context.currentTime + .01
+    if (part === 'drums') drums.hitPadAt(index, time, .85)
+    else bass.playAt(bassPadNotes[index], time, .35, .85)
   } catch (error) {
-    if (progressionStatus) progressionStatus.textContent = String(error)
+    if (active() && progressionStatus) progressionStatus.textContent = String(error)
   }
 }
 
@@ -1344,12 +1365,30 @@ document.querySelector('#track-grid')?.addEventListener('click', event => {
   if (part && part !== 'melody') for (const index of heldPads.keys()) releasePad(index)
   if (part && ['melody','bass','drums','chord'].includes(part)) midiPart = part
 })
+function voicingMidiFrame() {
+  const frame = document.querySelector('iframe[title="コード入力Pad"]')
+  return frame instanceof HTMLIFrameElement && document.querySelector('.pad-voicing-overlay[open]') ? frame : null
+}
+/** @type {Map<number, HTMLIFrameElement>} */
+const voicingMidiNotes = new Map()
 const midiInput = mountMidiInput({
-  transpose:()=>document.body.dataset.appMode === 'free' && workspace.dataset.workspaceView !== 'mixer' && midiPart==='melody' && document.querySelector('#piano-keys')?.getAttribute('data-magic')==='true'?activeKey:0,
+  transpose:()=> !voicingMidiFrame() && document.body.dataset.appMode === 'free' && workspace.dataset.workspaceView !== 'mixer' && midiPart==='melody' && document.querySelector('#piano-keys')?.getAttribute('data-magic')==='true'?activeKey:0,
   bend:value=>{ if(document.body.dataset.appMode !== 'free')return; if(midiPart==='melody')instrument.setPitchBend(value); else if(midiPart==='chord')chordInstrument.setPitchBend(value); else if(midiPart==='bass')bass.setPitchBend(value); else if(midiPart==='drums')drums.setPitchBend(value) },
   modulation:value=>{if(document.body.dataset.appMode !== 'free')return;if(midiPart==='melody'){instrument.setModulation(value);buddyController?.rememberModulation(value)}else if(midiPart==='bass')bass.setModulation(value)},
   ready: async () => { await Promise.all([instrument.ready(), chordInstrument.ready()]) },
   attack:(midi,receivedAt)=>{
+    const frame = voicingMidiFrame()
+    if (frame) {
+      voicingMidiNotes.set(midi,frame)
+      frame.contentWindow?.dispatchEvent(new CustomEvent('oto-voicing',{detail:{type:'oto-voicing-note',midi,down:true}}))
+      if (chordInstrument.engine && chordInstrument.context?.state === 'running') chordInstrument.attack(midi)
+      else {
+        void chordInstrument.ready().then(()=>{
+          if(voicingMidiNotes.get(midi)===frame)chordInstrument.attack(midi)
+        }).catch(()=>{})
+      }
+      return
+    }
     if(document.body.dataset.appMode === 'tutorial') { midiDestinations.set(midi,'tutorial'); tutorialView?.midiAttack(midi); return }
     if(document.body.dataset.appMode === 'song-session') { midiDestinations.set(midi,'song-session'); tutorialView?.songMidiAttack(midi); return }
     if(document.body.dataset.appMode !== 'free')return
@@ -1379,7 +1418,28 @@ const midiInput = mountMidiInput({
       if(time!==undefined)drums.hitPadAt(index,time+.01,.85)
     }
   },
-  release:(midi,receivedAt)=>{const part=midiDestinations.get(midi);midiDestinations.delete(midi);if(part==='tutorial')tutorialView?.midiRelease(midi);else if(part==='song-session')tutorialView?.songMidiRelease(midi);else if(part==='studio-melody')studioEditor?.midiRelease(midi,receivedAt);else if(part==='studio-bass')studioBassEditor?.midiRelease(midi,receivedAt);else if(part==='melody')magicVoice.release(midi);else if(part==='chord')chordInstrument.release(midi)},
+  release:(midi,receivedAt)=>{const frame=voicingMidiNotes.get(midi);if(frame){voicingMidiNotes.delete(midi);chordInstrument.release(midi);frame.contentWindow?.dispatchEvent(new CustomEvent('oto-voicing',{detail:{type:'oto-voicing-note',midi,down:false}}));return}const part=midiDestinations.get(midi);midiDestinations.delete(midi);if(part==='tutorial')tutorialView?.midiRelease(midi);else if(part==='song-session')tutorialView?.songMidiRelease(midi);else if(part==='studio-melody')studioEditor?.midiRelease(midi,receivedAt);else if(part==='studio-bass')studioBassEditor?.midiRelease(midi,receivedAt);else if(part==='melody')magicVoice.release(midi);else if(part==='chord')chordInstrument.release(midi)},
+})
+document.addEventListener('oto-pad-input',event=>{
+  const frame = event.target
+  if (!(frame instanceof HTMLIFrameElement) || frame.title !== 'コード入力Pad') return
+  const type = /** @type {CustomEvent} */(event).detail?.type
+  if (type === 'oto-voicing-close') {
+    for (const [midi, owner] of voicingMidiNotes) {
+      if (owner !== frame) continue
+      chordInstrument.release(midi)
+      voicingMidiNotes.delete(midi)
+    }
+    return
+  }
+  if (frame !== voicingMidiFrame()) return
+  if (type === 'oto-voicing-open') {
+    void chordInstrument.ready().catch(()=>{})
+    if (!desktopApi) return
+  } else if (type !== 'oto-voicing-connect') return
+  /** @param {string} message */
+  const reply = message=>frame.contentWindow?.dispatchEvent(new CustomEvent('oto-voicing',{detail:{type:'oto-voicing-status',message}}))
+  void midiInput.connect().then(reply,()=>reply('MIDIに接続できませんでした。'))
 })
 buddyController = mountBuddy({
   progression, instrument, drums,
@@ -1830,17 +1890,18 @@ melodyPlayhead = melodyNavigation.element
 const melodyBarInput = melodyNavigation.input
 /** @param {number} target @param {boolean} [pickup] @param {number} [gridBeat] */
 function seekMelodyBar(target, pickup = false, gridBeat = 0){
- const running=progression.running
+ const running=progression.running || buddyController?.active
  const bar=Math.max(0,Math.min(progression.barCount()-1,Math.round(target)))
  if(buddyController?.active)buddyController.stop();else if(running)progression.stop()
- resumeMelodyBar=bar;playbackHeads.set(progression.selectedSection,bar);waveformStartBeats.set(progression.selectedSection,pickup ? -1 : Math.min(gridBeat, progression.meterSignatureForBar(bar) === 2 ? 1.999 : 4) * progression.meterForBar(bar) / (progression.meterSignatureForBar(bar) === 2 ? 2 : 4))
+ const beat = pickup && bar === 0 ? -1 : studioGridToSeekBeat(gridBeat, progression.meterSignatureForBar(bar), progression.meterForBar(bar))
+ resumeMelodyBar=bar;playbackHeads.set(progression.selectedSection,bar);waveformStartBeats.set(progression.selectedSection,beat)
  refreshScoreStart()
  refreshSectionControls()
  refreshHarmonyViews()
  melodyBarInput.value=String(bar+1)
  if (referenceBarInput) referenceBarInput.value = String(bar+1)
  studioSongs?.positionChanged()
- if(running){if(buddyController?.autoPlay)void buddyController.start(false,bar);else void progression.start(bar,pickup ? -1 : Math.min(gridBeat, progression.meterSignatureForBar(bar) === 2 ? 1.999 : 4) * progression.meterForBar(bar) / (progression.meterSignatureForBar(bar) === 2 ? 2 : 4))}
+ if(running){if(buddyController?.autoPlay && progression.studioMelody() === undefined)void buddyController.start(false,bar,beat);else void progression.start(bar,beat)}
 }
 let lastMiniFrame=0,averageEnergy=.08,expressionBar=-1,barEnergy=0,barSamples=0
  document.addEventListener('reference-position',event=>{
@@ -2056,6 +2117,21 @@ const studioEditorsReady = mountStudioEditors({
     setBackingMode:active=>{backingPaletteActive.value = active},
     target:()=>chordStripTarget.value,
     select:(bar,beat)=>studioChordPad.select(bar,beat),
+    editVoicing:(bar,beat)=>{
+      for (let index=beat;index>=0;index--) {
+        const chord=index===0 ? progression.slots[bar] : progression.beatSlots[bar]?.[index]
+        if (chord) { studioChordPad.editVoicing(bar,index,chord); return }
+      }
+    },
+    preview:(bar,beat)=>{
+      const beats = progression.beatSlots[bar]
+      for (let index = beat; index > 0; index--) {
+        const chord = beats?.[index]
+        if (chord) { void previewChord(bar,index,chord); return }
+      }
+      const chord = progression.slots[bar]
+      if (chord) void previewChord(bar,0,chord)
+    },
     beats:bar=>Math.min(progression.chordBeatsForBar(bar),Math.ceil(4/progression.chordBeatLength(bar))),
     beatLength:bar=>progression.chordBeatLength(bar),
     copyBars:bar=>{if(studioChordPad.copyBars(bar))chordClipboardRevision.value++},

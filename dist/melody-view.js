@@ -1,3 +1,4 @@
+import { mountStudioLoop } from './studio-loop-view.js'
 import { mountSongSketch } from './song-sketch.js'
 import { mountCompositionTutorial } from './composition-tutorial.js'
 import { isLiveSong, liveSongs, mountSongSession } from './song-session.js'
@@ -459,6 +460,12 @@ export function mountSelectionStage(host, choices, confirm, {listLabel = '遊び
  * @param {(song:import('./song-sketch.js').Sketch)=>Promise<boolean>} [finishSketch] */
 export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStudio, finishSketch) {
   const free = /** @type {HTMLElement} */ (document.querySelector('.shell'))
+  const loopRoot = document.createElement('section')
+  loopRoot.className = 'studio-loop'
+  loopRoot.hidden = true
+  free.after(loopRoot)
+  const loop = mountStudioLoop(loopRoot, () => open('free'))
+
   const menu = /** @type {HTMLElement} */ (document.querySelector('#mode-menu'))
   const tutorial = /** @type {HTMLElement} */ (document.querySelector('#tutorial-menu'))
   const categories = document.createElement('section')
@@ -536,6 +543,8 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
     drumView.close()
     compositionView.stop()
     sketch?.stop()
+    if (!loopRoot.hidden) loop.stop()
+    loopRoot.hidden = mode !== 'studio-loop'
     sketchRoot.hidden = mode !== 'song-sketch'
     composition.hidden = mode !== 'composition'
     categories.hidden = mode !== 'categories'
@@ -552,7 +561,8 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
     if (mode === 'composition') compositionView.open()
     const target = mode === 'free' ? free.querySelector('.mode-back')
       : mode === 'song-session' ? liveSelection.querySelector('[data-live-menu]') : mode === 'categories' ? categories.querySelector('[data-category-back]') : null
-    if (target instanceof HTMLElement) target.focus()
+    if (mode === 'studio-loop') loopRoot.querySelector('button')?.focus()
+    else if (target instanceof HTMLElement) target.focus()
     else if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     if (mode === 'free') enterStudio?.()
     if (mode === 'song-sketch') sketch?.open()
@@ -627,7 +637,7 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
   }
   free.hidden = true
   const previousMode = readDevelopmentScreen('mode')
-  open(previousMode && ['menu','categories','free','tutorial','drum-tutorial','song-session'].includes(previousMode) ? previousMode : 'menu', true)
+  open(previousMode && ['menu','categories','free','studio-loop','tutorial','drum-tutorial','song-session'].includes(previousMode) ? previousMode : 'menu', true)
   return Object.assign(tutorialView, {
     songMidiAttack: (/** @type {number} */ midi) => { if (!songPrototype.hidden) songSession.midiAttack(midi) },
     songMidiRelease: songSession.midiRelease,

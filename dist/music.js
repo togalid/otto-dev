@@ -1,5 +1,5 @@
 /** Compatibility entry point for music consumers; pure harmony and voicing live in focused modules. */
-import { chordConfig, customChord, rootPitch, bassHarmonyNotes, keys, scaleIntervals, chromaticNames, orderedSlashShapes } from './chord-harmony.js'
+import { recordedChord, chordConfig, customChord, rootPitch, bassHarmonyNotes, keys, scaleIntervals, chromaticNames, orderedSlashShapes } from './chord-harmony.js'
 export { chords, chordChoices, keys, chordConfig, customChord, rootPitch, bassHarmonyNotes } from './chord-harmony.js'
 export { voicePhrase, chordNotes, constrainVoicing, padChordNotes } from './chord-voicing.js'
 /** @typedef {import('./chord-harmony.js').ChordConfig} ChordConfig */
@@ -68,6 +68,8 @@ export function navigatorReaction(chord, previousKey, key, bar, edited = false, 
 }
 /** @param {string} id @param {number} key @param {boolean} degrees */
 export function chordParts(id, key, degrees) {
+  const recorded = recordedChord(id)
+  if (recorded) return {main:recorded.name,suffix:''}
   const chord = chordConfig(id)
   if (!keys[key]) throw new RangeError('Unknown key')
   const pitch = (scaleIntervals[chord.root] + chord.alter) % 12
@@ -279,6 +281,8 @@ export function defaultChord(pitch) {
 
 /** @param {string} id @param {number} key @param {'number'|'roman'|'chord'} notation */
 export function displayChordParts(id, key, notation) {
+  const recorded = recordedChord(id)
+  if (recorded) return {main:recorded.name,suffix:''}
   const config = chordConfig(id)
   const shape = config.quality === 'slash' && config.extension.startsWith('pad_') ? orderedSlashShapes.get(config.extension) : undefined
   if (shape) {
@@ -350,87 +354,38 @@ export const qualityCatalog = Object.freeze([
   { value: 'aug:none', label: 'aug' },
   { value: 'maj:b9', label: '7(♭9)' },
 ])
-/** Candidates are prioritized by the selected chromatic degree. @param {string} originalId @param {string} [currentId] */
+const chordHistoryKey = 'oto.chord-quality-history.v1'
+
+/** @returns {string[]} */
+export function chordQualityHistory() {
+  try {
+    const values = JSON.parse(localStorage.getItem(chordHistoryKey) ?? '[]')
+    return Array.isArray(values) ? [...new Set(values.filter(value => typeof value === 'string' && qualityCatalog.some(option => option.value === value)))].slice(0,5) : []
+  } catch { return [] }
+}
+
+/** @param {string} value */
+export function rememberChordQuality(value) {
+  if (!qualityCatalog.some(option => option.value === value)) return
+  try { localStorage.setItem(chordHistoryKey,JSON.stringify([value,...chordQualityHistory().filter(item=>item!==value)].slice(0,5))) } catch { /* Settings are optional. */ }
+}
+
+/** @param {string} originalId @param {string} [currentId] */
 export function qualityGroups(originalId, currentId = originalId) {
   const pitch = rootPitch(currentId)
-  const priorities = [
-    [
-      'maj:maj7',
-      'maj:maj9',
-      'maj:add9',
-      'maj:maj13',
-      'sus2:none',
-      'sus4:none',
-      'sus4:7',
-      'maj:7',
-      'maj:6',
-      'min:7',
-    ],
-    ['maj:7', 'maj:9', 'maj:13', 'maj:b9_b13', 'maj:s9_b13'],
-    [
-      'min:7',
-      'min:9',
-      'min:11',
-      'min:13',
-      'min:add11',
-      'min:6',
-      'maj:7',
-      'maj:9',
-    ],
-    ['dim:dim7', 'maj:7', 'maj:9', 'maj:13', 'maj:b9_b13', 'maj:s9_b13'],
-    ['min:7', 'maj:7', 'maj:9', 'maj:b9_b13', 'maj:s9_b13', 'sus4:7'],
-    ['maj:maj7', 'maj:maj9', 'maj:add9', 'maj:maj13', 'min:6', 'min:7'],
-    ['dim:7', 'slash:iii_aug_sharp4', 'dim:9'],
-    [
-      'maj:7inv',
-      'slash:iv_over_v',
-      'min:7',
-      'min:9',
-      'min:11',
-      'maj:7',
-      'maj:9',
-    ],
-    ['dim:dim7', 'maj:7', 'maj:9', 'dim:7'],
-    [
-      'min:7',
-      'min:9',
-      'min:11',
-      'min:13',
-      'slash:ii_over_vi',
-      'slash:vii7_over_vi',
-      'slash:flat_vii_over_vi',
-      'min:add11',
-      'sus2:none',
-      'sus4:none',
-      'sus4:7',
-      'maj:7',
-    ],
-    ['maj:7', 'maj:9', 'maj:13', 'maj:b9_b13', 'maj:s9_b13'],
-    ['slash:v_over_7', 'dim:7', 'dim:9', 'maj:7', 'maj:9'],
-  ][pitch]
-  const defaultValue = `${chordConfig(defaultChord(pitch)).quality}:${chordConfig(defaultChord(pitch)).extension}`
   const current = chordConfig(currentId)
   const currentValue = `${current.quality}:${current.extension}`
-  const first = [...new Set([defaultValue, ...priorities, currentValue])].filter(
-    (value) => value !== 'maj:none',
-  )
-  const available = qualityCatalog.filter((option) =>
-    option.value.startsWith('slash:') ? first.includes(option.value) : true,
-  )
+  const slashRoots = new Map([
+    ['slash:iii_aug_sharp4',6], ['slash:iv_over_v',7],
+    ['slash:ii_over_vi',9], ['slash:vii7_over_vi',9], ['slash:flat_vii_over_vi',9],
+    ['slash:v_over_7',11], ['slash:v_over_iv',5],
+  ])
+  const available = qualityCatalog.filter(option => !option.value.startsWith('slash:') ||
+    option.value === currentValue || slashRoots.get(option.value) === pitch)
+  const history = chordQualityHistory().map(value=>available.find(option=>option.value===value)).filter(option=>option !== undefined)
   return [
-    {
-      label: '✦ このルートにおすすめ',
-      options: first
-        .map((value) => available.find((option) => option.value === value))
-        .filter((option) => option !== undefined),
-    },
-    {
-      label: '↗ その他の響き',
-      options: [
-        ...available.filter((option) => option.value === 'maj:none'),
-        ...available.filter((option) => option.value !== 'maj:none' && !first.includes(option.value)),
-      ],
-    },
+    ...(history.length ? [{label:'履歴',options:history}] : []),
+    {label:'その他の響き',options:available.filter(option=>!history.includes(option))},
   ]
 }
 

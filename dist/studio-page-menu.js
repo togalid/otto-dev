@@ -87,7 +87,9 @@ export function mountStudioPageMenu(actions){
  }
  saveSection.addEventListener('click',()=>{
   actions.setSectionLabel(bar,sectionName.value.trim() || undefined)
+  if (bar > 0 && !actions.breaks().includes(bar)) actions.toggle(bar)
   dialog.close()
+  actions.show(bar)
  })
  sectionName.addEventListener('keydown',event=>{
   if(event.key==='Enter' && !event.isComposing){event.preventDefault();saveSection.click()}
@@ -123,7 +125,7 @@ export function mountStudioPageMenu(actions){
  },true)
  document.addEventListener('click',event=>{if(suppress && event.target===origin){suppress=false;event.preventDefault();event.stopImmediatePropagation()}else suppress=false},true)
  document.addEventListener('contextmenu',event=>{
-  if (!(event.target instanceof Element)) return
+  if (event.defaultPrevented || !(event.target instanceof Element)) return
   let target=event.target.closest('[data-page-bar]')
   if (!target) {
    const staff=event.target.closest('.arrange-staff')
@@ -141,6 +143,6 @@ export function mountStudioPageMenu(actions){
    open(target)
    suppress=false
   }
- },true)
+ })
  document.addEventListener('keydown',event=>{if(event.shiftKey && event.key==='F10' && event.target instanceof HTMLElement && event.target.matches('[data-page-bar]')){event.preventDefault();open(event.target);suppress=false}},true)
 }

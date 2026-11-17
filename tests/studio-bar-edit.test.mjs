@@ -66,6 +66,40 @@ test('bar menu exposes insert and delete for the selected measure', async () => 
  }
 })
 
+test('saving a section name creates a page break once and closes the menu', async () => {
+ const {JSDOM} = await import('jsdom')
+ const dom = new JSDOM('<button data-page-bar="3">4</button><button data-page-bar="0">1</button>')
+ const globals=['window','document','Element','HTMLElement']
+ const previous=globals.map(name=>Object.getOwnPropertyDescriptor(globalThis,name))
+ globals.forEach(name=>Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:dom.window[name]}))
+ try {
+  dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+  dom.window.HTMLDialogElement.prototype.close=function(){this.open=false}
+  const {mountStudioPageMenu}=await import('../dist/studio-page-menu.js')
+  const breaks=[], labels=[], shown=[]
+  mountStudioPageMenu({breaks:()=>breaks,skipped:()=>false,toggleSkip(){},sectionLabel:()=>undefined,
+   setSectionLabel:(bar,label)=>labels.push([bar,label]),toggle:bar=>breaks.push(bar),show:bar=>shown.push(bar),meter:()=>4,setMeter(){}})
+  const open=bar=>document.querySelector(`[data-page-bar="${bar}"]`).dispatchEvent(new dom.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
+  const dialog=document.querySelector('dialog')
+  const save=[...dialog.querySelectorAll('button')].find(button=>button.textContent==='セクション名を保存')
+  open(3)
+  dialog.querySelector('input').value='サビ'
+  save.click()
+  assert.equal(dialog.open,false)
+  assert.deepEqual(breaks,[3])
+  open(3)
+  save.click()
+  open(0)
+  save.click()
+  assert.deepEqual(breaks,[3])
+  assert.deepEqual(labels,[[3,'サビ'],[3,undefined],[0,undefined]])
+  assert.deepEqual(shown,[3,3,0])
+ } finally {
+  globals.forEach((name,index)=>previous[index] ? Object.defineProperty(globalThis,name,previous[index]) : delete globalThis[name])
+  dom.window.close()
+ }
+})
+
 test('deleting the start of a meter and tempo change preserves following bars', async () => {
  const {editStudioSongBars}=await import('../dist/studio-bar-edit.js')
  const slots=Array(8).fill('C'), beatSlots=Array.from({length:8},()=>[null,null,null,null])

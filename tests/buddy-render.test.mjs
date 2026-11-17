@@ -22,7 +22,7 @@ class ElementStub {
   querySelector() { return null }
 }
 
-test('Otto sustained notes do not rewrite pad/key highlights on every audio tick', async t => {
+test('Otto keeps stable highlights and follows a Studio seek', async t => {
   const elements = new Map()
   const element = selector => {
     if (!elements.has(selector)) elements.set(selector, new ElementStub())
@@ -53,24 +53,28 @@ test('Otto sustained notes do not rewrite pad/key highlights on every audio tick
   t.mock.method(globalThis, 'clearInterval', () => {})
   const context = { currentTime: 0, state: 'running' }
   t.mock.method(Instrument.prototype, 'ready', async function () { this.context = context })
-  for (const method of ['silence', 'playAt', 'release', 'attack']) t.mock.method(Instrument.prototype, method, () => {})
+  const played = t.mock.method(Instrument.prototype, 'playAt', () => {})
+  for (const method of ['silence', 'release', 'attack']) t.mock.method(Instrument.prototype, method, () => {})
   const player = new Instrument()
   const transport = {
     instrument: new Instrument(), ornaments: [], bpm: 128, bpmForBar() { return 150 }, swing: 0, genre: 'pop',
-    slots: Array(8).fill('FM7'), keyForBar() { return 0 }, running: false, nextTime: 2.4, playbackStartTime:0,
+    slots: Array(8).fill('FM7'), keyForBar() { return 0 }, positionAt(bar) { return {bar, section:0} }, running: false, nextTime: 2.4, playbackStartTime:0,
     stop() { this.running = false },
-    async start(bar, _beat, startTime) {
+    async start(bar, beat, startTime) {
+      this.playbackStartBeat = beat
+      this.playbackStartBar = bar
       this.playbackStartTime = startTime
       this.scheduledTempo = { bpm: this.bpmForBar(bar), time: startTime }
       this.nextTime = startTime + 4 * 60 / this.scheduledTempo.bpm
       this.running = true
     },
   }
+  const harmonyBars = []
   const palette = melodyPalette(0, 'FM7', 0, 'key')
   let actions
   const view = {}
   const buddy = mountBuddy({ progression: transport, instrument: player,
-    drums: { hitAt() {} }, getNotes: () => palette, notesAt: () => palette,
+    drums: { hitAt() {} }, getNotes: () => palette, notesAt: (_bar, _beat, absoluteBar) => { harmonyBars.push(absoluteBar); return palette },
     reportNote() {}, refreshTransport() {}, onModeChange() {}, reveal() {},
   }, (_ui, handlers) => { actions = handlers; return view })
   buddy.setMode('all-pc')
@@ -101,4 +105,17 @@ test('Otto sustained notes do not rewrite pad/key highlights on every audio tick
   assert.equal(keys[67 - 48].hasAttribute('data-playing'), true, 'MIDI input still highlights the sounding key')
   buddy.stop()
   assert.equal(keys[67 - 48].hasAttribute('data-playing'), false)
+
+  played.mock.resetCalls()
+  harmonyBars.length = 0
+  buddy.setMode('all-pc')
+  await buddy.start(false, 3, 1.5)
+  assert.equal(transport.playbackStartBeat, 1.5)
+  assert.equal(harmonyBars[0], 3)
+  assert.ok(played.mock.calls.every(({arguments: args}) => args[1] >= transport.playbackStartTime))
+  context.currentTime = transport.playbackStartTime + .001
+  tick()
+  assert.match(view.status, /2拍$/)
+  buddy.stop()
+
 })

@@ -41,6 +41,7 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 | Live pickup for 1億年のゆりかご | `cradle-parts.js` uses source beat 3 as score time zero; `song-session.js` plays the two-beat pickup from the beginning and offsets later bar seeks, scheduling and judgment against the MP3 | `cradle-parts`, browser |
 | Score grid and part pattern controls | `chord-grid.js`, `backing-detail.js`, `part-steppers.js` | browser |
 | Harmony, chord labels | `chord-harmony.js`, `music.js`, `presets.js` | `music`, `presets` |
+| MIDI voicing registration from score palette options | `chord-pad.js` owns the dialog, `app.js` routes MIDI while it is open, and the saved chord ID carries its label and pitches | `chord-voicing`, browser |
 | Chord register, voice leading and Pad voicings | `chord-voicing.js` | `chord-voicing`, `chord-pad-voicing` |
 | Transport display and playback | `transport-view.js`, `progression.js` | `progression` |
 | Drum grid and chord monitor | `drum-grid.js`, `chord-monitor.js` | browser |
@@ -53,6 +54,7 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 | Ornament arrangement | `ornaments.js`, `ornament-audio.js`, `style-ornaments.js` | matching tests |
 | Accompaniment IDs and chord progression controls | `arrangement-selects.js`, arrangement handlers in `app.js` | browser |
 | Studio melody, bass, backing and drum editor mounting, step entry and playback | `studio-editors.js`, `melody-arrange.js`, `progression.js` | `melody-arrange`, `progression`, browser |
+| Studio loop prototype, inline preset and rhythm editing, 2–4 bar playback | `studio-loop-view.js` owns screen state; `studio-loop-patterns.js` builds note events; `studio-loop-player.js` schedules them on the audio clock | Browser: Studio → ループ試作; play, edit presets and rhythm, extend to 4 bars, return to Studio |
 | Studio melody and bass rhythm patterns, button notation, score preview glyphs and melody hover audition | `studio-rhythm.js`, `rhythm-audition.js`, editor state and insertion in `melody-arrange.js` | `melody-arrange`, browser |
 | Studio style envelope and shared pitch bounds | `studio-style.js`; apply order in `app.js` | `studio-style`, `app-settings` |
 | Basic parts, section knobs and reference header | `main-controls.js` | browser |
@@ -92,7 +94,7 @@ Sections optionally carry `performance: {key, drums?, bass?}`. Undefined part ar
 
 ## Score Pad prototype
 
-Selecting the unified chord-name button or an empty beat opens the bottom Pad dock (`score-pad.js`); native button Enter/Space activation is supported. Root and quality selects remain internal label/state adapters, outside keyboard focus and the accessibility tree. Studio uses the same `melody-arrange.js` notation renderer for editable melody and the inert, faded chord reference mounted by `chord-melody-overlay.js`. Melody and chord share an eight-bar page state and page breaks; a page change moves an out-of-page melody input cursor to the new page start, preserving the current cursor when it remains visible; their right-hand tool column contains rhythm choices or chord choices. Chord writes remain owned by `score-pad.js`, while reference notes are excluded from focus and pointer input. This layout applies to Web and desktop. OttoStudio keeps the same Pad beside the score, with one row per chromatic root and the main chord followed by its four options. In OttoStudio, choosing a score cell moves the chord input target; choosing the pink bar header sets the playback start. The palette advances by one beat, two beats, or one bar, aligned to that bar’s first beat. Paging resets the input target if it is no longer visible. The dock embeds the same-origin `chord-pad.html?embedded=1` audition surface. Origin/source-checked messages commit only on a short tap, while long presses configure the Pad. Score writes use the existing custom-preset and harmony refresh path. Studio uses the embedded sequential palette on Web and desktop; its duration selector determines the chord span. Live transport recording is not part of this prototype.
+Selecting the unified chord-name button or an empty beat opens the bottom Pad dock (`score-pad.js`); native button Enter/Space activation is supported. Root and quality selects remain internal label/state adapters, outside keyboard focus and the accessibility tree. Studio uses the same `melody-arrange.js` notation renderer for editable melody and the inert, faded chord reference mounted by `chord-melody-overlay.js`. Melody and chord share an eight-bar page state and page breaks; a page change moves an out-of-page melody input cursor to the new page start, preserving the current cursor when it remains visible; their right-hand tool column contains rhythm choices or chord choices. Chord writes remain owned by `score-pad.js`, while reference notes are excluded from focus and pointer input. This layout applies to Web and desktop. OttoStudio keeps the same Pad beside the score, with one row per chromatic root and the main chord followed by its four options. In OttoStudio, choosing a score cell moves the chord input target; choosing the pink bar header sets the playback start. The palette advances by one beat, two beats, or one bar, aligned to that bar’s first beat. Paging resets the input target if it is no longer visible. The dock embeds the same-origin `chord-pad.html?embedded=1` audition surface. The score and its same-origin Pad exchange DOM events, including under the desktop custom URL scheme. A short tap commits a chord, and saving a custom voicing commits it to the score. Double-click edits replace only the existing chord at the captured position. Score writes use the existing custom-preset and harmony refresh path. Studio uses the embedded sequential palette on Web and desktop; its duration selector determines the chord span. Live transport recording is not part of this prototype.
 
 ## Shared reference audio
 
@@ -186,3 +188,27 @@ OttoStudioのメロディ・ベース・バッキングのページ区切りは�
 OttoStudio shares saved score page breaks across melody, chord, bass, backing, and drums. `studio-score-pages.js` calculates page ranges; `studio-page-menu.js` opens the bar-number menu on long press, context menu, or Shift+F10. The chord page preset picker groups existing progressions from `presets.js` by family. It applies the progression to the displayed page through the same undo history as chord edits in `score-pad.js`.
 
 Studio’s chord view overlays the written backing rhythm on the melody grid. The backing palette is teleported from the backing editor so clicking the shared grid sets that editor’s cursor and rhythm edits use its existing history and saved score. `studio-editors.js` connects the backing editor’s notes and technique picker to the chord view. The chord view’s technique picker applies to the visible score page, including custom page breaks. Existing files retain their original four-bar technique metadata; edited notes use the existing note format. `quick-mixer.js` places the shared backing sound controls above the score while the chord view is open.
+
+### Studio transport deadlines and seek
+
+Studio stops through the normal transport shutdown when a bar scheduling deadline
+is missed by more than 150 ms. This cancels queued accompaniment and stops the
+reference source, score playhead and Otto. The next Play is an explicit start;
+there is no automatic relocation of the audio clock. Deferred live bass attacks
+more than 30 ms overdue are discarded. Pad requests check the transport generation
+after audio readiness, and drum pads read the clock after their kit is ready.
+Passive chord and drum previews only accept the latest pending request.
+
+For seek, the accompaniment grid has two beats in 2/4 and four in other meters.
+Melody still uses its own clipping rule. Notes that started before the seek
+position are not retriggered. Reference offsets count original source bars,
+including skipped measures; arrangement playback omits those measures. A
+continuous source is not spliced when the arrangement skips a bar.
+
+Studio voicing cache signatures use the base meter used for resolving missing
+bar settings. A change to the currently sounding meter does not invalidate
+the whole phrase. The signature still detects score, meter and harmony edits.
+
+Otto starts from the bar and beat resolved by the transport, including a start
+redirected past a skipped bar. Its opening phrase looks up harmony from that
+bar and only schedules attacks at or after the start time.

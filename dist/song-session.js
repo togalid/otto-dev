@@ -448,11 +448,11 @@ export function mountSongSession(host, trackUrl) {
           const groups = scoreRhythmGroups(beamNotes)
           const owner = notes.some(note=>note.owner==='user') ? 'user' : notes.some(note=>note.owner==='otto') ? 'otto' : 'rest'
           const ownerLabel = owner==='user' ? 'あなたが弾く' : owner==='otto' ? 'Ottoが弾く' : '曲を聴く'
-          return {attrs:{class:['tutorial-pitch-lane tutorial-clef-lane live-staff-lane',owner],'aria-label':`${laneBar+1}〜${laneBar+2}小節 ${ownerLabel}`},before:[
+          return {attrs:{class:['tutorial-pitch-lane tutorial-clef-lane live-staff-lane',owner],style:{'--live-sign-width':`${Math.abs(songFifths)*12}px`},'aria-label':`${laneBar+1}〜${laneBar+2}小節 ${ownerLabel}`},before:[
             h('div',{class:'live-lane-owner','aria-hidden':'true'},[h('strong',ownerLabel),h('small',`${laneBar+1}〜${laneBar+2}小節`)]),
             tutorialStaffLines(),
             h('svg',{class:'tutorial-treble-clef',viewBox:'0 0 28 84',style:{top:scoreTrebleTop(67)},'aria-hidden':'true'},[scoreTrebleClefGlyph()]),
-            ...scoreKeySignature(songFifths).map(({midi,sign},index)=>h('span',{class:'live-key-sign','aria-hidden':'true',style:{left:`${-18+index*9}px`,top:scoreTrebleTop(midi)}},[scoreAccidentalGlyph(sign)])),
+            ...scoreKeySignature(songFifths).map(({midi,sign},index)=>h('span',{class:'live-key-sign','aria-hidden':'true',style:{left:`${(index-Math.abs(songFifths))*12-4}px`,top:scoreTrebleTop(midi)}},[scoreAccidentalGlyph(sign)])),
             ...Array.from({length:8},(_,beat)=>h('span',{class:'tutorial-beat-grid',style:{left:`${beat*12.5}%`,width:'12.5%'}},beat===4?String(laneBar+2):'')),
             ...tutorialSubdivisions(8),
             h('span',{class:'tutorial-measure-divider'}),

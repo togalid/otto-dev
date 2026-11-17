@@ -48,6 +48,14 @@ function buildRhythmPatterns(palette) {
     phrases.push({durations:partner})
   }
   if (palette) {
+    const alternating = phrases.findIndex(phrase => phrase.durations.join(',') === '0.25,-0.25,0.25,-0.25')
+    if (alternating >= 0) {
+      if (!paletteIndices.includes(alternating)) paletteIndices.push(alternating)
+      const partner = phrases.findIndex(phrase => phrase.durations.join(',') === '-0.25,0.25,-0.25,0.25')
+      if (partner >= 0) pairs.set(alternating, partner)
+    }
+  }
+  if (palette) {
     const parent = paletteIndices.find(index => phrases[index].durations.join(',') === '0.5,0.25,0.25')
     if (parent !== undefined) {
       pairs.set(parent, phrases.length)
@@ -190,4 +198,43 @@ export function rhythmButtonNotation(durations, spacing = 16) {
     i = end
   }
   return items
+}
+
+
+/** @param {number} length @param {number} count */
+export function tupletWrittenDuration(length, count) {
+  return length / (count === 3 ? 2 : count >= 9 ? 8 : 4)
+}
+
+/** @param {number} length @param {number} count @param {number} rest */
+export function tupletButtonNotation(length, count, rest) {
+  const nominal = tupletWrittenDuration(length,count)
+  const levels = nominal >= 1 ? 0 : nominal >= .5 ? 1 : nominal >= .25 ? 2 : 3
+  const step = 14
+  const width = (count - 1) * step + 24
+  /** @param {number} index */
+  const beamed = index => index !== rest && levels > 0 &&
+    ((index > 0 && index - 1 !== rest) || (index < count - 1 && index + 1 !== rest))
+  /** @param {number} x @param {number} y @param {string} glyph */
+  const symbol = (x,y,glyph) => h('text',{x,y,fill:'currentColor','font-size':24,class:'arrange-tuplet-music'},glyph)
+  const bracket = !levels || rest >= 0
+  const middle = (width - 7) / 2
+  return h('svg',{class:'arrange-tuplet-button-notation',viewBox:`0 0 ${width} 46`,width,height:46,'aria-hidden':'true'},[
+    bracket ? h('path',{d:`M9 17v-4H${middle-8} M${middle+8} 13H${width-13}v4`,fill:'none',stroke:'currentColor'}) : null,
+    h('text',{x:middle,y:bracket ? 16 : 12,'text-anchor':'middle','font-size':11,fill:'currentColor'},String(count)),
+    ...Array.from({length:count},(_,index)=>{
+      const x = 9 + index * step
+      if (index === rest) return symbol(x,32,nominal >= 2 ? '\uE4E4' : ['\uE4E5','\uE4E6','\uE4E7','\uE4E8'][levels])
+      const beam = beamed(index)
+      const stemX = x + 6.5
+      const top = bracket ? 20 : 17
+      return h('g',[
+        symbol(x,36, nominal >= 2 ? '\uE0A3' : '\uE0A4'),
+        h('path',{d:`M${stemX} 36V${top}`,stroke:'currentColor'}),
+        beam && index+1 < count && index+1 !== rest
+          ? Array.from({length:levels},(_,level)=>h('path',{d:`M${stemX} ${top+level*4}h${step}`,stroke:'currentColor','stroke-width':2})) : null,
+        !beam && levels ? symbol(stemX,top,['','\uE240','\uE242','\uE244'][levels]) : null,
+      ])
+    }),
+  ])
 }

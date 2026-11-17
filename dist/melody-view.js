@@ -1,3 +1,4 @@
+import { mountSongSketch } from './song-sketch.js'
 import { mountCompositionTutorial } from './composition-tutorial.js'
 import { isLiveSong, liveSongs, mountSongSession } from './song-session.js'
 import { mountDrumTutorial } from './drum-tutorial.js'
@@ -112,6 +113,16 @@ melodyChoices.append(melodyVoiceLabel)
 const pagination = document.createElement('div')
 pagination.id = 'melody-score-pagination'
 melodyChoices.append(pagination)
+const backingControls = document.createElement('div')
+backingControls.id = 'studio-chord-backing-controls'
+for (const id of ['studio-chord-backing-voice', 'studio-chord-page-preset', 'studio-chord-backing-technique']) {
+  const target = document.createElement('div')
+  target.id = id
+  backingControls.append(target)
+}
+melodyChoices.append(backingControls)
+const backingTone = document.createElement('div')
+backingTone.id = 'studio-chord-backing-tone'
 const melodyStyleField = melodyLabHost?.querySelector('.otto-style-choice')
 if (melodyStyleField) melodyChoices.append(melodyStyleField)
 for (const [field, kind] of /** @type {const} */ ([[melodyVoiceLabel, 'tone'], [melodyStyleField, 'advanced']])) {
@@ -133,7 +144,8 @@ for (const [field, kind] of /** @type {const} */ ([[melodyVoiceLabel, 'tone'], [
   if (toggle) picker.append(toggle)
 }
 document.querySelector('#piano-scroll')?.after(melodyChoices)
-if (melodyLabHost) melodyChoices.after(melodyLabHost)
+melodyChoices.after(backingTone)
+if (melodyLabHost) backingTone.after(melodyLabHost)
 
 }
 
@@ -297,7 +309,7 @@ export function mountMobileLayout() {
   const partName = /** @type {HTMLElement} */ (panel.querySelector('.mobile-part-name'))
   const partIcon = /** @type {HTMLElement} */ (panel.querySelector('.mobile-part-icon'))
   const keyTempo = /** @type {HTMLElement} */ (panel.querySelector('.mobile-key-tempo'))
-  const parts = ['メロディ', 'コード', 'ドラム', 'ベース', 'バッキング', 'ミキサー']
+  const parts = ['メロディ', 'バッキング', 'ドラム', 'ベース', 'バッキング', 'ミキサー']
   const ids = ['melody', 'score', 'drums', 'bass', 'chord']
   const partButtons = ids.map(id => /** @type {HTMLButtonElement|null} */ (grid.querySelector(id === 'score' ? '.studio-chord-preview-link' : `[data-track="${id}"]`)))
   const workspace = mixer.closest('main')
@@ -324,7 +336,8 @@ export function mountMobileLayout() {
   function refresh() {
     const index = selected()
     partName.textContent = index < 0 ? '選択なし' : parts[index]
-    const icon = partButtons[index]?.querySelector('.part-icon')
+    const button = index === parts.length - 1 ? mixerButton : partButtons[index]
+    const icon = button?.querySelector('.part-icon')
     partIcon.replaceChildren(...(icon ? [icon.cloneNode(true)] : []))
     const key = document.querySelector('#section-key-value')?.textContent
     const tempo = /** @type {HTMLInputElement|null} */ (document.querySelector('#section-tempo-value'))
@@ -442,8 +455,9 @@ export function mountSelectionStage(host, choices, confirm, {listLabel = '遊び
 }
 
 /** @param {() => void} stopPlayback @param {() => Promise<string>} connectMidi
- * @param {() => void} selectSession @param {() => void} [enterStudio] */
-export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStudio) {
+ * @param {() => void} selectSession @param {() => void} [enterStudio]
+ * @param {(song:import('./song-sketch.js').Sketch)=>Promise<boolean>} [finishSketch] */
+export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStudio, finishSketch) {
   const free = /** @type {HTMLElement} */ (document.querySelector('.shell'))
   const menu = /** @type {HTMLElement} */ (document.querySelector('#mode-menu'))
   const tutorial = /** @type {HTMLElement} */ (document.querySelector('#tutorial-menu'))
@@ -478,6 +492,19 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
     if (selected instanceof HTMLElement) selected.focus()
   })
   menu.after(categories, drumRoot, composition, liveSelection, songPrototype)
+  const sketchRoot = document.createElement('section')
+  sketchRoot.className = 'mode-screen tutorial-categories song-sketch'
+  sketchRoot.hidden = true
+  menu.after(sketchRoot)
+  const sketch = finishSketch && mountSongSketch(sketchRoot, {
+    back:()=>open('menu'),
+    async finish(song) {
+      if (!await finishSketch(song)) return false
+      open('free')
+      return true
+    },
+  })
+
 
   const livePerformance = /** @type {HTMLElement} */ (songPrototype.querySelector('main'))
   const songSession = mountSongSession(livePerformance, liveSongs.otto.url)
@@ -508,6 +535,8 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
     tutorialView.close()
     drumView.close()
     compositionView.stop()
+    sketch?.stop()
+    sketchRoot.hidden = mode !== 'song-sketch'
     composition.hidden = mode !== 'composition'
     categories.hidden = mode !== 'categories'
     drumRoot.hidden = mode !== 'drum-tutorial'
@@ -526,6 +555,7 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
     if (target instanceof HTMLElement) target.focus()
     else if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     if (mode === 'free') enterStudio?.()
+    if (mode === 'song-sketch') sketch?.open()
   }
   const tutorialView = mountTutorial(tutorial, mode => {
     open(mode === 'menu' ? 'categories' : mode)
@@ -535,6 +565,7 @@ export function mountModeMenu(stopPlayback, connectMidi, selectSession, enterStu
   if (modeHost) mountSelectionStage(modeHost, [
     {id:'categories',title:'チュートリアル',subtitle:'お手本に合わせてチャレンジ',description:'聴いて、まねして、ひとつずつ。楽器を選んでリズムの冒険へ。',badge:'はじめてでも大丈夫',icon:'keys',image:'./mode-tutorial.svg'},
     {id:'song-session',title:'ライブ',subtitle:'曲に合わせて演奏',description:'Ottoと交代でメロディを弾こう。',badge:'ベータ',icon:'session',image:'./mode-song.svg'},
+    ...(sketch ? [{id:'song-sketch',title:'曲のスケッチ',subtitle:'気分から曲を作る',description:'気分・ノリ・音を選ぶと、4小節の曲になる。',badge:'試作',icon:'keys',image:'./mode-free.svg'}] : []),
     {id:'free',title:'スタジオ',subtitle:'自由に作曲・演奏',description:'音色や伴奏にこだわって、自由に作曲・演奏を楽しもう。',badge:'じっくり音楽づくり',icon:'session',image:'./mode-free.svg'},
   ], mode => open(mode))
   const categoryHost = categories.querySelector('.category-selection')

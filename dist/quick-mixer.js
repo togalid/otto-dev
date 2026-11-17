@@ -18,6 +18,7 @@ export const bassPadNotes = [36, 38, 40, 41, 43, 45, 47, 48]
  * previewChord: (bar:number, beat:number, chord:string, replace?:boolean)=>Promise<void>,
  * togglePlayback: ()=>void,
  * animatePartChange: (button:Element|null)=>void,
+ * chordPreviewActive: {value:boolean},
  * }} dependencies
  */
 export function mountQuickMixer({
@@ -31,6 +32,7 @@ export function mountQuickMixer({
   previewChord,
   togglePlayback,
   animatePartChange,
+  chordPreviewActive,
 }) {
   const trackButtons = Array.from(
     document.querySelectorAll('#track-grid .track-select[data-track]'),
@@ -272,8 +274,11 @@ export function mountQuickMixer({
 
   function renderQuickFields() {
     fieldsRevision.value
-    const mode = playable && progression.accompanimentModes[playable]
-    const fields = controls.map((control, index) => {
+    const chordPreview = chordPreviewActive.value
+    const chordVoice = /** @type {HTMLSelectElement|null} */ (document.getElementById('chord-timbre'))
+    const part = chordPreview ? 'chord' : playable
+    const mode = part && progression.accompanimentModes[part]
+    const fields = (chordPreview ? chordVoice ? [chordVoice] : [] : controls).map((control, index) => {
       if ((playable === 'drums' || playable === 'chord') && index > 0) return null
       const stylePart =
         index === 1 &&
@@ -302,7 +307,7 @@ export function mountQuickMixer({
         fieldsRevision.value++
       }
       return h('div', { class: 'part-choice-field', key: control.id }, [
-        playable === 'chord' || playable === 'drums' ? null : h('span', caption),
+        part === 'chord' || part === 'drums' ? null : h('span', caption),
         h('div', { class: 'part-choice-picker' }, [
           selectStepperView(control, caption, change, {
             value,
@@ -340,13 +345,13 @@ export function mountQuickMixer({
         ]),
       ])
     })
-    if (playable === 'chord') {
+    if (part === 'chord') {
       const voice = progression.instrument
-      fields.push(h(Teleport, {to:'#backing-tone-button-host'}, [
-        h('button', {type:'button', class:'melody-deep-toggle', 'aria-controls':'backing-tone-settings',
-          'aria-expanded':String(backingToneOpen.value), onClick:()=>{backingToneOpen.value = !backingToneOpen.value}}, 'こだわる'),
-      ]))
-      fields.push(h(Teleport, {to:'#backing-tone-editor-host'}, [
+      const editTone = h('button', {type:'button', class:'melody-deep-toggle', 'aria-controls':'backing-tone-settings',
+        'aria-expanded':String(backingToneOpen.value), onClick:()=>{backingToneOpen.value = !backingToneOpen.value}, 'aria-label':'バッキングの音色にこだわる'}, 'こだわる')
+      fields.push(h(Teleport, {to:chordPreview ? '#studio-chord-backing-voice' : '#backing-tone-button-host'},
+        chordPreview ? [...fields.splice(0), editTone] : [editTone]))
+      fields.push(h(Teleport, {to:chordPreview ? '#studio-chord-backing-tone' : '#backing-tone-editor-host'}, [
         h('section', {id:'backing-tone-settings', hidden:!backingToneOpen.value}, backingToneOpen.value
           ? [instrumentToneEditor(voice, 'backing', apply=>{apply(voice); fieldsRevision.value++})] : []),
       ]))

@@ -392,3 +392,19 @@ export const presetChoiceIds = Object.freeze([
   "five-suspended",
   "five-royal"
 ])
+
+// Page presets keep the current key; the song-wide picker also offers modulations.
+export const studioPagePresetGroups = (() => {
+  /** @type {Map<string, Readonly<ProgressionPreset>[]>} */
+  const families = new Map()
+  for (const item of presets) {
+    if (item.modulation.some(Boolean)) continue
+    const group = families.get(item.family) ?? []
+    group.push(item)
+    families.set(item.family, group)
+  }
+  return [...families].map(([label, group]) => {
+    const choices = group.filter(item => presetChoiceIds.includes(item.id))
+    return {label, choices:choices.length ? choices : group.slice(0, 1)}
+  })
+})()

@@ -41,6 +41,7 @@ export function mountStudioSongs(actions) {
   let baseline = ''
   /** @type {StudioAudio|undefined} */
   let baselineAudio
+  let saveDraft = false
   let busy = false
   let started = false
   let lastPosition = ''
@@ -68,6 +69,8 @@ export function mountStudioSongs(actions) {
     name.disabled = busy || !directory
     closeButton.disabled = busy
     launcher.disabled = busy || !desktopApi
+    saveButton.textContent = saveDraft ? '保存' : '作成'
+    saveButton.hidden = !name.value.trim()
     headerSave.hidden = !desktopApi
     headerSave.disabled = busy || !desktopApi
     restartButton.disabled = busy
@@ -136,10 +139,14 @@ export function mountStudioSongs(actions) {
     await persistPosition()
   }
 
-  async function allowSwitch(operation = '切り替え') {
+  function hasUnsavedEdits() {
     const audio = actions.audio()
-    if (actions.capture() === baseline &&
-        audio?.file === baselineAudio?.file && audio?.offset === baselineAudio?.offset) return true
+    return actions.capture() !== baseline ||
+      audio?.file !== baselineAudio?.file || audio?.offset !== baselineAudio?.offset
+  }
+
+  async function allowSwitch(operation = '切り替え') {
+    if (!hasUnsavedEdits()) return true
     confirmation.returnValue = ''
     const answer = new Promise(resolve => confirmation.addEventListener('close', () => resolve(confirmation.returnValue), {once:true}))
     const saveChoice = /** @type {HTMLButtonElement} */ (confirmation.querySelector('[value=save]'))
@@ -202,12 +209,13 @@ export function mountStudioSongs(actions) {
       list.append(row)
       const label = song.name ?? '読み込めないソング'
       const open = addSongButton(row, label, () => void run(async () => {
-        if (song.file === file) { dialog.close(); return }
-        if (!await allowSwitch() || !directory) return
-        await persistPosition()
+        if (!directory || !await allowSwitch()) return
+        void persistPosition()
+        report(`「${label}」を開いています…`)
         await load(directory, song.file, null)
+        report('')
         dialog.close()
-        await persistPosition()
+        void persistPosition()
       }, 'ソングを開けませんでした。'))
       if (song.file === file) open.setAttribute('aria-current', 'true')
       if (song.name) addAction(row, `${label}の名前を編集`, '✎', () => void run(async () => {
@@ -219,7 +227,7 @@ export function mountStudioSongs(actions) {
         await refreshSongs()
         report('ソング名を変更しました。')
       }, 'ソング名を変更できませんでした。'))
-      addAction(row, `${label}を削除`, '×', () => void run(async () => {
+      addAction(row, `${label}を削除`, '🗑', () => void run(async () => {
         if (await editSong(label, true) === null || !directory) return
         await positionWrite
         const positionCleared = await deleteStudioSong(directory, song.file)
@@ -253,24 +261,24 @@ export function mountStudioSongs(actions) {
     } catch { /* A missing or malformed legacy list does not prevent opening folder songs. */ }
   }
 
-  /** @param {StudioDirectory} target */
-  async function attach(target) {
+  /** @param {StudioDirectory} target @param {boolean} [keepDraft] */
+  async function attach(target, keepDraft = false) {
     let warning = ''
+    await rememberedStudioDirectory(target)
+    directory = remembered = target
+    await refreshSongs()
     let position = null
-    try { position = await readStudioPosition(target) }
+    try { if (!keepDraft) position = await readStudioPosition(target) }
     catch { warning = '前回の再生位置を読み込めませんでした。' }
     if (position) {
       try { await load(target, position.file, position) }
       catch { warning = '前回のソングを開けませんでした。ソング一覧から選んでください。' }
     }
-    if (!position || warning) {
+    if (!keepDraft && (!position || warning)) {
       await actions.reset()
       setCurrent('無題のソング', null)
     }
-    directory = remembered = target
     lastPosition = position && !warning ? JSON.stringify(position) : ''
-    try { await rememberedStudioDirectory(target) }
-    catch { warning += ' フォルダを記憶できませんでした。' }
     await refreshSongs()
     if (warning) {
       if (!dialog.open) dialog.showModal()
@@ -283,6 +291,10 @@ export function mountStudioSongs(actions) {
     if (!studioDirectoryPicker) return
     const target = await studioDirectoryPicker({mode:'readwrite', id:'oto-studio'})
     if (directory && await isSameStudioDirectory(target, directory)) return
+    if (!directory && hasUnsavedEdits()) {
+      await attach(target, true)
+      return
+    }
     if (!await allowSwitch()) return
     await persistPosition()
     await attach(target)
@@ -292,8 +304,10 @@ export function mountStudioSongs(actions) {
       report('保存フォルダへのアクセスを許可してください。')
       return
     }
-    if (await allowSwitch()) await attach(remembered)
+    if (hasUnsavedEdits()) await attach(remembered, true)
+    else await attach(remembered)
   }, '保存フォルダに接続できませんでした。'))
+  name.addEventListener('input', updateControls)
   dialog.querySelector('[data-song-save]')?.addEventListener('submit', event => {
     event.preventDefault()
     void run(async () => {
@@ -303,30 +317,58 @@ export function mountStudioSongs(actions) {
         report('同じ名前のソングがあります。')
         return
       }
-      await save(label, null)
+      if (!saveDraft) {
+        if (!await allowSwitch('新規作成')) return
+        await persistPosition()
+        const previousJson = actions.capture()
+        const previousAudio = actions.audio()
+        const previousTitle = title
+        const previousFile = file
+        const previousPosition = actions.position()
+        try {
+          await actions.reset()
+          actions.seek({bar:0, section:0})
+          await save(label, null)
+        } catch (error) {
+          await actions.restore(previousJson, previousAudio)
+          actions.seek(previousPosition)
+          setCurrent(previousTitle, previousFile)
+          throw error
+        }
+      } else {
+        await save(label, null)
+      }
       await refreshSongs()
+      dialog.close()
       report('ソングを保存しました。')
     }, 'ソングを保存できませんでした。')
   })
   closeButton.addEventListener('click', () => dialog.close())
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault() })
-  function openLibrary() {
+  function openLibrary(forSave = false) {
     if (!desktopApi) return
     if (dialog.open || busy) return
+    saveDraft = forSave
+    name.value = ''
+    updateControls()
     actions.stop()
     void persistPosition()
     dialog.showModal()
     void run(async () => {
       await initialized
+      if (!directory && remembered && await remembered.queryPermission({mode:'readwrite'}) === 'granted') {
+        await attach(remembered, true)
+      }
       if (!studioDirectoryPicker) report(unsupported)
       await refreshSongs()
+      if (directory && !file) name.focus()
     }, 'ソング一覧を読み込めませんでした。')
   }
-  launcher.addEventListener('click', openLibrary)
+  launcher.addEventListener('click', () => openLibrary())
   headerSave.addEventListener('click', () => {
     if (!desktopApi) return
     if (!directory || !file) {
-      openLibrary()
+      openLibrary(true)
       return
     }
     void run(async () => {

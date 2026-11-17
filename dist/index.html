@@ -100,7 +100,15 @@
 
 
           <div class="mixer-layout-tools">
-            <div class="workspace-switch"><button id="mixer-layout-toggle" type="button" aria-pressed="false">ミキサー</button></div>
+            <div class="workspace-switch">
+              <button id="mixer-layout-toggle" class="part-heading track-select" type="button" aria-pressed="false">
+                <svg class="part-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 3v18m7-18v18m7-18v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path class="print" d="M2 7h6v4H2zm7 6h6v4H9zm7-8h6v4h-6z"/>
+                </svg>
+                <span class="track-name">ミキサー</span>
+              </button>
+            </div>
             <div id="score-length-host"></div>
           </div>
           <div class="mixer-watermark" aria-hidden="true"><span>Arrange Mixer</span></div>
@@ -141,7 +149,7 @@
           <div class="accompaniment-settings" hidden>
             <div class="accompaniment-mode-host"></div>
           </div>
-          <div class="accompaniment-choice-row"><div class="mixer-quick-fields"></div><div id="drum-score-pagination"></div><div id="backing-tone-button-host"></div><div id="backing-score-pagination"></div></div>
+          <div class="accompaniment-choice-row"><div class="mixer-quick-fields"></div><div id="drum-score-detail"></div><div id="drum-page-pattern"></div><div id="drum-score-pagination"></div><div id="backing-tone-button-host"></div><div id="backing-score-pagination"></div></div>
           <div id="backing-tone-editor-host"></div>
           <div class="studio-accompaniment-scores"></div>
           <div class="studio-accompaniment-pads"></div>
@@ -300,11 +308,14 @@
         <button type="button" data-action="reconnect" hidden>前回のフォルダに接続</button>
       </div>
       <div data-song-library hidden>
-        <form class="studio-song-actions" data-song-save>
-          <label>新しいソング名 <input type="text" maxlength="100" required></label>
-          <button type="submit" data-action="save">保存</button>
-        </form>
-        <h3>保存済みのソング</h3>
+        <section class="studio-song-section">
+          <h3>新規ソング</h3>
+          <form class="studio-song-actions studio-song-create" data-song-save>
+            <label><span class="sr-only">ソング名</span><input type="text" maxlength="100" placeholder="ソング名" aria-label="ソング名" required></label>
+            <button type="submit" data-action="save" hidden>作成</button>
+          </form>
+        </section>
+        <h3>既存ソング</h3>
         <div class="studio-song-list" data-song-list></div>
         <div class="studio-song-legacy">
           <h3>ブラウザから取り込む</h3>

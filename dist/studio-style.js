@@ -14,6 +14,14 @@ export function defaultDrumNotes(bars) {
   return Array.from({length:bars * 4}, (_, beat) => ({beat, duration:.25, midi:0}))
 }
 
+/** Fill empty measures with the default kick pattern, preserving authored notes.
+ * @param {StudioNote[]} notes @param {number} bars @returns {StudioNote[]}
+ */
+export function fillEmptyDrumBars(notes, bars) {
+  const occupied = new Set(notes.filter(note => note.beat >= 0).map(note => Math.floor(note.beat / 4)))
+  return [...notes, ...defaultDrumNotes(bars).filter(note => !occupied.has(Math.floor(note.beat / 4)))].sort((a,b) => a.beat - b.beat)
+}
+
 /** @returns {(StudioNote[]|null)[]} */
 export function defaultDrumPatterns() {
   return [Array.from({length:4}, (_, beat) => ({beat, duration:.25, midi:0})), null, null, null]
@@ -61,10 +69,18 @@ function validPageTechniques(value, accompaniment = false) {
   return true
 }
 
+/** @param {unknown} value @returns {value is {detached:number[]}} */
+function validPageInheritance(value) {
+  if (!value || typeof value !== 'object') return false
+  const detached = /** @type {{detached?:unknown}} */ (value).detached
+  return Array.isArray(detached) && detached.length <= 1024 &&
+    detached.every(bar => Number.isInteger(bar) && bar >= 1 && bar < 1024)
+}
+
 /** @param {unknown} value */
 export function decodeStudioAccompaniment(value) {
   if (value === undefined) return {backing:[], drums:[]}
-  const {backing, drums, drumScore, drumPatterns, drumAssignments, pickupChord, backingTechniques, drumsTechniques} = /** @type {{backing?:unknown, drums?:unknown, drumScore?:unknown, drumPatterns?:unknown, drumAssignments?:unknown, pickupChord?:unknown, backingTechniques?:unknown, drumsTechniques?:unknown}} */ (value ?? {})
+  const {backing, drums, drumScore, drumPatterns, drumAssignments, pickupChord, backingTechniques, drumsTechniques, backingPageInheritance} = /** @type {{backing?:unknown, drums?:unknown, drumScore?:unknown, drumPatterns?:unknown, drumAssignments?:unknown, pickupChord?:unknown, backingTechniques?:unknown, drumsTechniques?:unknown, backingPageInheritance?:unknown}} */ (value ?? {})
   if (!validNotes(backing, studioPitchRange.backing) || !validNotes(drums, studioPitchRange.drums)) {
     throw new Error('Invalid Studio accompaniment')
   }
@@ -78,11 +94,13 @@ export function decodeStudioAccompaniment(value) {
   if (drumAssignments !== undefined && (!Array.isArray(drumAssignments) || drumAssignments.length > 1000 || !drumAssignments.every(value => Number.isInteger(value) && value >= 0 && value < 4))) throw new Error('Invalid drum assignments')
   if (pickupChord !== undefined && pickupChord !== null && !chordChoices.some(({id}) => id === pickupChord)) throw new Error('Invalid pickup chord')
   if (backingTechniques !== undefined && !validPageTechniques(backingTechniques, true)) throw new Error('Invalid backing techniques')
+  if (backingPageInheritance !== undefined && !validPageInheritance(backingPageInheritance)) throw new Error('Invalid backing page inheritance')
   if (drumsTechniques !== undefined && !validPageTechniques(drumsTechniques)) throw new Error('Invalid drum techniques')
   return {
     backing, drums,
     ...(drumScore === undefined ? {} : {drumScore}),
     ...(backingTechniques === undefined ? {} : {backingTechniques}),
+    ...(backingPageInheritance === undefined ? {} : {backingPageInheritance}),
     ...(drumsTechniques === undefined ? {} : {drumsTechniques}),
     ...(pickupChord === undefined ? {} : {pickupChord:/** @type {string|null} */ (pickupChord)}),
     ...(drumPatterns === undefined ? {} : {drumPatterns}),
@@ -92,7 +110,7 @@ export function decodeStudioAccompaniment(value) {
 
 /** @param {string} json */
 export function decodeStudioStyle(json) {
-  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks} = JSON.parse(json)
+  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks, chordPageInheritance} = JSON.parse(json)
   const validRhythm = (/** @type {StudioNote} */ note, /** @type {{min:number,max:number}} */ range) =>
     (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) &&
     (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet)) &&
@@ -108,11 +126,13 @@ export function decodeStudioStyle(json) {
       (bassTechniques !== undefined && !validPageTechniques(bassTechniques, true)) ||
       (melodyTechniques !== undefined && !validPageTechniques(melodyTechniques)) ||
       (scorePageBreaks !== undefined && (!Array.isArray(scorePageBreaks) || scorePageBreaks.length > 1023 || scorePageBreaks.some(bar => !Number.isInteger(bar) || bar < 1 || bar >= 1024))) ||
+      (chordPageInheritance !== undefined && !validPageInheritance(chordPageInheritance)) ||
       (bassAccent !== undefined && bassAccent !== 'front' && bassAccent !== 'back')) {
     throw new Error('Invalid Studio style')
   }
   return {
     arrangement, melody, bass,
+    ...(chordPageInheritance === undefined ? {} : {chordPageInheritance: {detached: /** @type {number[]} */ ([...new Set(chordPageInheritance.detached)])}}),
     ...(scorePageBreaks === undefined ? {} : {scorePageBreaks: /** @type {number[]} */ ([...new Set(scorePageBreaks)].sort((a, b) => a - b))}),
     ...(melodyTechniques === undefined ? {} : {melodyTechniques}),
     ...(bassTechniques === undefined ? {} : {bassTechniques}),

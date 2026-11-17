@@ -66,6 +66,7 @@ if(embedded){
   }
  })
  document.addEventListener('keydown',event=>{
+  if((event.metaKey||event.ctrlKey)&&!event.shiftKey&&!event.altKey&&event.code==='KeyZ'){event.preventDefault();parent.postMessage({type:'oto-pad-undo'},location.origin);return}
   if(event.key==='Escape')parent.postMessage({type:'oto-pad-close'},location.origin)
   if(event.code==='Space'&&!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!(event.target instanceof Element&&event.target.closest(palette?'dialog[open], button':'dialog[open]'))){
    event.preventDefault();parent.postMessage({type:'oto-pad-play'},location.origin)

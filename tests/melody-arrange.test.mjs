@@ -39,8 +39,65 @@ test('a half note entered on beat four displays tied quarter notes and stays one
     const sharedPage = ref(0)
     const sharedHost = document.createElement('div')
     document.body.append(sharedHost)
-    const sharedEditor = mountMelodyEditor(sharedHost, {empty:true, rhythmPalette:true, pageState:sharedPage, barCount:()=>16, desktopPages:{breaks:()=>[], toggle() {}}, togglePlayback() {}})
+    let keyLookups = 0
+    const pageBreaks = ref([])
+    const sharedEditor = mountMelodyEditor(sharedHost, {empty:true, rhythmPalette:true, pageState:sharedPage, keyForBar() { keyLookups++; return 0 }, barCount:()=>16, desktopPages:{breaks:()=>pageBreaks.value, toggle() {}}, togglePlayback() {}})
     try {
+      sharedEditor.setNotes([{beat:0,duration:1,midi:60}, {beat:31.5,duration:1,midi:62}, {beat:35,duration:1,midi:64}])
+      await nextTick()
+      const button = label => [...sharedHost.querySelectorAll('button')].find(item => item.textContent === label)
+      button('ページコピー').click()
+      sharedPage.value = 1
+      await nextTick()
+      assert.equal(button('ペースト').disabled, false)
+      button('ペースト').click()
+      assert.deepEqual(sharedEditor.getNotes().map(note => [note.beat,note.duration,note.midi]), [
+        [0,1,60], [31.5,.5,62], [32,1,60], [63.5,.5,62],
+      ])
+      await nextTick()
+      button('やり直し').click()
+      assert.deepEqual(sharedEditor.getNotes().map(note => [note.beat,note.duration,note.midi]), [
+        [0,1,60], [31.5,1,62], [35,1,64],
+      ])
+      // Advance the transport with a silent clock through the eight-bar boundary.
+      const requestFrame = globalThis.requestAnimationFrame
+      const cancelFrame = globalThis.cancelAnimationFrame
+      let frame
+      globalThis.requestAnimationFrame = callback => { frame = callback; return 1 }
+      globalThis.cancelAnimationFrame = () => { frame = undefined }
+      try {
+        const context = {currentTime:0}
+        sharedEditor.schedulePlaybackBar(7, 0, 0, .5, 4, context)
+        sharedEditor.schedulePlaybackBar(8, 0, 2, .5, 4, context)
+        context.currentTime = 1.8
+        frame()
+        await nextTick()
+        assert.equal(sharedPage.value, 0)
+        const playhead = sharedHost.querySelector('.tutorial-playhead')
+        const note = sharedHost.querySelector('.arrange-note.active')
+        assert.ok(note)
+        const previousLeft = playhead.style.left
+        const previousKeyLookups = keyLookups
+        context.currentTime = 1.9
+        frame()
+        await nextTick()
+        assert.equal(sharedHost.querySelector('.arrange-note.active'), note)
+        assert.notEqual(playhead.style.left, previousLeft)
+        assert.equal(keyLookups, previousKeyLookups)
+        context.currentTime = 2
+        frame()
+        await nextTick()
+        assert.equal(sharedPage.value, 1)
+        assert.equal(sharedHost.querySelector('.arrange-staff').dataset.startBeat, '32')
+        assert.equal(sharedHost.querySelector('.tutorial-playhead').style.left, '0%')
+        assert.ok(sharedHost.querySelector('.arrange-note.active'))
+      } finally {
+        sharedEditor.stopPlaybackPosition()
+        globalThis.requestAnimationFrame = requestFrame
+        globalThis.cancelAnimationFrame = cancelFrame
+      }
+      sharedEditor.setNotes([])
+      await nextTick()
       sharedPage.value = 1
       await nextTick()
       assert.match(sharedHost.querySelector('.arrange-step-status').textContent, /9小節目/)
@@ -48,7 +105,52 @@ test('a half note entered on beat four displays tied quarter notes and stays one
       sharedHost.querySelector('[aria-label="ター"]').click()
       await nextTick()
       assert.equal(sharedEditor.getNotes()[0].beat, 32)
+      pageBreaks.value = [7]
+      sharedEditor.showBar(7)
+      await nextTick()
+      assert.deepEqual([...sharedHost.querySelectorAll('.arrange-staff')].map(staff =>
+        [Number(staff.dataset.startBeat), Number(staff.dataset.laneBeats)]), [[28,8],[36,8],[44,8],[52,8]])
     } finally { sharedEditor.destroy(); sharedHost.remove() }
+    const drumScoreHost = document.createElement('div')
+    document.body.append(drumScoreHost)
+    const drums = mountMelodyEditor(drumScoreHost, {part:'drums', empty:true, barCount:()=>16,
+      desktopPages:{breaks:()=>[], toggle() {}}, togglePlayback() {}})
+    try {
+      drums.setNotes([{beat:0,duration:.25,midi:0}])
+      await nextTick()
+      drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').click()
+      const button = label => [...drumScoreHost.querySelectorAll('button')].find(item => item.textContent === label)
+      await nextTick()
+      const initialGenre = drumScoreHost.querySelector('[aria-label="2小節目のパターン"]')
+      initialGenre.value = '4つ打ち'
+      initialGenre.dispatchEvent(new Event('change', {bubbles:true}))
+      await nextTick()
+      assert.match(drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').textContent, /基本/)
+      assert.equal(drums.getNotes().filter(note => note.beat < 4).length, 1)
+      assert.deepEqual(drums.getNotes().filter(note => note.beat >= 4 && note.midi === 0).map(note => note.beat), [4,5,6,7])
+      const patternSelect = drumScoreHost.querySelector('[aria-label="2小節目のパターン"]')
+      assert.equal(patternSelect.value, '4つ打ち')
+      button('フィルイン').click()
+      await nextTick()
+      assert.match(drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').textContent, /フィルイン/)
+      assert.equal(patternSelect.value, '4つ打ち')
+      button('やり直し').click()
+      await nextTick()
+      assert.equal(patternSelect.value, '4つ打ち')
+      drums.setNotes(drums.getNotes())
+      await nextTick()
+      assert.match(drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').textContent, /基本/)
+      drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').click()
+      button('こだわる').click()
+      await nextTick()
+      assert.ok(drumScoreHost.querySelector('[aria-label="2小節目の16ステップ"]'))
+      drumScoreHost.querySelector('.arrange-drum-grid [data-pad-index="0"][data-step="0"]').click()
+      await nextTick()
+      assert.match(drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').textContent, /オリジナル/)
+      button('やり直し').click()
+      await nextTick()
+      assert.match(drumScoreHost.querySelector('[aria-label^="2小節目のドラム"]').textContent, /基本/)
+    } finally { drums.destroy(); drumScoreHost.remove() }
     const firstNote = host.querySelector('.arrange-note[data-note-index="0"]')
     firstNote.focus()
     firstNote.click()
@@ -519,14 +621,14 @@ test('a half note entered on beat four displays tied quarter notes and stays one
 
 test('rhythm palette scales note and rest durations and advances by the scaled phrase', async () => {
   const dom = new JSDOM('<div id="editor"></div>', {pretendToBeVisual:true})
-  const globals = ['window', 'document', 'Element', 'SVGElement', 'HTMLElement', 'HTMLInputElement', 'Event', 'matchMedia', 'cancelAnimationFrame', 'requestAnimationFrame']
+  const globals = ['window', 'document', 'Element', 'SVGElement', 'HTMLElement', 'HTMLInputElement', 'Event', 'PointerEvent', 'matchMedia', 'cancelAnimationFrame', 'requestAnimationFrame']
   const previous = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name))
   globals.forEach(name => Object.defineProperty(globalThis, name, {configurable:true, writable:true, value:dom.window[name]}))
   globalThis.matchMedia = () => ({matches:true})
   let editor
   try {
     const {mountMelodyEditor} = await import('../dist/melody-arrange.js')
-    const {nextTick} = await import('../dist/vendor/vue.runtime.esm-browser.prod.js')
+    const {nextTick, ref} = await import('../dist/vendor/vue.runtime.esm-browser.prod.js')
     const host = document.querySelector('#editor')
     editor = mountMelodyEditor(host, {empty:true, rhythmPalette:true, barCount:()=>12, togglePlayback() {}})
     await nextTick()
@@ -534,6 +636,21 @@ test('rhythm palette scales note and rest durations and advances by the scaled p
     assert.equal(host.querySelector('[aria-label="タータ"]'), null)
     assert.equal(host.querySelector('[aria-label="タカー"]'), null)
     assert.ok(![...host.querySelectorAll('button')].some(button => ['Pageコピー','貼り付け'].includes(button.textContent)))
+    const originalPitches = [{beat:0,duration:.25,midi:60}, {beat:.25,duration:.75,midi:64}]
+    editor.setNotes(originalPitches)
+    await nextTick()
+    host.querySelector('[data-rhythm-values="1"]').click()
+    await nextTick()
+    assert.deepEqual(editor.getNotes().map(({beat,duration,midi}) => ({beat,duration,midi})), [{beat:0,duration:1,midi:60}])
+    host.querySelector('.arrange-undo').click()
+    await nextTick()
+    assert.deepEqual(editor.getNotes().map(({beat,duration,midi}) => ({beat,duration,midi})), originalPitches)
+    host.querySelector('[data-rhythm-values="0.5,0.5"]').click()
+    await nextTick()
+    assert.deepEqual(editor.getNotes().map(({beat,duration,midi}) => [beat,duration,midi]), [[0,.5,60],[.5,.5,64]])
+    host.querySelector('.arrange-undo').click()
+    assert.deepEqual(editor.getNotes().map(({beat,duration,midi}) => ({beat,duration,midi})), originalPitches)
+    await nextTick()
     const technique = () => host.querySelector('[aria-label="表示中のページに適用するメロディの奏法"]')
     editor.setNotes([{beat:0,duration:.5,midi:60}, {beat:15.5,duration:.5,midi:62}, {beat:32,duration:.5,midi:67}])
     await nextTick()
@@ -548,6 +665,15 @@ test('rhythm palette scales note and rest durations and advances by the scaled p
     assert.equal(host.querySelector('.arrange-staff').getAttribute('data-start-beat'), '16')
     editor.setNotes([{beat:0,duration:.5,midi:76,unpitched:true}, {beat:.5,duration:.5,midi:76,unpitched:true}, {beat:1,duration:.5,midi:76,unpitched:true}])
     await nextTick()
+    const meterHost = document.createElement('div')
+    document.body.append(meterHost)
+    const meterEditor = mountMelodyEditor(meterHost, {empty:true, rhythmPalette:true, barCount:()=>8,
+      desktopPages:{breaks:()=>[], toggle() {}, meter:bar=>bar === 1 ? 2 : 4}})
+    try {
+      await nextTick()
+      assert.equal(meterHost.querySelectorAll('.studio-short-meter-area').length, 1)
+      assert.equal(meterHost.querySelector('.studio-short-meter-area').getAttribute('aria-label'), '2小節目は2/4拍子')
+    } finally { meterEditor.destroy(); meterHost.remove() }
     const {scoreTrebleTop} = await import('../dist/score-navigation.js')
     assert.equal(host.querySelector('.arrange-note').style.top, scoreTrebleTop(67))
     assert.equal(host.querySelectorAll('.arrange-note .score-unpitched ellipse').length, 3)
@@ -653,6 +779,16 @@ test('rhythm palette scales note and rest durations and advances by the scaled p
     host.querySelector('[aria-label="2分・休符から始まる"] button').click()
     await nextTick()
     const saved = editor.getNotes()
+    host.querySelector('[name="rhythm-scale"][value="2"]').click()
+    editor.setNotes([])
+    await nextTick()
+    host.querySelector('[aria-label="1小節目 1拍から入力"]').click()
+    await nextTick()
+    const corrected = host.querySelector('[aria-label="付点4分・16分・16分"]')
+    assert.ok(corrected)
+    assert.equal(corrected.dataset.rhythmValues, '1.5,0.25,0.25')
+    corrected.click()
+    assert.deepEqual(editor.getNotes().map(({beat,duration}) => [beat,duration]), [[0,1.5],[1.5,.25],[1.75,.25]])
     for (const [scale, note, dotted] of [[1, '16分', '付点16分'], [2, '8分', '付点8分'], [4, '4分', '付点4分']]) {
       host.querySelector(`[name="rhythm-scale"][value="${scale}"]`).click()
       for (const values of [[.375,.375,.25], [.25,.375,.375], [.375,.25,.375]]) {
@@ -764,6 +900,20 @@ test('rhythm palette scales note and rest durations and advances by the scaled p
     editor.midiAttack(60)
     assert.equal(editor.getNotes()[0].unpitched, undefined)
     assert.equal(editor.getNotes()[0].midi, 60)
+    const cutHost = document.createElement('div')
+    document.body.append(cutHost)
+    const cutEditor = mountMelodyEditor(cutHost, {empty:true, rhythmPalette:true, barCount:()=>8})
+    try {
+      cutEditor.setNotes([{beat:0,duration:4,midi:60}, {beat:0,duration:4,midi:64}, {beat:0,duration:4,midi:67,tuplet:3}])
+      cutEditor.selectInputPosition(2)
+      const grid = cutHost.querySelector('[aria-label="1小節目 3拍から入力"]')
+      grid.focus()
+      grid.dispatchEvent(new dom.window.KeyboardEvent('keydown', {code:'KeyC', key:'c', bubbles:true}))
+      assert.deepEqual(cutEditor.getNotes().map(note => [note.beat,note.duration,note.midi]), [[0,2,60],[0,2,64],[0,4,67],[2,2,60],[2,2,64]])
+      await nextTick()
+      cutHost.querySelector('.arrange-undo').click()
+      assert.deepEqual(cutEditor.getNotes().map(note => [note.beat,note.duration]), [[0,4],[0,4],[0,4]])
+    } finally { cutEditor.destroy(); cutHost.remove() }
     const backingHost = document.createElement('div')
     document.body.append(backingHost)
     const backingEditor = mountMelodyEditor(backingHost, {empty:true, part:'backing', rhythmPalette:true, barCount:()=>16})
@@ -793,7 +943,116 @@ test('rhythm palette scales note and rest durations and advances by the scaled p
       await nextTick()
       assert.deepEqual(backingEditor.getBassTechniques(), {1:'custom', 2:'previous'})
       assert.deepEqual(backingEditor.getNotes().map(note => note.beat), [0,.25,.5,16,32])
+
+      backingEditor.setNotes([{beat:0,duration:4,midi:67,unpitched:true,backingTechnique:'strumDown'}])
+      backingEditor.cutBacking(2)
+      assert.deepEqual(backingEditor.getNotes().map(note => [note.beat,note.duration,note.backingTechnique]), [[0,2,'strumDown'],[2,2,'strumDown']])
+      await nextTick()
+      backingHost.querySelector('.arrange-undo').click()
+      assert.equal(backingEditor.getNotes()[0].duration, 4)
+
+      backingEditor.setNotes([{beat:0,duration:1,midi:67,unpitched:true}, {beat:1,duration:1,midi:67,unpitched:true}])
+      backingEditor.selectInputPosition(0)
+      backingEditor.connectBacking()
+      assert.deepEqual(backingEditor.getNotes().map(note => [note.beat, note.duration]), [[0, 2]])
+      await nextTick()
+      backingHost.querySelector('.arrange-undo').click()
+      assert.deepEqual(backingEditor.getNotes().map(note => [note.beat, note.duration]), [[0, 1], [1, 1]])
+
+      backingEditor.setNotes([{beat:0,duration:4,midi:67,backingTechnique:'strumDown'}, {beat:4,duration:4,midi:67}])
+      await nextTick()
+      const staff = backingHost.querySelector('.arrange-staff')
+      staff.getBoundingClientRect = () => ({width:800})
+      staff.setPointerCapture = () => {}
+      const handle = document.createElement('button')
+      staff.append(handle)
+      globalThis.PointerEvent = dom.window.MouseEvent
+      const pointer = (type, x, y = 0) => Object.assign(
+        new dom.window.MouseEvent(type, {button:0, clientX:x, clientY:y, bubbles:true}),
+        {pointerId:1, isPrimary:true},
+      )
+      const onDown = event => backingEditor.resizeBacking(event, 0, 8)
+      handle.addEventListener('pointerdown', onDown, {capture:true, once:true})
+      handle.dispatchEvent(pointer('pointerdown', 400))
+      window.dispatchEvent(pointer('pointermove', 300))
+      assert.equal(backingEditor.getNotes()[0].duration, 3)
+      window.dispatchEvent(pointer('pointermove', 500))
+      assert.equal(backingEditor.getNotes()[0].duration, 4)
+      window.dispatchEvent(pointer('pointermove', 350))
+      window.dispatchEvent(pointer('pointerup', 350))
+      assert.equal(backingEditor.getNotes()[0].duration, 3.5)
+      assert.equal(backingEditor.getNotes()[0].backingTechnique, 'strumDown')
+      await nextTick()
+      backingHost.querySelector('.arrange-undo').click()
+      assert.equal(backingEditor.getNotes()[0].duration, 4)
+
+      const staffs = backingHost.querySelectorAll('.arrange-staff')
+      for (const [index, row] of Array.from(staffs).entries()) {
+        row.getBoundingClientRect = () => ({left:0, right:400, width:400, top:index * 100, bottom:(index + 1) * 100})
+        row.setAttribute('data-lane-beats', '4')
+      }
+      handle.addEventListener('pointerdown', event => backingEditor.moveBacking(event, 0, 4))
+      handle.dispatchEvent(pointer('pointerdown', 50, 50))
+      window.dispatchEvent(pointer('pointermove', 50, 150))
+      assert.equal(backingEditor.backingDrop(), null)
+      window.dispatchEvent(pointer('pointermove', 50, 250))
+      assert.deepEqual(backingEditor.backingDrop(), {beat:8,length:4})
+      assert.equal(backingEditor.getNotes()[0].beat, 0)
+      window.dispatchEvent(pointer('pointerup', 50, 250))
+      assert.deepEqual(backingEditor.getNotes().map(note => note.beat), [4,8])
+      assert.equal(backingEditor.getNotes()[1].backingTechnique, 'strumDown')
+      assert.equal(backingEditor.inputPosition(), 8)
+      await nextTick()
+      backingHost.querySelector('.arrange-undo').click()
+      assert.deepEqual(backingEditor.getNotes().map(note => note.beat), [0,4])
     } finally { backingEditor.destroy(); backingHost.remove() }
+    const chordBoundaryHost = document.createElement('div')
+    document.body.append(chordBoundaryHost)
+    const chordBoundaryEditor = mountMelodyEditor(chordBoundaryHost, {empty:true, part:'backing', barCount:()=>8,
+      chordChanges:bar => bar === 0 ? [{beat:0, position:0, label:'C'}, {beat:1, position:1, label:'G'}] : []})
+    try {
+      chordBoundaryEditor.setNotes([{beat:0,duration:1,midi:67,unpitched:true}, {beat:1,duration:1,midi:67,unpitched:true}])
+      chordBoundaryEditor.selectInputPosition(0)
+      chordBoundaryEditor.connectBacking()
+      assert.equal(chordBoundaryEditor.getNotes().length, 2)
+    } finally { chordBoundaryEditor.destroy(); chordBoundaryHost.remove() }
+    const aliasedHost = document.createElement('div')
+    document.body.append(aliasedHost)
+    const breaks = ref([])
+    const aliased = mountMelodyEditor(aliasedHost, {
+      empty:true, part:'backing', rhythmPalette:true, barCount:()=>16,
+      desktopPages:{breaks:()=>breaks.value, toggle() {}},
+    })
+    try {
+      aliased.setNotes([{beat:0,duration:2,midi:67,unpitched:true}])
+      aliased.setBackingPageInheritance({detached:[]})
+      await nextTick()
+      assert.deepEqual(aliased.getNotes().map(note => note.beat), [0,32])
+      aliased.resizeBacking(new dom.window.KeyboardEvent('keydown', {key:'ArrowLeft'}), 0, 8)
+      await nextTick()
+      assert.deepEqual(aliased.getNotes().map(note => note.duration), [1.875,1.875])
+      aliased.resizeBacking(new dom.window.KeyboardEvent('keydown', {key:'ArrowLeft'}), 32, 8)
+      await nextTick()
+      assert.deepEqual(aliased.getBackingPageInheritance(), {detached:[8]})
+      aliased.resizeBacking(new dom.window.KeyboardEvent('keydown', {key:'ArrowLeft'}), 0, 8)
+      await nextTick()
+      assert.deepEqual(aliased.getNotes().map(note => note.duration), [1.75,1.75])
+      aliased.resizeBacking(new dom.window.KeyboardEvent('keydown', {key:'ArrowLeft'}), 0, 8)
+      await nextTick()
+      assert.deepEqual(aliased.getNotes().map(note => note.duration), [1.625,1.75])
+      breaks.value = [4]
+      await nextTick()
+      assert.deepEqual(aliased.getNotes().map(note => [note.beat,note.duration]), [
+        [0,1.625], [32,1.75],
+      ])
+      aliased.setBackingPageInheritance(undefined)
+      aliased.setNotes([{beat:0,duration:2,midi:67},{beat:40,duration:1,midi:67},{beat:52,duration:1,midi:67}])
+      const shortPage = aliased.exportPage(0, 16)
+      const token = aliased.pastePage(32, 64, shortPage)
+      assert.deepEqual(aliased.getNotes().map(note => note.beat), [0,32,52])
+      assert.equal(aliased.undoPageIfUnchanged(token), true)
+      assert.deepEqual(aliased.getNotes().map(note => note.beat), [0,40,52])
+    } finally { aliased.destroy(); aliasedHost.remove() }
   } finally {
     editor?.destroy()
     globals.forEach((name, index) => previous[index] ? Object.defineProperty(globalThis, name, previous[index]) : delete globalThis[name])

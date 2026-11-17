@@ -135,6 +135,7 @@ export function mountBasicParts(reference, player) {
             h("option", {"value": "acoustic"}, "生ドラム"),
             h("option", {"value": "electronic"}, "電子ドラム"),
             h("option", {"value": "chip"}, "8bit ノイズ"),
+            h("option", {"value": "sketch"}, "スケッチ No.4"),
           ]),
         ]),
         h("label", {"class": "select-control", "for": "rhythm-pattern", "title": "ドラムパターン"}, [
@@ -265,7 +266,7 @@ export function mountBasicParts(reference, player) {
       return [
         referencePart,
         melody,
-        h('div', {key:'score', class:'score-part-controls', role:'group', 'aria-label':'コード進行'}, [
+        h('div', {key:'score', class:'score-part-controls', role:'group', 'aria-label':'バッキングパート'}, [
           h('button', {type:'button', class:'part-heading track-select studio-chord-preview-link', 'aria-controls':'detail-melody', 'aria-pressed':'false'}, [
             h('svg', {class:'part-icon', viewBox:'0 0 24 24', 'aria-hidden':'true', focusable:'false'}, [
               h('rect', {class:'stamp', x:1, y:4, width:22, height:16, rx:2}),
@@ -273,7 +274,7 @@ export function mountBasicParts(reference, player) {
               h('circle', {class:'print', cx:9, cy:8, r:2}),
               h('circle', {class:'print', cx:15, cy:16, r:2}),
             ]),
-            h('span', {class:'track-name'}, 'コード'),
+            h('span', {class:'track-name'}, 'バッキング'),
           ]),
         ]),
         drums, bass, backing,

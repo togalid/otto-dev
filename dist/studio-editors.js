@@ -82,10 +82,21 @@ export function mountStudioEditors({
       },
       togglePlayback,
     }
-    const editor = mountMelodyEditor(studioMelodyHost, {...editorOptions, desktopPages:melodyPages ?? desktopPages, pageState, chordStrip, previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
-    onMelodyMounted(editor)
+    /** @type {StudioEditor|undefined} */
+    let backingEditor
+    const melodyEditor = mountMelodyEditor(studioMelodyHost, {...editorOptions, desktopPages:melodyPages ?? desktopPages, pageState, chordStrip, backingRhythm:()=>progression.studioBacking() ?? [],
+      backingBoundaries:()=>backingEditor?.getNotes() ?? [],
+      resizeBacking:(event, beat, laneBeats)=>backingEditor?.resizeBacking(event, beat, laneBeats),
+      moveBacking:(event, beat, laneBeats)=>backingEditor?.moveBacking(event, beat, laneBeats),
+      backingDrop:()=>backingEditor?.backingDrop() ?? null,
+      connectBacking:()=>backingEditor?.connectBacking(),
+      cutBacking:beat=>backingEditor?.cutBacking(beat),
+      backingCursor:()=>backingEditor?.inputPosition() ?? null,
+      backingPreview:()=>backingEditor?.rhythmPreviewState() ?? null,
+      selectBackingBeat:beat=>backingEditor?.selectInputPosition(beat), previewTimbre, auditionTempo:bar=>progression.bpmForBar(bar), rhythmPalette:true, rhythmNotationSpacing:30})
+    onMelodyMounted(melodyEditor)
     progression.studioMelody = () => {
-      const notes = editor.getNotes(true)
+      const notes = melodyEditor.getNotes(true)
       return notes.length ? notes : melodyPresets[progression.genre] ?? []
     }
     for (const [part, label] of /** @type {const} */ ([['backing', 'バッキング'], ['drums', 'ドラム']])) {
@@ -95,9 +106,14 @@ export function mountStudioEditors({
       host.setAttribute('aria-label', label + 'を編集')
       document.querySelector('.studio-accompaniment-scores')?.append(host)
       const editor = mountMelodyEditor(host, {
-        ...editorOptions, part, desktopPages, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
+        ...editorOptions, part, desktopPages, bassRhythm:part === 'backing' ? () => progression.studioBass() ?? [] : undefined, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
+        sharedBackingPage:part === 'backing' ? () => chordStrip?.active() && chordStrip.backingMode()
+          ? melodyEditor.visibleBar() : undefined : undefined,
+        chordTechniquePages:part === 'backing' ? () => chordStrip?.active()
+          ? melodyEditor.scorePages() : undefined : undefined,
         keyForBar:part === 'drums' ? undefined : editorOptions.keyForBar,
       })
+      if (part === 'backing') backingEditor = editor
       onAccompanimentMounted(part, editor)
     }
     const bassDetail = document.querySelector('#detail-bass')
@@ -123,7 +139,7 @@ export function mountStudioEditors({
       rhythmNotationSpacing:30,
       paginationTarget:'#bass-score-pagination',
       previewBass,
-
+      auditionTempo:bar=>progression.bpmForBar(bar),
     })
     onBassMounted(bassEditor)
     progression.studioBass = bassEditor.getPlaybackNotes

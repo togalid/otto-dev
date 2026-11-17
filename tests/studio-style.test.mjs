@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { decodeStudioStyle } from '../dist/studio-style.js'
+import { decodeStudioStyle, fillEmptyDrumBars } from '../dist/studio-style.js'
 
 test('legacy studio styles without bass retain melody and load an empty bass track', () => {
   const saved = {arrangement:'{}', melody:[{beat:-1, duration:1, midi:53}]}
@@ -100,4 +100,24 @@ test('Studio songs preserve explicit score page breaks on save and load', () => 
   const saved = {arrangement:'{}', melody:[], bass:[], scorePageBreaks:[12, 5, 12]}
   assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)).scorePageBreaks, [5, 12])
   assert.throws(() => decodeStudioStyle(JSON.stringify({...saved, scorePageBreaks:[0]})), /Invalid Studio style/)
+})
+
+test('empty drum bars receive four kicks while authored bars stay intact', () => {
+ const notes=[{beat:4.5,duration:.25,midi:1}]
+ const result=fillEmptyDrumBars(notes,3)
+ assert.deepEqual(result.filter(note=>note.beat<4).map(note=>[note.beat,note.midi]),[[0,0],[1,0],[2,0],[3,0]])
+ assert.deepEqual(result.filter(note=>note.beat>=4 && note.beat<8),notes)
+ assert.deepEqual(result.filter(note=>note.beat>=8).map(note=>note.beat),[8,9,10,11])
+})
+
+test('Studio chord and backing page inheritance round-trips and validates saved page positions', async () => {
+  const {decodeStudioAccompaniment} = await import('../dist/studio-style.js')
+  const chordPageInheritance = {detached:[8, 16]}
+  const backingPageInheritance = {detached:[8]}
+  const song = {arrangement:'{}', melody:[], chordPageInheritance}
+  assert.deepEqual(decodeStudioStyle(JSON.stringify(song)).chordPageInheritance, chordPageInheritance)
+  const accompaniment = {backing:[], drums:[], backingPageInheritance}
+  assert.deepEqual(decodeStudioAccompaniment(accompaniment).backingPageInheritance, backingPageInheritance)
+  assert.throws(() => decodeStudioStyle(JSON.stringify({...song, chordPageInheritance:{detached:[0]}})), /Invalid Studio style/)
+  assert.throws(() => decodeStudioAccompaniment({...accompaniment, backingPageInheritance:{detached:['8']}}), /Invalid backing page inheritance/)
 })

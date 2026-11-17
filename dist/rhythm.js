@@ -155,6 +155,65 @@ export const rhythmPatterns = Object.freeze([
   ] },
 ])
 
+export const sketchDrumTimbre = 'sketch'
+
+/** @type {WeakMap<BaseAudioContext, AudioBuffer>} */
+const sketchNoise = new WeakMap()
+
+/** @param {BaseAudioContext} context @param {AudioNode} output @param {number} index
+ * @param {number} time @param {number} quarter @param {number} [level]
+ * @param {(source: AudioScheduledSourceNode)=>void} [track] */
+export function playSketchDrum(context, output, index, time, quarter, level = 1, track) {
+  if (index < 0 || index > 3) return
+  /** @param {AudioScheduledSourceNode} source @param {AudioNode[]} effects */
+  function connect(source, effects) {
+    let tail = /** @type {AudioNode} */ (source)
+    for (const effect of effects) tail = tail.connect(effect)
+    tail.connect(output)
+    source.addEventListener('ended', () => {
+      source.disconnect()
+      for (const effect of effects) effect.disconnect()
+    }, {once:true})
+    track?.(source)
+  }
+
+  if (index === 0) {
+    for (const [frequency, beats, volume, shape] of /** @type {const} */ ([[68,.14,.12,'sine'],[155,.045,.022,'triangle']])) {
+      const oscillator = context.createOscillator()
+      const envelope = context.createGain()
+      const duration = beats * quarter
+      oscillator.type = shape
+      oscillator.frequency.value = frequency
+      envelope.gain.setValueAtTime(.0001,time)
+      envelope.gain.linearRampToValueAtTime(Math.max(.0001,volume*level), time + Math.min(.025,duration/3))
+      envelope.gain.exponentialRampToValueAtTime(.0001,time+duration)
+      connect(oscillator,[envelope])
+      oscillator.start(time)
+      oscillator.stop(time+duration)
+    }
+    return
+  }
+
+  let noise = sketchNoise.get(context)
+  if (!noise) {
+    noise = context.createBuffer(1,Math.ceil(context.sampleRate*.2),context.sampleRate)
+    const samples = noise.getChannelData(0)
+    for (let i=0;i<samples.length;i++) samples[i] = Math.random()*2-1
+    sketchNoise.set(context,noise)
+  }
+  const source = context.createBufferSource()
+  const filter = context.createBiquadFilter()
+  const envelope = context.createGain()
+  const duration = index === 3 ? .16 : index === 1 ? .11 : .045
+  source.buffer = noise
+  filter.type = 'highpass'
+  filter.frequency.value = index === 1 ? 1000 : 6900
+  envelope.gain.setValueAtTime(Math.max(.0001,(index === 1 ? .12 : .055)*level),time)
+  envelope.gain.exponentialRampToValueAtTime(.0001,time+duration)
+  connect(source,[filter,envelope])
+  source.start(time,0,duration)
+}
+
 export class DrumSynth {
   /** @param {import('./audio.js').Instrument} instrument */
   constructor(instrument) {
@@ -163,6 +222,20 @@ export class DrumSynth {
   timbre = 'acoustic'
   samplesEnabled = false
   sampleReady = Promise.resolve()
+  quarterSeconds = .6
+  /** @type {Set<AudioScheduledSourceNode>} */
+  sketchVoices = new Set()
+
+  /** @param {number} index @param {number} time */
+  playSketch(index, time) {
+    const context = this.instrument.context
+    if (!context || this.volume === 0) return
+    playSketchDrum(context, partMeter(context,'drum'), index, time, this.quarterSeconds, this.volume/.35, source => {
+      this.sketchVoices.add(source)
+      source.addEventListener('ended',()=>this.sketchVoices.delete(source),{once:true})
+    })
+  }
+
   /** @type {Map<number, AudioBuffer>} */
   samples = new Map()
   /** @type {Set<AudioBufferSourceNode>} */
@@ -198,6 +271,7 @@ export class DrumSynth {
   /** @param {number} index @param {number} time @param {number} velocity @param {number} [pitchOffset] */
   hitPadAt(index, time, velocity, pitchOffset = 0) {
     if (this.samplesEnabled) { this.playSample(index, time, velocity); return }
+    if (this.timbre === sketchDrumTimbre && index >= 0 && index <= 3) { this.playSketch(index,time); return }
     const pad = drumPadSound(index)
     if (!pad) return
     const [, sound, pitch, duration] = pad
@@ -217,6 +291,7 @@ export class DrumSynth {
   hitAt(sound, time, velocity, duration, pitch, accent, useSamples = true) {
     const index = sound === 'kick' ? 0 : sound === 'snare' ? 1 : sound === 'hat' ? ((duration ?? 0) >= .2 ? 3 : 2) : -1
     if (useSamples && this.samplesEnabled) { this.playSample(index, time, velocity ?? .6); return }
+    if (this.timbre === sketchDrumTimbre && index >= 0) { this.playSketch(index,time); return }
     const tone = this.instrument.engine?.drums
     if (!tone || !['kick', 'snare', 'hat'].includes(sound)) return
     tone.timbre = this.timbre
@@ -224,6 +299,8 @@ export class DrumSynth {
     tone.hitAt(sound, time, velocity, duration, (pitch ?? 0) + this.pitchBend * 2, accent)
   }
   silence() {
+    for (const source of this.sketchVoices) source.stop()
+    this.sketchVoices.clear()
     for (const source of this.sampleVoices) source.stop()
     this.sampleVoices.clear()
     this.instrument.engine?.drums.silence()

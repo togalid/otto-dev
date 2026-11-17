@@ -53,7 +53,7 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 | Ornament arrangement | `ornaments.js`, `ornament-audio.js`, `style-ornaments.js` | matching tests |
 | Accompaniment IDs and chord progression controls | `arrangement-selects.js`, arrangement handlers in `app.js` | browser |
 | Studio melody, bass, backing and drum editor mounting, step entry and playback | `studio-editors.js`, `melody-arrange.js`, `progression.js` | `melody-arrange`, `progression`, browser |
-| Studio melody and bass rhythm patterns, button notation and score preview glyphs | `studio-rhythm.js`, editor state and insertion in `melody-arrange.js` | `melody-arrange`, browser |
+| Studio melody and bass rhythm patterns, button notation, score preview glyphs and melody hover audition | `studio-rhythm.js`, `rhythm-audition.js`, editor state and insertion in `melody-arrange.js` | `melody-arrange`, browser |
 | Studio style envelope and shared pitch bounds | `studio-style.js`; apply order in `app.js` | `studio-style`, `app-settings` |
 | Basic parts, section knobs and reference header | `main-controls.js` | browser |
 | Phone tempo entry and shared knob handling | `main-controls.js`, `reference-timing-view.js` | `tempo-entry`, browser |
@@ -160,9 +160,13 @@ Mode and tutorial-instrument selection use the shared Vue selector in `melody-vi
 
 スタイルのメロディプリセットは `scripts/set-melody-preset.mjs` でMIDIから登録し、`dist/melody-presets.js` のノートを `progression.js` が伴奏と一緒に予約します。
 
-The Studio drum editor in `melody-arrange.js` shows one 16-step bar with eight pad rows, backed by the same full-song notes and undo history. Existing off-grid notes are preserved and reported. The Studio places part settings and pickup above the shared score and accompaniment pads below the entry controls. Studio backing and drum pads write into the shared four-beat score grid. Backing stores the voiced pitches at each step and drums store the pad index. Recorded tracks replace their generated patterns during playback, and the optional `studioAccompaniment` field carries both tracks in version-1 arrangement files.
+The shared chord score renders backing note-end handles and previews note moves before committing them at a free destination. It sends pointer and keyboard events with the visible staff scale to the backing editor, which owns the duration, timing bounds, and undo history.
+
+On desktop, the Studio drum editor in `melody-arrange.js` uses the shared score rows with one pattern block per bar and a basic, variation, or fill palette. Applying a pattern replaces that bar’s hits through the full-song notes and undo history. The block label follows the stored hits. The 16-step editor with eight pad rows opens under the score on demand and remains the main editor on Web. Existing off-grid notes are preserved and reported. The Studio places part settings and pickup above the shared score and accompaniment pads below the entry controls. Studio backing and drum pads write into the shared four-beat score grid. Backing stores the voiced pitches at each step and drums store the pad index. Recorded tracks replace their generated patterns during playback, and the optional `studioAccompaniment` field carries both tracks in version-1 arrangement files.
 
 The Studio drum kit UI lives in `quick-mixer.js`. `DrumSynth` in `rhythm.js` owns the eight decoded WAV slots and uses the existing drum mixer and audio clock. Slots are session-only; version-1 arrangements retain pad indices. Unassigned pads use the synthesized sound.
+
+The No.4 sketch and Studio’s スケッチ No.4 drum timbre share the Web Audio voices in `rhythm.js`. Opening a sketch in Studio saves that timbre in the arrangement and keeps the authored drum hits and tempo.
 
 Studio drum display order and WAV slot labels share the layout in `rhythm.js`. Display positions are separate from the pad IDs stored in version-1 scores.
 
@@ -179,4 +183,6 @@ Bundled drum kits are listed in `dist/drum-kit-manifest.js` and served from `dis
 
 OttoStudioのメロディ・ベース・バッキングのページ区切りは、ソングの `scorePageBreaks` に小節位置として保存する。表示は1ページに最大8小節とし、奏法の参照範囲は保存済みデータと同じ4小節単位を使う。
 
-OttoStudio shares saved score page breaks across melody, chord, bass, backing, and drums. `studio-score-pages.js` calculates page ranges; `studio-page-menu.js` opens the bar-number menu on long press, context menu, or Shift+F10.
+OttoStudio shares saved score page breaks across melody, chord, bass, backing, and drums. `studio-score-pages.js` calculates page ranges; `studio-page-menu.js` opens the bar-number menu on long press, context menu, or Shift+F10. The chord page preset picker groups existing progressions from `presets.js` by family. It applies the progression to the displayed page through the same undo history as chord edits in `score-pad.js`.
+
+Studio’s chord view overlays the written backing rhythm on the melody grid. The backing palette is teleported from the backing editor so clicking the shared grid sets that editor’s cursor and rhythm edits use its existing history and saved score. `studio-editors.js` connects the backing editor’s notes and technique picker to the chord view. The chord view’s technique picker applies to the visible score page, including custom page breaks. Existing files retain their original four-bar technique metadata; edited notes use the existing note format. `quick-mixer.js` places the shared backing sound controls above the score while the chord view is open.

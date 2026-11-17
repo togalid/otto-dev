@@ -173,6 +173,8 @@ export function decodeArrangement(text, rules) {
           Object.entries(settings).every(([field, value]) =>
             field === 'bpm' ? typeof value === 'number' && value >= 40 && value <= 200 :
             field === 'meter' ? barMeters.some(meter => meter === value) :
+            field === 'skip' ? typeof value === 'boolean' :
+            field === 'sectionLabel' ? typeof value === 'string' && value.trim().length > 0 && value.length <= 16 :
             field === 'key' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 12)))
       throw new Error('Invalid bar settings')
   }

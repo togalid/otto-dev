@@ -1126,3 +1126,40 @@ test('song start inserts one pickup bar only when a Studio part has pickup conte
     if (part !== 'none') assert.ok(Math.abs(player.playbackStartTime - bars[0].time - player.meterForBar(0) * 60 / player.bpm) < 1e-9)
   }
 })
+
+test('a 2/4 bar keeps Studio bass and backing on quarter-note beats', async () => {
+  const {player, calls} = fixture()
+  const bass = []
+  player.songMode = true
+  player.bpm = 120
+  player.barSettings = {1:{meter:2}}
+  player.bass = {playAt(...args) { bass.push(args) }, silence() {}}
+  const notes = [0, 1, 2].map(offset => ({beat:4 + offset, midi:60, duration:1, velocity:.8}))
+  player.studioBass = () => notes
+  player.studioBacking = () => notes
+  await player.start(1)
+  try {
+    assert.deepEqual(bass.map(note => note[1]), [.05, .55])
+    assert.deepEqual(calls.map(note => note[1]), [.05, .55])
+    assert.equal(player.meterSignatureForBar(1), 2)
+  } finally { player.stop() }
+})
+
+test('Studio skips a marked measure without inserting silence or doubling 2/4 drum timing', async () => {
+  const {player} = fixture()
+  const bars = []
+  const drums = []
+  player.songMode = true
+  player.bpm = 120
+  player.barSettings = {0:{meter:2}, 1:{skip:true}}
+  player.drums = {hitPadAt(midi, time) { drums.push([midi, time]) }, silence() {}}
+  player.studioDrums = () => [0, 1, 2, 4, 8].map(beat => ({beat, midi:0, duration:.25, velocity:.8}))
+  player.onScheduleBar = (bar, _beat, time) => bars.push([bar, time])
+  await player.start()
+  try {
+    player.instrument.context.currentTime = 1
+    player.tick()
+    assert.deepEqual(bars, [[0,.05], [2,1.05]])
+    assert.deepEqual(drums, [[0,.05], [0,.55], [0,1.05]])
+  } finally { player.stop() }
+})

@@ -39,6 +39,41 @@ test('whole-song scheduler changes settings at ranges and stops at the song end'
  assert.equal(player.running,false)
 })
 
+test('Studio plays sustained chords in measures without written backing',async()=>{
+ const played=[], context={currentTime:0,state:'running'}
+ const player=new Progression({context,async ready(){},silence(){},playAt(...args){played.push(args)}},()=>{},message=>assert.fail(message))
+ player.sections=migrateSongSections(legacy());player.songMode=true;player.bpm=120
+ player.beatSlots[0][2]='Dm7'
+ player.studioBacking=()=>[{beat:4,duration:.5,midi:60,velocity:.8}]
+ try {
+  await player.start();clearInterval(player.timer)
+  assert.equal(played.length,2)
+  assert.ok(played[0][2] > .8)
+  assert.ok(Math.abs(played[1][1]-played[0][1]-1)<1e-7)
+  context.currentTime=2;player.tick()
+  assert.equal(played.length,3)
+  assert.deepEqual(played[2][0],[60])
+ } finally { player.stop() }
+})
+
+test('Studio holds repeated chords across beats and measures until the chord changes',async()=>{
+ const played=[], context={currentTime:0,state:'running'}
+ const player=new Progression({context,async ready(){},silence(){},playAt(...args){played.push(args)}},()=>{},message=>assert.fail(message))
+ player.sections=migrateSongSections(legacy());player.songMode=true;player.bpm=120
+ player.slots[0]='C';player.slots[1]='C';player.slots[2]='Dm7'
+ player.beatSlots[0][2]='C'
+ player.studioBacking=()=>[]
+ try {
+  await player.start();clearInterval(player.timer)
+  assert.equal(played.length,1)
+  assert.ok(Math.abs(played[0][2]-4)<1e-7)
+  context.currentTime=2;player.tick()
+  assert.equal(played.length,1)
+  context.currentTime=4;player.tick()
+  assert.equal(played.length,2)
+ } finally {player.stop()}
+})
+
 test('custom backing schedules only enabled subdivisions with per-step dynamics',async()=>{
  const played=[], context={currentTime:0,state:'running'}
  const player=new Progression({context,async ready(){},silence(){},playAt(...args){played.push(args)}},()=>{},message=>assert.fail(message))

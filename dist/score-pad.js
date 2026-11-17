@@ -3,13 +3,13 @@ import { rhythmScaleChoices } from './studio-rhythm.js'
 
 /** Pad dock bridges the standalone audition surface and the score editor.
  * @param {{key:(bar:number)=>number, notation:()=>string, section:()=>number, bars:()=>number, beats:(bar?:number)=>number,
- * beatLength?:(bar:number)=>number, writeRange?:(bar:number,beat:number,id:string,duration:number)=>void, sidebar?:boolean, label?:(bar:number,id:string)=>string, reveal?:(bar:number)=>void, play:(bar:number)=>void, preview:(bar:number,beat:number,id:string)=>void, read:(bar:number,beat:number)=>string|null, write:(bar:number,beat:number,id:string|null)=>void, onTarget?:(target:{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null})=>void}} actions */
+ * beatLength?:(bar:number)=>number, writeRange?:(bar:number,beat:number,id:string,duration:number)=>void, sidebar?:boolean, label?:(bar:number,id:string)=>string, reveal?:(bar:number)=>void, play:(bar:number)=>void, preview:(bar:number,beat:number,id:string)=>void, read:(bar:number,beat:number)=>string|null, write:(bar:number,beat:number,id:string|null)=>void, onRestore?:(bar:number,beat:number)=>void, onChordChange?:(before:(string|null)[][],after:(string|null)[][])=>unknown, undoChordChange?:(token:unknown)=>void, pages?:()=>{start:number,end:number}[], onTarget?:(target:{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null})=>void}} actions */
 export function mountScorePad(actions) {
  const dock=document.createElement('section')
  dock.className='score-pad-dock';dock.hidden=true;dock.setAttribute('aria-label','コードPad入力')
  const sidebar=actions.sidebar ? document.querySelector('#detail-chord .chord-grid-scroll') : null
  const tools=sidebar
-  ? `<fieldset class="segmented-control arrange-rhythm-scale" aria-label="コード入力の長さ">${rhythmScaleChoices.map(([value,label])=>`<label><input type="radio" name="pad-interval" value="${value}"${value===2?' checked':''}><span>${label}</span></label>`).join('')}</fieldset><button type="button" class="pad-notation" aria-label="コードの表示形式を切り替え"></button>`
+  ? `<fieldset class="segmented-control arrange-rhythm-scale" aria-label="コード入力の長さ">${rhythmScaleChoices.map(([value,label])=>`<label><input type="radio" name="pad-interval" value="${value}"${value===4?' checked':''}><span>${label}</span></label>`).join('')}</fieldset><button type="button" class="pad-notation" aria-label="コードの表示形式を切り替え"></button>`
   : '<div class="style-stepper pad-navigation" role="group" aria-label="入力位置を移動"><button type="button" class="prev" aria-label="前の入力位置">←</button><button type="button" class="next" aria-label="次の入力位置">→</button></div><label class="oto-checkbox"><input type="checkbox" checked> <span>順に入力</span></label><fieldset class="segmented-control pad-interval" aria-label="Pad入力の間隔"><label><input type="radio" name="pad-interval" value="2" checked><span>2拍</span></label><label><input type="radio" name="pad-interval" value="1"><span>1拍</span></label></fieldset><button type="button" class="close">閉じる</button>'
  dock.innerHTML=`<div class="score-pad-tools">${tools}</div><span class="score-pad-announcement" role="status" aria-live="polite"></span><iframe title="コード入力Pad" src="./chord-pad.html?embedded=1${sidebar?'&palette=1':''}"></iframe>`
  if(sidebar){
@@ -22,7 +22,16 @@ export function mountScorePad(actions) {
  }else document.body.append(dock)
  const position=/** @type {HTMLElement} */(dock.querySelector('.score-pad-announcement'))
  const frame=/** @type {HTMLIFrameElement} */(dock.querySelector('iframe'))
+ const scoreResize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
+  for (const entry of entries) dock.style.setProperty('--chord-score-height', `${entry.target.getBoundingClientRect().height}px`)
+ })
  const notationButton=/** @type {HTMLButtonElement|null} */(dock.querySelector('.pad-notation'))
+ const deleteButton = document.createElement('button')
+ deleteButton.type = 'button'
+ deleteButton.className = 'pad-delete'
+ deleteButton.textContent = 'コードを消す'
+ deleteButton.title = '選択した小節途中のコードを消す (Delete)'
+ if (sidebar) dock.querySelector('.score-pad-tools')?.append(deleteButton)
  notationButton?.addEventListener('click',()=>{
   const modes=['chord','number','roman']
   const next=modes[(modes.indexOf(actions.notation())+1)%modes.length]
@@ -36,8 +45,73 @@ export function mountScorePad(actions) {
  const prev=dock.querySelector('.prev')
  const next=dock.querySelector('.next')
  let bar=0,beat=0,section=0
+ /** @type {{section:number, bar:number, beat:number, before:(string|null)[][], after:(string|null)[][], detached:number[], backing?:unknown}[]} */
+ const history=[]
+ /** @type {{rows:(string|null)[][], lengths:number[]}|null} */
+ let copiedBars=null
+ /** @type {{rows:(string|null)[][], lengths:number[]}|null} */
+ let copiedPage=null
+ function snapshot(){return Array.from({length:actions.bars()},(_,b)=>Array.from({length:actions.beats(b)},(_,i)=>actions.read(b,i)))}
+ let inheritFirstPage = false
+ /** @type {number[]} */
+ let detachedPages = []
+ function syncInheritedPages() {
+  if(!inheritFirstPage || !actions.pages)return
+  const [first,...pages]=actions.pages()
+  if(!first || first.end<=first.start)return
+  for(const page of pages){
+   if(detachedPages.includes(page.start))continue
+   for(let destination=page.start;destination<page.end;destination++){
+    const source=first.start+(destination-page.start)%(first.end-first.start)
+    for(let position=0;position<actions.beats(destination);position++){
+     const value=position<actions.beats(source)?actions.read(source,position):null
+     if(actions.read(destination,position)!==value)actions.write(destination,position,value)
+    }
+   }
+  }
+ }
+
+ /** @param {()=>void} change */
+ function recordChange(change){
+  const before=snapshot(), currentSection=actions.section(), detached=[...detachedPages]
+  change()
+  const edited=snapshot()
+  if(inheritFirstPage && actions.pages){
+   for(const page of actions.pages().slice(1)){
+    if(!detachedPages.includes(page.start) && before.slice(page.start,page.end).some((row,index)=>JSON.stringify(row)!==JSON.stringify(edited[page.start+index]))) detachedPages.push(page.start)
+   }
+   syncInheritedPages()
+  }
+  const after=snapshot()
+  if(JSON.stringify(before)!==JSON.stringify(after) || JSON.stringify(detached)!==JSON.stringify(detachedPages)) {
+   const backing=actions.onChordChange?.(before,after)
+   history.push({section:currentSection,bar,beat,before,after,detached,backing});if(history.length>100)history.shift()
+  }
+ }
+ function undoChord(){
+  const entry=history[history.length-1]
+  if(!entry || entry.section!==actions.section() || JSON.stringify(snapshot())!==JSON.stringify(entry.after))return
+  history.pop()
+  if(entry.backing)actions.undoChordChange?.(entry.backing)
+  detachedPages=[...entry.detached]
+  entry.before.forEach((row,b)=>row.forEach((id,i)=>{if(actions.read(b,i)!==id)actions.write(b,i,id)}))
+  bar=entry.bar;beat=entry.beat;section=entry.section
+  previewing=false;previewId=null
+  actions.reveal?.(bar)
+  sync()
+  actions.onRestore?.(bar,beat)
+ }
+
+ let intervalManuallySelected=false
  /** @type {HTMLElement|null} */ let opener=null
  function updateInterval(){intervalGroup.disabled=!sequential()}
+ function matchIntervalToPosition(){
+  if(!sidebar || intervalManuallySelected)return
+  const remaining=(actions.beats(bar)-beat)*(actions.beatLength?.(bar) ?? 1)
+  const value=remaining >= 4 ? 4 : remaining >= 2 ? 2 : 1
+  const choice=/** @type {HTMLInputElement|null} */(dock.querySelector(`input[name=pad-interval][value="${value}"]`))
+  if(choice)choice.checked=true
+ }
  advance?.addEventListener('change',updateInterval)
  updateInterval()
  /** @param {number} index */
@@ -49,9 +123,10 @@ export function mountScorePad(actions) {
  let previewing=false
  /** @type {string | null} */ let previewId=null
  intervalGroup.addEventListener('change',()=>{
-  if(sidebar){clearHover();sync()}
+  if(sidebar){intervalManuallySelected=true;clearHover();sync()}
  })
  function sync(){
+  deleteButton.disabled = beat === 0 || !actions.read(bar, beat)
   if(notationButton){
    const labels={chord:'コード名',number:'数字',roman:'ローマ字'}
    const mode=/** @type {'chord'|'number'|'roman'} */(actions.notation())
@@ -82,6 +157,24 @@ export function mountScorePad(actions) {
   frame.contentWindow?.postMessage({type:'oto-pad-key',key:actions.key(bar),notation:actions.notation(),skin:document.documentElement.dataset.skin ?? 'milk'},frame.ownerDocument.location.origin)
  }
  function close(){if(sidebar){opener?.focus({preventScroll:true});return}dock.hidden=true;document.body.classList.remove('score-pad-open');sync();opener?.focus({preventScroll:true})}
+ function deleteChord() {
+  if (beat === 0 || !actions.read(bar, beat) || section !== actions.section()) return
+  recordChange(()=>actions.write(bar, beat, null))
+  let previous=barStart(bar)+beat-1
+  while(previous>0){seek(previous);if(actions.read(bar,beat))break;previous--}
+  if(previous===0)seek(0)
+  revealTarget()
+ }
+ deleteButton.addEventListener('click', deleteChord)
+ document.addEventListener('keydown', event => {
+  if (!document.querySelector('[data-studio-chord-preview]')) return
+  if (!event.defaultPrevented && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.code === 'KeyZ') {event.preventDefault(); undoChord(); return}
+  if (event.key !== 'Delete' && event.key !== 'Backspace') return
+  if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input, textarea, select'))) return
+  if (beat === 0 || !actions.read(bar, beat)) return
+  event.preventDefault()
+  deleteChord()
+ })
  dock.querySelector('.close')?.addEventListener('click',close)
  dock.addEventListener('keydown',event=>{if(event.key==='Escape')close()})
  frame.addEventListener('load',sync)
@@ -106,6 +199,7 @@ export function mountScorePad(actions) {
    sync()
    return
   }
+  if(event.data?.type==='oto-pad-undo'){if(document.querySelector('[data-studio-chord-preview]'))undoChord();return}
   if(event.data?.type==='oto-pad-close'){close();return}
   if(event.data?.type==='oto-pad-play'){if(section===actions.section()&&bar<actions.bars())actions.play(bar);return}
   if(event.data?.type!=='oto-pad-chord'||typeof event.data.id!=='string')return
@@ -113,12 +207,14 @@ export function mountScorePad(actions) {
   if(section!==actions.section()||bar>=actions.bars()){close();return}
   const id=event.data.id
   const range=sidebar ? chordRange(bar,beat,Number(interval()),actions.bars(),actions.beats,actions.beatLength ?? (()=>1)) : null
-  if(sidebar && actions.writeRange)actions.writeRange(bar,beat,id,Number(interval()))
-  else actions.write(bar,beat,id)
+  recordChange(()=>{
+   if(sidebar && actions.writeRange)actions.writeRange(bar,beat,id,Number(interval()))
+   else actions.write(bar,beat,id)
+  })
   if(sequential()){
    const step=Number(interval())
    if(sidebar){
-    if(range?.end){bar=range.end.bar;beat=range.end.beat}
+    if(range?.end){bar=range.end.bar;beat=range.end.beat;matchIntervalToPosition()}
    }else{
     const next=barStart(bar)+beat+step
     if(next<totalBeats())seek(next)
@@ -163,19 +259,119 @@ export function mountScorePad(actions) {
   if(!sidebar)cell.scrollIntoView({block:'center',behavior:'smooth'})
  },true)
  return {
+  historyToken() { return history.at(-1) ?? null },
+  /** @param {ReturnType<typeof snapshot>} state */
+  matchesSnapshot(state) { return JSON.stringify(snapshot()) === JSON.stringify(state) },
+  currentSnapshot() { return snapshot() },
+  /** @param {typeof history[number]} token */
+  canUndoToken(token) {
+   return history.at(-1) === token && token.section === actions.section() &&
+    JSON.stringify(snapshot()) === JSON.stringify(token.after)
+  },
+  /** @param {typeof history[number]} token */
+  undoToken(token) {
+   if(!this.canUndoToken(token)) return false
+   undoChord()
+   return true
+  },
+  inheritance() { return inheritFirstPage ? {detached:[...detachedPages]} : undefined },
+  /** @param {{detached:number[]}|undefined} state */
+  setInheritance(state) {
+   inheritFirstPage=!!state
+   detachedPages=state ? [...state.detached] : []
+   history.length=0
+   syncInheritedPages()
+  },
+  /** @param {number} first @param {number} last */
+  copyPage(first, last) {
+   if(first < 0 || first >= last || last > actions.bars()) return false
+   copiedPage = {
+    rows:Array.from({length:last-first}, (_, offset) => Array.from({length:actions.beats(first+offset)}, (_, beat) => actions.read(first+offset, beat))),
+    lengths:Array.from({length:last-first}, (_, offset) => actions.beatLength?.(first+offset) ?? 1),
+   }
+   return true
+  },
+  /** @param {number} first @param {number} last */
+  canPastePage(first, last) {
+   return !!copiedPage && first >= 0 && first < last && last <= actions.bars()
+  },
+  /** @param {number} first @param {number} last */
+  pastePage(first, last) {
+   if(!copiedPage || !this.canPastePage(first,last)) return false
+   const page = copiedPage
+   const count = Math.min(last - first, page.rows.length)
+   const rows = page.rows.slice(0, count).map((source, offset) => {
+    const destination = first + offset
+    const sourceStep = page.lengths[offset]
+    const destinationStep = actions.beatLength?.(destination) ?? 1
+    const destinationCount = actions.beats(destination)
+    const copiedLength = Math.min(source.length * sourceStep, destinationCount * destinationStep)
+    const row = Array.from({length:destinationCount}, (_, position) => actions.read(destination, position))
+    for(let position = 0; position < destinationCount; position++) {
+     if(position * destinationStep < copiedLength) row[position] = null
+    }
+    source.forEach((chord, position) => {
+     const sourceBeat = position * sourceStep
+     if(chord === null || sourceBeat >= copiedLength) return
+     const lastTarget = Math.min(destinationCount - 1, Math.ceil(copiedLength / destinationStep) - 1)
+     const target = Math.min(lastTarget, Math.round(sourceBeat / destinationStep))
+     row[target] = chord
+    })
+    return row
+   })
+   this.replaceBars(first,rows)
+   return true
+  },
+  /** @param {number} first */
+  copyBars(first) {
+   if(first < 0 || first + 2 > actions.bars()) return false
+   copiedBars={rows:[0,1].map(offset=>Array.from({length:actions.beats(first+offset)},(_,beat)=>actions.read(first+offset,beat))), lengths:[0,1].map(offset=>actions.beatLength?.(first+offset) ?? 1)}
+   return true
+  },
+  /** @param {number} first */
+  canPasteBars(first) {
+   return !!copiedBars && first>=0 && first+2<=actions.bars() && copiedBars.rows.every((row,offset)=>row.length===actions.beats(first+offset) && copiedBars?.lengths[offset]===(actions.beatLength?.(first+offset) ?? 1))
+  },
+  /** @param {number} first @param {(string|null)[][]} rows */
+  replaceBars(first, rows) {
+   if(first<0 || !rows.length || first+rows.length>actions.bars())return
+   bar=first;beat=0;section=actions.section()
+   previewing=false;previewId=null
+   recordChange(()=>rows.forEach((row,offset)=>row.forEach((id,position)=>{
+    if(actions.read(first+offset,position)!==id)actions.write(first+offset,position,id)
+   })))
+   revealTarget()
+  },
+  /** @param {number} first */
+  pasteBars(first) {
+   if(copiedBars && this.canPasteBars(first))this.replaceBars(first,copiedBars.rows)
+  },
   /** @param {number} nextBar @param {number} nextBeat */
   select(nextBar, nextBeat) {
    bar=nextBar;beat=nextBeat;section=actions.section()
+   matchIntervalToPosition()
    previewing=false;previewId=null
    sync()
   },
   /** @param {Element | null} target */
   placeIn(target) {
    previewing=false;previewId=null
+   scoreResize?.disconnect()
    const home=sidebar?.parentElement
    const destination=target ?? home
    if(destination && dock.parentElement!==destination)destination.append(dock)
-   if(target)sync()
+   const pageActions = document.querySelector('#studio-chord-delete-host')
+   const deleteHome = dock.querySelector('.score-pad-tools')
+   if(target && pageActions) pageActions.append(deleteButton)
+   else if(deleteHome) deleteHome.append(deleteButton)
+   if(target){
+    const score=target.parentElement?.querySelector('.arrange-score')
+    if(score) {
+     dock.style.setProperty('--chord-score-height', `${score.getBoundingClientRect().height}px`)
+     scoreResize?.observe(score)
+    }
+    sync()
+   }
   },
  }
 }

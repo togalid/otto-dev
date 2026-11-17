@@ -18,6 +18,7 @@ function buildRhythmPatterns(palette) {
     {durations:[.375, .375, .25]},
     {durations:[.25, .375, .375]},
     {durations:[.375, .25, .375]},
+    {durations:[.75, .125, .125]},
   )
   const excluded = [7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 24, 26, 28]
   const paletteIndices = phrases.map((_, index) => index).filter(index => {

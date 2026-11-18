@@ -1,16 +1,14 @@
 import { barMeters } from './progression.js'
+import { keys } from './music.js'
+import { scoreKeyFifths, scoreKeySignature, scoreStaffStep } from './score-navigation.js'
 
-/** @param {{breaks:()=>number[],skipped:(bar:number)=>boolean,toggleSkip:(bar:number)=>void,sectionLabel:(bar:number)=>string|undefined,setSectionLabel:(bar:number,label:string|undefined)=>void,toggle:(bar:number)=>void,show:(bar:number)=>void,meter:(bar:number)=>number|string,setMeter:(bar:number,value:number|string,onlyOne:boolean)=>void,editBar?:(bar:number,operation:'insert'|'delete')=>Promise<void>,undoBarEdit?:()=>Promise<void>,canUndoBarEdit?:()=>boolean}} actions */
+/** @param {{breaks:()=>number[],sectionLabel:(bar:number)=>string|undefined,setSectionLabel:(bar:number,label:string|undefined)=>void,toggle:(bar:number)=>void,show:(bar:number)=>void,bpm:(bar:number)=>number,setBpm:(bar:number,value:number)=>void,meter:(bar:number)=>number|string,setMeter:(bar:number,value:number|string,onlyOne:boolean)=>void,key:(bar:number)=>number,keyLabel:(bar:number,key:number)=>string,setKey:(bar:number,value:number,onlyOne:boolean)=>string|void,editBar?:(bar:number,operation:'insert'|'delete')=>Promise<void>,undoBarEdit?:()=>Promise<void>,canUndoBarEdit?:()=>boolean}} actions */
 export function mountStudioPageMenu(actions){
  const dialog=document.createElement('dialog')
  dialog.className='studio-page-menu'
  const title=document.createElement('h2')
  title.id='studio-page-menu-title'
  dialog.setAttribute('aria-labelledby',title.id)
- const choice=document.createElement('button')
- choice.type='button'
- const skip=document.createElement('button')
- skip.type='button'
  const insert=document.createElement('button')
  insert.type='button';insert.textContent='この小節の前に挿入'
  const remove=document.createElement('button')
@@ -35,7 +33,7 @@ export function mountStudioPageMenu(actions){
  scopeLabel.textContent='適用範囲 '
  const scope=document.createElement('select')
  scope.setAttribute('aria-label','拍子の適用範囲')
- for(const [value,text] of [['following','以降すべて'],['single','この小節のみ']]){
+ for(const [value,text] of [['following','これ以降の小節'],['single','この小節のみ']]){
   const option=document.createElement('option');option.value=value;option.textContent=text;scope.append(option)
  }
  scopeLabel.append(scope)
@@ -58,14 +56,58 @@ export function mountStudioPageMenu(actions){
  const meterRow=document.createElement('div')
  meterRow.className='studio-page-menu-row'
  meterRow.append(meterFields,apply)
+ const keyLabel=document.createElement('label')
+ keyLabel.textContent='転調先 '
+ const key=document.createElement('select')
+ keys.forEach((_,index)=>{
+  const option=document.createElement('option')
+  option.value=String(index);key.append(option)
+ })
+ keyLabel.append(key)
+ const keyScopeLabel=/** @type {HTMLLabelElement} */ (scopeLabel.cloneNode(true))
+ const keyScope=/** @type {HTMLSelectElement} */ (keyScopeLabel.querySelector('select'))
+ keyScope.setAttribute('aria-label','転調の適用範囲')
+ const keyFields=document.createElement('div')
+ keyFields.className=meterFields.className
+ keyFields.append(keyLabel,keyScopeLabel)
+ const keyApply=document.createElement('button')
+ keyApply.type='button';keyApply.textContent='転調する'
+ const keyRow=document.createElement('div')
+ keyRow.className=meterRow.className
+ keyRow.append(keyFields,keyApply)
+ const keyPreview=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ keyPreview.classList.add('studio-key-preview')
+ keyPreview.setAttribute('viewBox','0 0 140 48')
+ keyPreview.setAttribute('role','img')
+ function refreshKeyPreview(){
+  const fifths=scoreKeyFifths(Number(key.value))
+  const signature=scoreKeySignature(fifths)
+  keyPreview.setAttribute('aria-label', fifths ? `調号 ${fifths > 0 ? 'シャープ' : 'フラット'}${signature.length}個` : '調号なし')
+  const lines=Array.from({length:5},(_,index)=>`M1 ${12+index*6}H139`).join(' ')
+  const signs=signature.map(({midi,sign},index)=>
+    `<text x="${30+index*13}" y="${12+(scoreStaffStep(77)-scoreStaffStep(midi))*3}">${sign === '♯' ? '&#xE262;' : '&#xE260;'}</text>`).join('')
+  keyPreview.innerHTML=`<path d="${lines}" fill="none" stroke="currentColor" stroke-width=".7"/><g fill="currentColor" font-size="24"><text x="4" y="30">&#xE050;</text>${signs}</g>`
+ }
+ key.addEventListener('change',refreshKeyPreview)
+ const bpmLabel=document.createElement('label')
+ bpmLabel.textContent='BPM '
+ const bpm=document.createElement('input')
+ bpm.type='number';bpm.min='40';bpm.max='200';bpm.step='0.1';bpm.required=true
+ bpm.setAttribute('aria-label','BPM')
+ bpmLabel.append(bpm)
+ const bpmApply=document.createElement('button')
+ bpmApply.type='button';bpmApply.textContent='BPMを変更'
+ const bpmRow=document.createElement('div')
+ bpmRow.className='studio-page-menu-row'
+ bpmRow.append(bpmLabel,bpmApply)
  const actionsRow=document.createElement('div')
  actionsRow.className='studio-page-menu-actions'
- actionsRow.append(choice,skip,insert,remove,undoEdit)
+ actionsRow.append(insert,remove,undoEdit)
  dialog.append(feedback)
  const footer=document.createElement('div')
  footer.className='studio-page-menu-footer'
  footer.append(cancel)
- dialog.append(title,sectionRow,meterRow,actionsRow,footer);document.body.append(dialog)
+ dialog.append(title,sectionRow,meterRow,keyRow,keyPreview,bpmRow,actionsRow,footer);document.body.append(dialog)
  let bar=0, timer=0, moved=false, suppress=false
  /** @type {HTMLElement|null} */ let origin=null
  /** @param {HTMLElement} target */
@@ -74,12 +116,14 @@ export function mountStudioPageMenu(actions){
   if(!Number.isInteger(value)||value<0)return
   bar=value;origin=target;suppress=true
   title.textContent=`${bar+1}小節目`
-  choice.textContent=actions.breaks().includes(bar)?'この小節の改ページを解除':'この小節から改ページ'
-  choice.hidden=bar===0
-  skip.textContent=actions.skipped(bar)?'この小節を再生する':'この小節を飛ばす'
   sectionName.value=actions.sectionLabel(bar) ?? ''
   meter.value=String(actions.meter(bar))
-  scope.value='following'
+  bpm.value=String(actions.bpm(bar))
+  scope.value='single'
+  for (const option of Array.from(key.options)) option.textContent=actions.keyLabel(bar,Number(option.value))
+  key.value=String(actions.key(bar))
+  refreshKeyPreview()
+  keyScope.value='following'
   feedback.textContent=''
   insert.hidden=!actions.editBar;remove.hidden=!actions.editBar;undoEdit.hidden=!actions.canUndoBarEdit?.()
   dialog.setAttribute('aria-label',`${bar+1}小節目のメニュー`)
@@ -98,8 +142,17 @@ export function mountStudioPageMenu(actions){
   const value=barMeters.find(item=>String(item)===meter.value)
   if(value!==undefined){actions.setMeter(bar,value,scope.value==='single');dialog.close()}
  })
- choice.addEventListener('click',()=>{actions.toggle(bar);dialog.close();actions.show(bar)})
- skip.addEventListener('click',()=>{actions.toggleSkip(bar);dialog.close()})
+ bpmApply.addEventListener('click',()=>{
+  if (!bpm.reportValidity()) return
+  actions.setBpm(bar,bpm.valueAsNumber)
+  dialog.close()
+ })
+ keyApply.addEventListener('click',()=>{
+  if (key.selectedIndex < 0) return
+  const error=actions.setKey(bar,Number(key.value),keyScope.value==='single')
+  if(error){feedback.textContent=error;return}
+  dialog.close()
+ })
  for(const [button,operation] of /** @type {const} */ ([[insert,'insert'],[remove,'delete']])) button.addEventListener('click', async()=>{
   try {button.disabled=true;await actions.editBar?.(bar,operation);dialog.close()}
   catch(error){feedback.textContent=error instanceof Error ? error.message : '小節を編集できませんでした。'}

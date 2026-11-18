@@ -185,3 +185,30 @@ test('bass filter settings update an existing voice without waiting for another 
   assert.equal(bass.synth.filter.type,'highpass')
   assert.equal(applied.at(-1)[1].octaves,-2)
 })
+
+test('Studio electric bass schedules PhysiGuitar buffers, refreshes edited tone and stops queued notes', async () => {
+  const { readElectricBass } = await import('../dist/physiguitar-bass.js')
+  const scheduled = []
+  const context = {
+    currentTime:0, destination:{},
+    createAnalyser:()=>({connect(){}}),
+    createGain:()=>({gain:{value:0,setTargetAtTime(){}},connect(){},disconnect(){}}),
+    createBuffer:()=>({copyToChannel(samples){this.samples=samples}}),
+    createBufferSource:()=>({
+      detune:{value:0},connect(node){return node},addEventListener(){},
+      start(time){scheduled.push({time,source:this})},
+      stop(){this.stopped=true},
+    }),
+  }
+  const bass = new ToneBass({},context)
+  bass.electricModel = readElectricBass(undefined)
+  bass.playAt(40,1,.25)
+  bass.playAt(40,2,.25)
+  assert.equal(scheduled[0].time,1)
+  assert.equal(scheduled[0].source.buffer,scheduled[1].source.buffer)
+  bass.electricModel.drive = .8
+  bass.playAt(40,3,.25)
+  assert.notDeepEqual(scheduled[2].source.buffer.samples,scheduled[0].source.buffer.samples)
+  bass.silence()
+  assert.ok(scheduled.every(({source})=>source.stopped))
+})

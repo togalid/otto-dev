@@ -1257,3 +1257,26 @@ test('Studio seek reproduces upcoming attacks without retriggering an earlier he
     assert.deepEqual(snapshot(player.playbackStartTime), expected)
   } finally { player.stop() }
 })
+
+
+test('Studio playback stops at the end of a song of 16 bars or longer while shorter songs loop', async () => {
+  for (const [count, loops] of [[15, true], [16, false], [20, false]]) {
+    const {player, instrument} = fixture()
+    player.songMode = true
+    player.loopSong = true
+    player.maxLoopBars = 15
+    player.slots = Array(count).fill('C')
+    player.beatSlots = Array.from({length:count}, () => [null,null,null,null])
+    player.sections[0].barCount = count
+    const scheduled = []
+    player.onScheduleBar = bar => scheduled.push(bar)
+    await player.start(count - 1)
+    clearInterval(player.timer)
+    instrument.context.currentTime = 2.46
+    player.tick()
+    player.tick()
+    assert.equal(scheduled.includes(0), loops, `${count} bars`)
+    assert.equal(player.running, loops, `${count} bars`)
+    player.stop()
+  }
+})

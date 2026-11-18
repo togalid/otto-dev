@@ -1,3 +1,4 @@
+import { renderPhysiGuitarBass } from './physiguitar-bass.js'
 import { frequency } from './music.js'
 
 export const meterParts = /** @type {const} */ (['drum', 'bass', 'chord', 'melody', 'bell', 'pluck', 'phrase', 'fx'])
@@ -69,6 +70,13 @@ export class ToneBass {
   }
   volume = 0.5
   timbre = 'electric'
+  /** @type {import('./physiguitar-bass.js').ElectricBassSettings|undefined} */
+  electricModel
+  /** @type {Set<AudioBufferSourceNode>} */
+  electricSources = new Set()
+  /** @type {Map<string,AudioBuffer>} */
+  electricBuffers = new Map()
+  electricSignature = ''
   activeTimbre = ''
   /** @type {{waveform:string,octave:number,cent:number}[]|undefined} */
   oscillators
@@ -110,6 +118,11 @@ export class ToneBass {
   }
   /** @param {number} midi @param {number} time @param {number} duration @param {number} [velocity] @param {number} [slideFrom] */
   playAt(midi, time, duration, velocity = 0.8, slideFrom) {
+    if (this.timbre === 'electric' && this.electricModel) {
+      this.playElectric(midi,time,duration,velocity,slideFrom,this.electricModel)
+      return
+    }
+    if (this.activeTimbre === 'physiguitar') this.silence()
     const specs = this.oscillators ?? [{waveform:'',octave:0,cent:0}]
     const signature = JSON.stringify(specs)
     if (specs.every(spec => spec.waveform === 'off')) { if (this.synth) this.silence(); return }
@@ -164,6 +177,54 @@ export class ToneBass {
       if (slideFrom !== undefined) voice.frequency.exponentialRampToValueAtTime(frequency, time + Math.min(0.07, duration * 0.5))
     })
   }
+  /** @param {number} midi @param {number} time @param {number} duration
+   * @param {number} velocity @param {number|undefined} slideFrom
+   * @param {import('./physiguitar-bass.js').ElectricBassSettings} model */
+  playElectric(midi,time,duration,velocity,slideFrom,model) {
+    if (this.activeTimbre !== 'physiguitar' || !this.gain) {
+      this.silence()
+      this.activeTimbre = 'physiguitar'
+      this.gain = this.context.createGain()
+      this.gain.gain.value = this.volume * .25
+      this.gain.connect(partMeter(this.context,'bass'))
+    }
+    const signature = JSON.stringify(model)
+    if (signature !== this.electricSignature) {
+      this.electricBuffers.clear()
+      this.electricSignature = signature
+    }
+    const seconds = Math.max(.01,Math.round(duration*24000)/24000)
+    const key = midi+':'+seconds
+    let buffer = this.electricBuffers.get(key)
+    if (!buffer) {
+      const {samples,sampleRate} = renderPhysiGuitarBass(midi,seconds,model.brightness,model)
+      buffer = this.context.createBuffer(1,samples.length,sampleRate)
+      buffer.copyToChannel(samples,0)
+      if (this.electricBuffers.size >= 32) {
+        const first = this.electricBuffers.keys().next().value
+        if (first !== undefined) this.electricBuffers.delete(first)
+      }
+      this.electricBuffers.set(key,buffer)
+    }
+    const source = this.context.createBufferSource()
+    const level = this.context.createGain()
+    level.gain.value = Math.max(0,Math.min(1,velocity))
+    source.buffer = buffer
+    source.detune.value = this.pitchBend*200
+    const start = Math.max(this.context.currentTime,time)
+    if (slideFrom !== undefined && slideFrom !== midi) {
+      source.playbackRate.setValueAtTime(2**((slideFrom-midi)/12),start)
+      source.playbackRate.exponentialRampToValueAtTime(1,start+Math.min(.07,duration*.5))
+    }
+    source.connect(level).connect(this.gain)
+    this.electricSources.add(source)
+    source.addEventListener('ended',()=>{
+      this.electricSources.delete(source)
+      source.disconnect()
+      level.disconnect()
+    },{once:true})
+    source.start(start)
+  }
   applyToneSettings() {
     if (!this.synth || !this.toneSettings) return
     const {cutoff, resonance, amp, filter} = this.toneSettings
@@ -178,6 +239,7 @@ export class ToneBass {
   setPitchBend(value) {
     this.pitchBend = Math.max(-1,Math.min(1,value))
     this.voices.filter(Boolean).forEach(voice => voice.detune?.rampTo(this.pitchBend * 200,.02))
+    for (const source of this.electricSources) source.detune.setTargetAtTime(this.pitchBend*200,this.context.currentTime,.02)
   }
   /** @param {number} value */
   setModulation(value) {
@@ -209,6 +271,8 @@ export class ToneBass {
   }
   silence() {
     this.displayNotes = []
+    for (const source of this.electricSources) source.stop()
+    this.electricSources.clear()
     this.vibratos.filter(Boolean).forEach(lfo => lfo.dispose())
     this.vibratos = []
     this.toneLfos.filter(Boolean).forEach(lfo => lfo.dispose())

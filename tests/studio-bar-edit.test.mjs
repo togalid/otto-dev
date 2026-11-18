@@ -50,7 +50,7 @@ test('bar menu exposes insert and delete for the selected measure', async () => 
   dom.window.HTMLDialogElement.prototype.close=function(){this.open=false}
   const {mountStudioPageMenu}=await import('../dist/studio-page-menu.js')
   const calls=[]
-  mountStudioPageMenu({breaks:()=>[],skipped:()=>false,toggleSkip(){},sectionLabel:()=>undefined,setSectionLabel(){},toggle(){},show(){},meter:()=>4,setMeter(){},async editBar(bar,operation){calls.push([bar,operation])}})
+  mountStudioPageMenu({breaks:()=>[],sectionLabel:()=>undefined,setSectionLabel(){},toggle(){},show(){},bpm:()=>120,setBpm(){},meter:()=>4,setMeter(){},key:()=>0,keyLabel:(bar,key)=>`${bar}:${key}`,setKey(){},async editBar(bar,operation){calls.push([bar,operation])}})
   const open=()=>document.querySelector('[data-page-bar]').dispatchEvent(new dom.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
   open()
   const buttons=[...document.querySelectorAll('dialog button')]
@@ -76,12 +76,28 @@ test('saving a section name creates a page break once and closes the menu', asyn
   dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true}
   dom.window.HTMLDialogElement.prototype.close=function(){this.open=false}
   const {mountStudioPageMenu}=await import('../dist/studio-page-menu.js')
-  const breaks=[], labels=[], shown=[]
-  mountStudioPageMenu({breaks:()=>breaks,skipped:()=>false,toggleSkip(){},sectionLabel:()=>undefined,
-   setSectionLabel:(bar,label)=>labels.push([bar,label]),toggle:bar=>breaks.push(bar),show:bar=>shown.push(bar),meter:()=>4,setMeter(){}})
+  const breaks=[], labels=[], shown=[], keyChanges=[], bpmChanges=[]
+  mountStudioPageMenu({breaks:()=>breaks,sectionLabel:()=>undefined,
+   setSectionLabel:(bar,label)=>labels.push([bar,label]),toggle:bar=>breaks.push(bar),show:bar=>shown.push(bar),bpm:()=>120,setBpm:(...args)=>bpmChanges.push(args),meter:()=>4,setMeter(){},key:()=>0,keyLabel:(bar,key)=>`${bar}:${key}`,setKey:(...args)=>keyChanges.push(args)})
   const open=bar=>document.querySelector(`[data-page-bar="${bar}"]`).dispatchEvent(new dom.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}))
   const dialog=document.querySelector('dialog')
   const save=[...dialog.querySelectorAll('button')].find(button=>button.textContent==='セクション名を保存')
+  open(3)
+  assert.doesNotMatch(dialog.textContent,/この小節から改ページ|この小節を飛ばす/)
+  assert.equal(dialog.querySelector('[aria-label="拍子の適用範囲"]').value,'single')
+  assert.equal(dialog.querySelector('[aria-label="転調の適用範囲"]').value,'following')
+  const keySelect=dialog.querySelectorAll('select')[2]
+  assert.equal(keySelect.selectedOptions[0].textContent,'3:0')
+  assert.equal(keySelect.options[2].textContent,'3:2')
+  keySelect.value='2'
+  ;[...dialog.querySelectorAll('button')].find(button=>button.textContent==='転調する').click()
+  assert.deepEqual(keyChanges,[[3,2,false]])
+  open(3)
+  const bpmInput=dialog.querySelector('[aria-label="BPM"]')
+  assert.equal(bpmInput.value,'120')
+  bpmInput.value='145'
+  ;[...dialog.querySelectorAll('button')].find(button=>button.textContent==='BPMを変更').click()
+  assert.deepEqual(bpmChanges,[[3,145]])
   open(3)
   dialog.querySelector('input').value='サビ'
   save.click()

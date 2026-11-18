@@ -359,6 +359,8 @@ export class BassSynth {
   constructor(instrument) {
     this.instrument = instrument
   }
+  /** @type {import('./physiguitar-bass.js').ElectricBassSettings|undefined} */
+  electricModel
   timbre = 'electric'
   toneEdited = false
   oscillators = [{waveform:'sawtooth',octave:0,cent:0},{waveform:'off',octave:0,cent:0},{waveform:'off',octave:0,cent:0}]
@@ -390,6 +392,7 @@ export class BassSynth {
   playAt(midi, time, duration, velocity, slideFrom) {
     const tone = this.instrument.engine?.bass
     if (!tone) return
+    tone.electricModel = this.electricModel
     tone.timbre = this.timbre
     tone.setPitchBend(this.pitchBend)
     tone.setModulation(this.modulation)

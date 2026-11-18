@@ -23,9 +23,6 @@ export function mountReferenceControls() {
             h('span', {class: 'lcd-style-name'}, songTitle.value),
           ]),
         ]),
-        h('div', {class: 'lcd-meters', 'aria-hidden': 'true'},
-          meterParts.map(part => h('span', {class: 'channel-meter', 'data-channel-meter': part, title: part},
-            Array.from({length: 8}, () => h('i'))))),
       ]),
     ],
   }).mount('#player-display')
@@ -39,9 +36,10 @@ export function mountReferenceControls() {
     /** @param {AudioContext | undefined} context */
     meter(context) {
       if (frame || !context) return
-      const analysers = meterParts.map(part => partMeter(context, part))
       const segments = meterParts.map(part => document.querySelectorAll(`[data-channel-meter="${part}"]`))
       const bars = segments.map(meters => Array.from(meters, meter => meter.querySelectorAll('i')))
+      if (!bars.some(channel => channel.length)) return
+      const analysers = meterParts.map(part => partMeter(context, part))
       function update() {
         analysers.forEach((analyser, index) => {
           analyser.getFloatTimeDomainData(samples)
@@ -472,8 +470,8 @@ return updatePartIcons
 /** Range controls keep the version-1 baseline inputs mounted for persistence.
  * @param {{workspace:HTMLElement, progression:import('./progression.js').Progression,
  * editingSection:{value:number}, mixerKey:HTMLInputElement, meterInput:HTMLInputElement,
- * tempo:HTMLInputElement, keySelect:HTMLSelectElement, currentBar:()=>number, contextChanged:()=>void, harmonyChanged:()=>void}} controls */
-export function mountSectionControls({workspace, progression, editingSection, mixerKey, meterInput, tempo, keySelect, currentBar, contextChanged, harmonyChanged}) {
+ * tempo:HTMLInputElement, keySelect:HTMLSelectElement, currentBar:()=>number, transposeSong:(delta:number)=>boolean, contextChanged:()=>void, harmonyChanged:()=>void}} controls */
+export function mountSectionControls({workspace, progression, editingSection, mixerKey, meterInput, tempo, keySelect, currentBar, transposeSong, contextChanged, harmonyChanged}) {
   const baselineControls = document.createElement('div')
   baselineControls.hidden = true
   workspace.append(baselineControls)
@@ -505,10 +503,8 @@ export function mountSectionControls({workspace, progression, editingSection, mi
         apply()
       } else refresh()
     }}),
-    scoreKeyStepper({id:'section-key-value', label:'既定のキー', transpose:delta=>{
-      const target = keySection()
-      target.key = ((target.key ?? progression.key) + delta + 12) % 12
-      apply()
+    scoreKeyStepper({id:'section-key-value', label:'曲全体を移調', transpose:delta=>{
+      if (transposeSong(delta)) apply()
     }}),
   ])}).mount(host)
   const tempoValue = /** @type {HTMLInputElement} */ (host.querySelector('.score-bar-tempo'))

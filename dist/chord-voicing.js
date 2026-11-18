@@ -118,7 +118,7 @@ export function voicePhrase(cells) {
   return [...final, end].map(option => option.notes)
 }
 
-const colourExtensions = new Set(['9', 'maj9', 'add9', '11', 'add11',
+const colourExtensions = new Set(['9', 'maj9', 'add9', '7_9', '7_11', 's9', '11', 'add11',
   '13', 'maj13', 'b9', 'b13', 'b9_13', 's9_13', 'b9_b13', 's9_b13'])
 
 /** Comping shapes fit in one hand. With a seventh present, leave the root to

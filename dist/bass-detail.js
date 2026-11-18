@@ -111,3 +111,26 @@ export function mountBassDetail(progression) {
   }).mount('#bass-pattern-detail')
   return refresh
 }
+
+/** @param {import('./physiguitar-bass.js').BassModel} model
+ * @param {(key:keyof import('./physiguitar-bass.js').BassModel,value:number|boolean)=>void} change
+ * @param {()=>void} reset */
+export function bassModelControls(model,change,reset) {
+  const controls = /** @type {const} */ ([
+    ['弦の材質（ナイロン ↔ スチール）','material'], ['弾く位置','pluck'],
+    ['ピックの幅','width'], ['減衰','decay'], ['ミュート','damping'],
+    ['ピックアップ位置','pickup'], ['ドライブ','drive'], ['コンプレッション','compression'],
+  ])
+  return [
+    ...controls.map(([label,key])=>h('label',{},[label,h('input',{
+      type:'range',min:0,max:1,step:.01,value:model[key],
+      onInput:(/** @type {Event} */ event)=>change(key,(/** @type {HTMLInputElement} */ (event.target)).valueAsNumber),
+    })])),
+    h('label',{class:'oto-checkbox'},[
+      h('input',{type:'checkbox',checked:model.harmonics,
+        onChange:(/** @type {Event} */ event)=>change('harmonics',(/** @type {HTMLInputElement} */ (event.target)).checked)}),
+      'ハーモニクス',
+    ]),
+    h('button',{type:'button',class:'melody-deep-toggle',onClick:reset},'弦とエフェクトを初期化'),
+  ]
+}

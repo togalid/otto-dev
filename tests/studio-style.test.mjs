@@ -121,3 +121,27 @@ test('Studio chord and backing page inheritance round-trips and validates saved 
   assert.throws(() => decodeStudioStyle(JSON.stringify({...song, chordPageInheritance:{detached:[0]}})), /Invalid Studio style/)
   assert.throws(() => decodeStudioAccompaniment({...accompaniment, backingPageInheritance:{detached:['8']}}), /Invalid backing page inheritance/)
 })
+
+test('saved chord notation survives decoding and old or unknown values remain optional', () => {
+  const saved = {arrangement:'{}', melody:[], bass:[]}
+  for (const chordNotation of ['chord','number','roman']) assert.equal(decodeStudioStyle(JSON.stringify({...saved,chordNotation})).chordNotation, chordNotation)
+  assert.equal(decodeStudioStyle(JSON.stringify(saved)).chordNotation, undefined)
+  assert.equal(decodeStudioStyle(JSON.stringify({...saved,chordNotation:'unknown'})).chordNotation, undefined)
+})
+
+test('Studio saves the optional numeric chord overlay', () => {
+  const saved = {arrangement:'{}', melody:[], bass:[], showChordNumbers:true}
+  assert.equal(decodeStudioStyle(JSON.stringify(saved)).showChordNumbers, true)
+  assert.equal(decodeStudioStyle(JSON.stringify({...saved, showChordNumbers:false})).showChordNumbers, false)
+  assert.equal(decodeStudioStyle(JSON.stringify({...saved, showChordNumbers:'invalid'})).showChordNumbers, undefined)
+})
+
+test('saved electric bass settings round-trip with defaults for missing controls', () => {
+  const song = {arrangement:'{}',melody:[],bass:[],electricBass:{drive:.7,harmonics:true,brightness:.33}}
+  const decoded = decodeStudioStyle(JSON.stringify(song))
+  assert.equal(decoded.electricBass.drive,.7)
+  assert.equal(decoded.electricBass.harmonics,true)
+  assert.equal(decoded.electricBass.brightness,.33)
+  assert.equal(decoded.electricBass.pluck,.23)
+  assert.deepEqual(decodeStudioStyle(JSON.stringify(decoded)),decoded)
+})

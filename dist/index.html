@@ -80,6 +80,7 @@
               <div id="count-in-control"></div>
               <button id="song-open" type="button" aria-haspopup="dialog" aria-controls="song-dialog">設定保存／ロード</button>
               <button id="appearance-open" type="button" aria-haspopup="dialog" aria-controls="appearance-dialog">外観</button>
+              <button id="studio-midi-open" type="button" aria-haspopup="dialog" aria-controls="studio-midi">MIDI 書き出し</button>
               <button id="studio-suno-open" type="button" aria-haspopup="dialog" aria-controls="studio-suno" hidden>Suno連携</button>
               <a class="settings-credits" href="https://github.com/togalid/otto">Otto © 2026 そそろ</a>
             </div>
@@ -299,6 +300,29 @@
       <textarea aria-label="生成の指示" rows="4" readonly hidden></textarea>
       <p role="status"></p>
     </dialog>
+    <dialog id="studio-midi" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-midi-title">
+      <div class="dialog-heading">
+        <h2 id="studio-midi-title">MIDI 書き出し</h2>
+        <form method="dialog"><button class="dialog-close" aria-label="閉じる">×</button></form>
+      </div>
+      <form class="studio-song-actions">
+        <fieldset class="studio-midi-parts">
+          <legend>書き出すパート</legend>
+          <div class="studio-midi-part-list">
+          <label class="oto-checkbox"><input type="checkbox" name="midi-part" value="melody" checked autofocus><span>メロディ</span></label>
+          <label class="oto-checkbox"><input type="checkbox" name="midi-part" value="chord" checked><span>バッキング</span></label>
+          <label class="oto-checkbox"><input type="checkbox" name="midi-part" value="drums" checked><span>ドラム</span></label>
+          <label class="oto-checkbox"><input type="checkbox" name="midi-part" value="bass" checked><span>ベース</span></label>
+          </div>
+        </fieldset>
+        <div class="studio-midi-range">
+          <label><span>開始セクション</span><select></select></label>
+          <label><span>終了セクション</span><select></select></label>
+        </div>
+        <button type="submit">MIDI を保存</button>
+      </form>
+      <p role="status"></p>
+    </dialog>
     <dialog id="studio-songs" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-songs-title">
       <div class="dialog-heading">
         <h2 id="studio-songs-title">ソング</h2>
@@ -306,6 +330,7 @@
       </div>
       <p data-song-directory></p>
       <div class="studio-song-actions">
+        <button type="button" data-action="midi">MIDI 書き出し</button>
         <button type="button" data-action="folder" autofocus>保存フォルダを選ぶ</button>
         <button type="button" data-action="reconnect" hidden>前回のフォルダに接続</button>
       </div>

@@ -142,7 +142,7 @@ export function chordParts(id, key, degrees) {
               ? '9sus4'
               : '7sus4'
           : (chord.quality === 'aug' ? 'aug' : quality) +
-            (chord.extension === '7inv' && !degrees && !(chord.root === 4 && chord.alter === 0)
+            (chord.extension === '7_11' ? '7(11)' : chord.extension === '7_9' ? '7(9)' : chord.extension === 's9' ? '7(♯9)' : chord.extension === '7inv' && !degrees && !(chord.root === 4 && chord.alter === 0)
               ? '7/' + chromaticNames[(pitch + key + 10) % 12]
               : chord.extension === 'b9_b13'
                 ? '7(♭9,♭13)'
@@ -185,7 +185,7 @@ export function melodyNotes(key, chord, mode) {
     /** @param {number} interval */
     const inScale = (interval) => scalePitches.has((root + interval) % 12)
     const ninth = ['b9', 'b9_13', 'b9_b13'].includes(config.extension) ? 1
-      : ['s9_13', 's9_b13'].includes(config.extension) ? 3 : 2
+      : ['s9', 's9_13', 's9_b13'].includes(config.extension) ? 3 : 2
     const third = config.quality === 'min' || config.quality === 'dim' ? 3
       : config.quality === 'maj' || config.quality === 'aug' ? 4
         : inChord(3) ? 3 : inChord(4) ? 4 : inScale(3) ? 3 : 4

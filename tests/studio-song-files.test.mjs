@@ -41,6 +41,12 @@ test('a folder stores song data, reference audio and independent playback metada
   assert.notEqual(first, second)
   await writeStudioPosition(directory, {file:first, bar:12, section:2})
   assert.deepEqual(await readStudioPosition(directory), {file:first, bar:12, section:2})
+  await writeStudioPosition(directory, {file:first, bar:12, section:2, view:'backing'})
+  assert.deepEqual(await readStudioPosition(directory), {file:first, bar:12, section:2, view:'backing'})
+  for (const notation of ['chord', 'number', 'roman']) {
+    await writeStudioPosition(directory, {file:first, bar:12, section:2, view:'backing', notation})
+    assert.deepEqual(await readStudioPosition(directory), {file:first, bar:12, section:2, view:'backing', notation})
+  }
   assert.equal((await listStudioSongs(directory)).length, 2)
 
   const reopened = await readStudioSong(directory, first)

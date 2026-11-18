@@ -1,3 +1,5 @@
+import { bassModelControls } from './bass-detail.js'
+import { readElectricBass } from './physiguitar-bass.js'
 import { instrumentToneEditor } from './buddy-view.js'
 import { bindSynthKnob } from './main-controls.js'
 import * as Vue from './vendor/vue.runtime.esm-browser.prod.js'
@@ -60,7 +62,7 @@ export function mountQuickMixer({
   let lfoPreviousTime
   /** Keep visual updates independent of the audio scheduler. */
   function animateFilter() {
-    if (!bassToneOpen.value || playable !== 'bass') { filterFrame = 0; lfoPreviousTime = undefined; return }
+    if (!bassToneOpen.value || playable !== 'bass' || bass.timbre !== 'synth') { filterFrame = 0; lfoPreviousTime = undefined; return }
     const envelope = bass.instrument.engine?.bass.synth?.filterEnvelope
     const time = bass.instrument.context?.currentTime
     if (time !== undefined) {
@@ -73,7 +75,7 @@ export function mountQuickMixer({
     ampNote.value = note && time !== undefined ? {...note,now:time} : null
     filterFrame = requestAnimationFrame(animateFilter)
   }
-  function startFilterAnimation() { if (!filterFrame && bassToneOpen.value && playable === 'bass') filterFrame = requestAnimationFrame(animateFilter) }
+  function startFilterAnimation() { if (!filterFrame && bassToneOpen.value && playable === 'bass' && bass.timbre === 'synth') filterFrame = requestAnimationFrame(animateFilter) }
 
   /** @type {HTMLSelectElement[]} */
   let controls = []
@@ -81,10 +83,12 @@ export function mountQuickMixer({
   let playable
   let unmountPlay = () => {}
   document.addEventListener('bass-editor-ready', () => { fieldsRevision.value++ })
-  document.querySelector('#bass-timbre')?.addEventListener('change', event => {
-    if ((/** @type {HTMLSelectElement} */ (event.currentTarget)).value !== 'synth') bassToneOpen.value = false
+  const bassChoice = document.querySelector('#bass-timbre')
+  for (const event of ['change','part-sync']) bassChoice?.addEventListener(event,()=>{
+    bassToneOpen.value = false
     fieldsRevision.value++
   })
+  document.addEventListener('electric-bass-restored',()=>{ fieldsRevision.value++ })
   const fieldsApp = createApp({ render: renderQuickFields })
   fieldsApp.mount(quickFields)
   const accompanimentParts = /** @type {const} */ (['drums', 'bass', 'chord'])
@@ -274,6 +278,8 @@ export function mountQuickMixer({
 
   function renderQuickFields() {
     fieldsRevision.value
+    const bassVoice = (/** @type {HTMLSelectElement|null} */ (bassChoice))?.value
+    const electric = bassVoice === 'electric' ? bass.electricModel : undefined
     const chordPreview = chordPreviewActive.value
     const chordVoice = /** @type {HTMLSelectElement|null} */ (document.getElementById('chord-timbre'))
     const part = chordPreview ? 'chord' : playable
@@ -319,7 +325,7 @@ export function mountQuickMixer({
                 }))
               : undefined,
           }),
-          playable === 'bass' && index === 0 ? h('button', { type: 'button', class: 'melody-deep-toggle', 'aria-controls': 'bass-tone-settings', 'aria-expanded': String(bassToneOpen.value), onClick: () => { bassToneOpen.value = !bassToneOpen.value; if (bassToneOpen.value) { quickAdvanced.delete('bass'); workspace.classList.add('hide-accompaniment-detail') } startFilterAnimation(); fieldsRevision.value++ } }, 'こだわる') : null,
+          playable === 'bass' && index === 0 && (electric || bassVoice === 'synth') ? h('button', { type: 'button', class: 'melody-deep-toggle', 'aria-controls': 'bass-tone-settings', 'aria-expanded': String(bassToneOpen.value), onClick: () => { bassToneOpen.value = !bassToneOpen.value; if (bassToneOpen.value) { quickAdvanced.delete('bass'); workspace.classList.add('hide-accompaniment-detail') } startFilterAnimation(); fieldsRevision.value++ } }, 'こだわる') : null,
           playable && playable !== 'drums' && playable !== 'chord' && index === controls.length - 1
             ? h(
                 'button',
@@ -431,7 +437,21 @@ export function mountQuickMixer({
         h('polyline',{points:lfoPoints,class:'synth-filter-line'}),
         bass.lfo.depth > 0 ? h('line',{x1:lfoPhase.value*120,x2:lfoPhase.value*120,y1:8,y2:117,class:'synth-amp-playhead','aria-hidden':'true'}) : null
       ])
-      const bassTonePanel = h('section',{id:'bass-tone-settings',hidden:!bassToneOpen.value,style:'grid-column:1 / -1'},[h('div',{class:'tone-editor synth-editor'},[
+      const electricPanel = electric ? h('div',{class:'studio-loop-detail'},[
+        h('label',{},['明るさ',h('input',{type:'range',min:0,max:1,step:.01,value:electric.brightness,
+          onInput:(/** @type {Event} */ event)=>{
+            electric.brightness = (/** @type {HTMLInputElement} */ (event.target)).valueAsNumber
+            fieldsRevision.value++
+          }})]),
+        ...bassModelControls(electric,(key,value)=>{
+          Object.assign(electric,{[key]:value})
+          fieldsRevision.value++
+        },()=>{
+          bass.electricModel = readElectricBass(undefined)
+          fieldsRevision.value++
+        }),
+      ]) : null
+      const bassTonePanel = h('section',{id:'bass-tone-settings',hidden:!bassToneOpen.value,style:'grid-column:1 / -1'},electricPanel ? [electricPanel] : [h('div',{class:'tone-editor synth-editor'},[
         h('fieldset',{class:'synth-osc'},[h('legend','OSC'),h('div',{class:'synth-osc-bank'},[bass.oscillators[0]].map((osc,index)=>{
           if (!waveIds.includes(osc.waveform) || osc.waveform === 'off') osc.waveform = 'sawtooth'
           const waveIndex=waveIds.indexOf(osc.waveform)
@@ -451,7 +471,7 @@ export function mountQuickMixer({
           h('div',{class:'synth-osc-control'},[control('LFO波形',lfoIndex,0,3,1,'',value=>{bass.lfo.waveform=lfoWaveforms[value]},true),h('svg',{class:'synth-wave-icon',viewBox:'0 0 40 20',role:'img','aria-label':lfoWaveformNames[lfoIndex]},[h('path',{d:['M3 10 C8 -1 12 -1 17 10 S26 21 31 10 S35 1 37 3','M3 17 L11 3 L19 17 L27 3 L35 17','M3 17 L15 3 L15 17 L27 3 L27 17 L37 5','M3 16 V4 H12 V16 H22 V4 H32 V16 H37'][lfoIndex],fill:'none',stroke:'currentColor','stroke-width':2.8,'stroke-linecap':'round','stroke-linejoin':'round'})])])
         ]),h('div',{class:'synth-lfo-display'},[lfoCurve])]),
       ])])
-      if (document.querySelector('#bass-tone-button-host') && (/** @type {HTMLSelectElement|null} */ (document.querySelector('#bass-timbre')))?.value === 'synth') {
+      if (document.querySelector('#bass-tone-button-host') && (electric || bassVoice === 'synth')) {
         fields.push(h(Teleport, {to:'#bass-tone-button-host'}, [h('button', {type:'button', class:'melody-deep-toggle', 'aria-controls':'bass-tone-settings', 'aria-expanded':String(bassToneOpen.value), onClick:()=>{bassToneOpen.value = !bassToneOpen.value; startFilterAnimation()}}, 'こだわる')]))
       }
       fields.push(h(Teleport, {to:'#bass-tone-editor-host'}, [bassTonePanel]))

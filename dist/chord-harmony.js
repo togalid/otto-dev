@@ -62,7 +62,7 @@ export const orderedSlashShapes = new Map([
 
 // Relative upper structures retain the selected Pad bass under transposition.
 for (let offset=0;offset<12;offset++) {
-  for (const [quality,steps,label] of /** @type {[string,number[],string][]} */ ([['maj',[0,4,7],''],['maj7',[0,4,7,11],'△7'],['maj9',[0,4,7,11,14],'△9'],['dom7',[0,4,7,10],'7'],['dom9',[0,4,7,10,14],'9'],['min',[0,3,7],'m'],['min7',[0,3,7,10],'m7'],['min9',[0,3,7,10,14],'m9']])) {
+  for (const [quality,steps,label] of /** @type {[string,number[],string][]} */ ([['dim',[0,3,6],'dim'],['dim7',[0,3,6,9],'dim7'],['aug',[0,4,8],'aug'],['aug7',[0,4,8,10],'aug7'],['halfDim',[0,3,6,10],'m7♭5'],['sus2',[0,2,7],'sus2'],['sus4',[0,5,7],'sus4'],['sus47',[0,5,7,10],'7sus4'],['maj',[0,4,7],''],['maj6',[0,4,7,9],'6'],['min6',[0,3,7,9],'m6'],['maj7',[0,4,7,11],'△7'],['maj9',[0,4,7,11,14],'△9'],['dom7',[0,4,7,10],'7'],['dom9',[0,4,7,10,14],'9'],['min',[0,3,7],'m'],['min7',[0,3,7,10],'m7'],['min9',[0,3,7,10,14],'m9']])) {
     orderedSlashShapes.set(`pad_${offset}_${quality}`, {intervals:[0,...steps.map(step=>offset+step+ (offset<3?12:0))],upper:offset,quality:label})
   }
 }
@@ -109,6 +109,9 @@ export function chordConfig(id) {
       '9',
       'maj9',
       'add9',
+      '7_9',
+      '7_11',
+      's9',
       '11',
       'add11',
       'b9',
@@ -191,6 +194,9 @@ export function bassHarmonyNotes(id, key) {
       'maj7',
       '9',
       'maj9',
+      '7_9',
+      '7_11',
+      's9',
       '11',
       'b9',
       'b13',
@@ -211,12 +217,12 @@ export function bassHarmonyNotes(id, key) {
             ? 11
             : 10),
     )
-  if (['9', 'maj9', 'add9', '11', 'add11'].includes(chord.extension))
+  if (['9', 'maj9', 'add9', '7_9', '11', 'add11'].includes(chord.extension))
     result.push(bass + 26)
-  if (['11', 'add11'].includes(chord.extension)) result.push(bass + 29)
+  if (['11', 'add11', '7_11'].includes(chord.extension)) result.push(bass + 29)
   if (['b9', 'b9_13'].includes(chord.extension)) result.push(bass + 25)
   if (chord.extension === 'b13') result.push(bass + 32)
-  if (chord.extension === 's9_13') result.push(bass + 27)
+  if (['s9', 's9_13'].includes(chord.extension)) result.push(bass + 27)
   if (['b9_13', 's9_13'].includes(chord.extension)) result.push(bass + 33)
   if (chord.extension === '6') result.push(bass + 21)
   if (['13', 'maj13'].includes(chord.extension))
@@ -226,7 +232,7 @@ export function bassHarmonyNotes(id, key) {
   if (chord.extension === '7inv') return isPlainFifthSeven(chord)
     ? [bass, bass + 4, bass + 7, bass + 10] : [bass - 2, bass, bass + 4, bass + 7]
   if (
-    ['9', 'maj9', 'add9', '11', 'add11', 'b9', 'b13', 'b9_13', 's9_13',
+    ['9', 'maj9', 'add9', '7_9', '7_11', 's9', '11', 'add11', 'b9', 'b13', 'b9_13', 's9_13',
       '13', 'maj13', 'b9_b13', 's9_b13'].includes(chord.extension)
   ) {
     // Place the seventh just below the upper octave, then the ninth, third,

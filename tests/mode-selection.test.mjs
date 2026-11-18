@@ -40,3 +40,25 @@ test('mode preview only enters the selected available mode after explicit confir
   unmount()
   assert.equal(host.childElementCount, 0)
 })
+
+test('desktop Studio opens the loop and restores Studio on return', async () => {
+  const { mountDesktopStudioLoop } = await import('../dist/studio-loop-view.js')
+  const studio = document.createElement('section')
+  studio.className = 'shell'
+  studio.innerHTML = '<button data-open-mode="studio-loop">ループ試作</button>'
+  document.body.append(studio)
+  const launch = studio.querySelector('button')
+  let stopped = 0
+  mountDesktopStudioLoop(() => stopped++)
+  launch.click()
+  const loop = document.querySelector('.studio-loop')
+  assert.equal(stopped, 1)
+  assert.equal(studio.hidden, true)
+  assert.equal(loop.hidden, false)
+  assert.match(loop.textContent, /ループスタジオ/)
+  assert.match(loop.textContent, /PhysiGuitar/)
+  loop.querySelector('.mode-back').click()
+  assert.equal(loop.hidden, true)
+  assert.equal(studio.hidden, false)
+  assert.equal(document.activeElement, launch)
+})

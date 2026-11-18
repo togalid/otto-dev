@@ -1,3 +1,4 @@
+import { readElectricBass } from './physiguitar-bass.js'
 import { chordChoices, recordedChord } from './chord-harmony.js'
 
 export const studioPitchRange = {
@@ -110,7 +111,7 @@ export function decodeStudioAccompaniment(value) {
 
 /** @param {string} json */
 export function decodeStudioStyle(json) {
-  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks, chordPageInheritance} = JSON.parse(json)
+  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks, chordPageInheritance, chordNotation, showChordNumbers, electricBass} = JSON.parse(json)
   const validRhythm = (/** @type {StudioNote} */ note, /** @type {{min:number,max:number}} */ range) =>
     (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) &&
     (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet)) &&
@@ -132,6 +133,9 @@ export function decodeStudioStyle(json) {
   }
   return {
     arrangement, melody, bass,
+    ...(electricBass === undefined ? {} : {electricBass:readElectricBass(electricBass)}),
+    ...(typeof showChordNumbers === 'boolean' ? {showChordNumbers} : {}),
+    ...(['chord','number','roman'].includes(chordNotation) ? {chordNotation: /** @type {'chord'|'number'|'roman'} */ (chordNotation)} : {}),
     ...(chordPageInheritance === undefined ? {} : {chordPageInheritance: {detached: /** @type {number[]} */ ([...new Set(chordPageInheritance.detached)])}}),
     ...(scorePageBreaks === undefined ? {} : {scorePageBreaks: /** @type {number[]} */ ([...new Set(scorePageBreaks)].sort((a, b) => a - b))}),
     ...(melodyTechniques === undefined ? {} : {melodyTechniques}),

@@ -81,6 +81,7 @@ fn main() {
             studio::studio_file_write,
             studio::studio_file_remove,
             studio::studio_suno_save_wav,
+            studio::studio_save_midi,
             studio::studio_suno_open_guide,
             audio::desktop_drum_kits,
             audio::desktop_drum_sample,

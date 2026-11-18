@@ -1,11 +1,12 @@
 import { renameStudioSong, deleteStudioSong, isSameStudioDirectory, listStudioSongs, readStudioPosition, readStudioSong, rememberedStudioDirectory, studioDirectoryPicker, writeStudioPosition, writeStudioSong } from './studio-song-files.js'
 import { desktopApi } from './desktop-platform.js'
+import { decodeStudioStyle } from './studio-style.js'
 
 /** @typedef {import('./studio-song-files.js').StudioDirectory} StudioDirectory */
 /** @typedef {import('./studio-song-files.js').StudioPosition} StudioPosition */
 /** @typedef {import('./studio-song-files.js').StudioAudio} StudioAudio */
 /** @typedef {{ready:Promise<void>, capture:()=>string, reset:()=>Promise<void>, restore:(json:string,audio?:StudioAudio)=>Promise<void>, audio:()=>StudioAudio|undefined, title:(name:string)=>void,
- * restart?:()=>Promise<unknown>, stop:()=>void, position:()=>Omit<StudioPosition,'file'>, seek:(position:Omit<StudioPosition,'file'>)=>void}} StudioActions */
+ * midi?:(title:string)=>void, restart?:()=>Promise<unknown>, stop:()=>void, position:()=>Omit<StudioPosition,'file'>, seek:(position:Omit<StudioPosition,'file'>)=>void}} StudioActions */
 
 /** @param {StudioActions} actions */
 export function mountStudioSongs(actions) {
@@ -21,6 +22,11 @@ export function mountStudioSongs(actions) {
   const library = /** @type {HTMLElement} */ (dialog.querySelector('[data-song-library]'))
   const list = /** @type {HTMLElement} */ (dialog.querySelector('[data-song-list]'))
   const legacy = /** @type {HTMLElement} */ (dialog.querySelector('[data-song-legacy]'))
+  const midiButton = button('midi')
+  if (midiButton) {
+    midiButton.hidden = !actions.midi
+    midiButton.onclick = () => actions.midi?.(title)
+  }
   const folderButton = button('folder')
   const reconnectButton = button('reconnect')
   const saveButton = button('save')
@@ -124,7 +130,8 @@ export function mountStudioSongs(actions) {
   async function load(target, filename, position) {
     const song = await readStudioSong(target, filename)
     await actions.restore(song.json, song.audio)
-    actions.seek(position ?? {bar:0, section:0})
+    const savedNotation = decodeStudioStyle(song.json).chordNotation
+    actions.seek({...position ?? {bar:0, section:0}, ...(savedNotation ? {notation:savedNotation} : {})})
     setCurrent(song.name, filename)
   }
 

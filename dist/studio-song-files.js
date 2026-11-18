@@ -5,7 +5,7 @@
  * keys():AsyncIterableIterator<string>
  * }} BrowserStudioDirectory */
 /** @typedef {BrowserStudioDirectory|NativeStudioDirectory} StudioDirectory */
-/** @typedef {{file:string, bar:number, section:number}} StudioPosition */
+/** @typedef {{file:string, bar:number, section:number, view?:'backing', notation?:'chord'|'number'|'roman'}} StudioPosition */
 /** @typedef {{file:File, offset:number}} StudioAudio */
 /** @typedef {{name:string, json:string, audio?:StudioAudio}} StudioSong */
 /** @typedef {{file:string, name:string, offset:number}} AudioRecord */
@@ -232,7 +232,7 @@ export async function readStudioPosition(directory) {
         !Number.isSafeInteger(data.bar) || data.bar < 0 || !Number.isSafeInteger(data.section) || data.section < 0) {
       throw new Error('Invalid session metadata')
     }
-    return {file:data.file, bar:data.bar, section:data.section}
+    return {file:data.file, bar:data.bar, section:data.section, ...(data.view === 'backing' ? {view:'backing'} : {}), ...(['chord','number','roman'].includes(data.notation) ? {notation:data.notation} : {})}
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotFoundError') return null
     throw error

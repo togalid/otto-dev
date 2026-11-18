@@ -56,6 +56,11 @@ function buildRhythmPatterns(palette) {
     }
   }
   if (palette) {
+    const middle = paletteIndices.find(index => phrases[index].durations.join(',') === '0.25,0.5,0.25')
+    if (middle !== undefined) {
+      pairs.set(middle, phrases.length)
+      phrases.push({durations:[-.25, .5, .25]})
+    }
     const parent = paletteIndices.find(index => phrases[index].durations.join(',') === '0.5,0.25,0.25')
     if (parent !== undefined) {
       pairs.set(parent, phrases.length)
@@ -153,8 +158,8 @@ export function rhythmPreviewGlyph(duration, beamed, tieNext, nextBeamed, nextDu
   ]
 }
 
-/** @param {number[]} durations @param {number} [spacing] */
-export function rhythmButtonNotation(durations, spacing = 16) {
+/** @param {number[]} durations @param {number} [spacing] @param {number} [tripletStart] */
+export function rhythmButtonNotation(durations, spacing = 16, tripletStart = -1) {
   const segments = rhythmDisplaySegments(durations)
   durations = segments.map(segment => segment.duration)
   const items = []
@@ -194,7 +199,11 @@ export function rhythmButtonNotation(durations, spacing = 16) {
       children.push(h('path', {d:`M${x} 14H${x + (index === group.length - 1 ? -6 : 6)}`,stroke:'currentColor','stroke-width':3}))
       if (length <= .0625) children.push(h('path', {d:`M${x} 19H${x + (index === group.length - 1 ? -6 : 6)}`,stroke:'currentColor','stroke-width':3}))
     })
-    items.push(h('svg', {class:'arrange-beamed-notes', viewBox:`0 0 ${group.length * spacing + 4} 32`, width:group.length * spacing + 4, height:32, 'aria-hidden':'true'}, children))
+    const hasTriplet = tripletStart >= i && tripletStart + 2 < end
+    if (hasTriplet) children.push(h('text', {x:firstStem + (tripletStart - i + 1) * spacing,
+      y:-1, 'text-anchor':'middle', 'font-size':10, fill:'currentColor'}, '3'))
+    items.push(h('svg', {class:'arrange-beamed-notes', viewBox:`0 ${hasTriplet ? -10 : 0} ${group.length * spacing + 4} ${hasTriplet ? 42 : 32}`,
+      width:group.length * spacing + 4, height:hasTriplet ? 42 : 32, 'aria-hidden':'true'}, children))
     i = end
   }
   return items

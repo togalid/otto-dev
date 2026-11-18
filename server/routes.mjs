@@ -3,7 +3,11 @@ import { bundledDrumKits } from '../dist/drum-kit-manifest.js'
 // Explicit public files: server code, configuration, and user files are never exposed.
 export const routes = new Map([
   ['/song-sketch.js', ['song-sketch.js', 'text/javascript']],
+  ['/faust-stk-piano.js', ['faust-stk-piano.js', 'text/javascript']],
+  ['/vendor/faust-stk-piano.wasm', ['vendor/faust-stk-piano.wasm', 'application/wasm']],
   ['/studio-loop-view.js', ['studio-loop-view.js', 'text/javascript']],
+  ['/physiguitar-bass.js', ['physiguitar-bass.js', 'text/javascript']],
+  ['/studio-loop-singing.js', ['studio-loop-singing.js', 'text/javascript']],
   ['/studio-loop-player.js', ['studio-loop-player.js', 'text/javascript']],
   ['/studio-loop-patterns.js', ['studio-loop-patterns.js', 'text/javascript']],
   ['/studio-rhythm.js', ['studio-rhythm.js', 'text/javascript']],
@@ -17,6 +21,7 @@ export const routes = new Map([
   ['/score-midi.js', ['score-midi.js', 'text/javascript']],
   ['/studio-editors.js', ['studio-editors.js', 'text/javascript']],
   ['/studio-style.js', ['studio-style.js', 'text/javascript']],
+  ['/studio-midi.js', ['studio-midi.js', 'text/javascript']],
   ['/studio-songs.js', ['studio-songs.js', 'text/javascript']],
   ['/studio-suno.js', ['studio-suno.js', 'text/javascript']],
   ['/studio-song-files.js', ['studio-song-files.js', 'text/javascript']],

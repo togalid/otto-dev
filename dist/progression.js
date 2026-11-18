@@ -144,6 +144,8 @@ export class Progression {
   barSettings = {}
   songMode = false
   loopSong = false
+  maxLoopBars = Infinity
+  get shouldLoopSong() { return this.loopSong && this.barCount() <= this.maxLoopBars }
   /** @type {number | null} */
   referenceBpm = null
   songBpm = 100
@@ -173,7 +175,7 @@ export class Progression {
 
   /** @param {number} absoluteBar */
   positionAt(absoluteBar) {
-    if(this.songMode){const bar=this.loopSong ? absoluteBar%this.barCount() : Math.min(absoluteBar,this.barCount()-1);return this.scheduledSections.get(absoluteBar) ?? {bar,section:this.songSectionAt(bar)}}
+    if(this.songMode){const bar=this.shouldLoopSong ? absoluteBar%this.barCount() : Math.min(absoluteBar,this.barCount()-1);return this.scheduledSections.get(absoluteBar) ?? {bar,section:this.songSectionAt(bar)}}
     const known = this.scheduledSections.get(absoluteBar)
     if (known) return known
     let section = this.sectionForNextBar()
@@ -454,10 +456,10 @@ export class Progression {
     this.stop()
     if (this.songMode && this.barSettings[bar]?.skip) {
       const count = this.barCount()
-      let remaining = this.loopSong ? count : count - bar
+      let remaining = this.shouldLoopSong ? count : count - bar
       while (remaining-- > 0 && this.barSettings[bar]?.skip) {
         bar++
-        if (bar === count && this.loopSong) bar = 0
+        if (bar === count && this.shouldLoopSong) bar = 0
       }
       if (bar >= count || this.barSettings[bar]?.skip) return
       beat = 0
@@ -564,7 +566,7 @@ export class Progression {
     }
     if (this.nextTime < now - 0.15) {
       if (this.songMode) {
-        const finished = !this.loopSong && this.nextStep >= this.barCount()
+        const finished = !this.shouldLoopSong && this.nextStep >= this.barCount()
         this.stop()
         if (!finished) this.onDeadlineMiss()
         return
@@ -572,15 +574,15 @@ export class Progression {
       this.nextTime = now + 0.05
     }
     while (this.nextTime < now + 0.12) {
-      if(this.songMode && !this.loopSong && this.nextStep>=this.barCount()){if(this.pending.length===0 && now>=this.nextTime)this.stop();break}
+      if(this.songMode && !this.shouldLoopSong && this.nextStep>=this.barCount()){if(this.pending.length===0 && now>=this.nextTime)this.stop();break}
       // A live length edit takes effect at the next unscheduled bar.
       if (this.nextStep >= this.barCount(this.nextSection)) this.nextStep = 0
       if (this.songMode && this.barSettings[this.nextStep]?.skip) {
         const count = this.barCount()
-        let remaining = this.loopSong ? count : count - this.nextStep
+        let remaining = this.shouldLoopSong ? count : count - this.nextStep
         while (remaining-- > 0 && this.barSettings[this.nextStep]?.skip) {
           this.nextStep++
-          if (this.loopSong && this.nextStep === count) this.nextStep = 0
+          if (this.shouldLoopSong && this.nextStep === count) this.nextStep = 0
         }
         if (this.nextStep >= count || this.barSettings[this.nextStep]?.skip) {
           if (now >= this.nextTime) this.stop()
@@ -837,7 +839,7 @@ export class Progression {
       this.pendingPadHits.sort((a,b) => a.time - b.time)
       this.startBeat = 0
       this.nextAbsoluteBar++
-      if(this.songMode && !this.loopSong && this.nextStep+1>=this.barCount(section)){this.nextStep++;break}
+      if(this.songMode && !this.shouldLoopSong && this.nextStep+1>=this.barCount(section)){this.nextStep++;break}
       this.nextStep = (this.nextStep + 1) % this.barCount(section)
     }
     while (this.pendingLiveBass.length && this.pendingLiveBass[0].time <= now + .03) {

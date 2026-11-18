@@ -420,3 +420,26 @@ mod tests {
         assert!(studio_file(&folders, registered.id, SONG).is_err());
     }
 }
+
+#[tauri::command]
+pub async fn studio_save_midi(app: AppHandle, name: String, data: Vec<u8>) -> Result<bool, String> {
+    let zip = name.ends_with(".zip") && data.starts_with(b"PK\x03\x04");
+    let midi = name.ends_with(".mid") && data.starts_with(b"MThd");
+    if data.len() < 26 || data.len() > 16 * 1024 * 1024 || !(midi || zip) {
+        return Err("MIDI を読み込めませんでした。".into());
+    }
+    let picker = app.dialog().file();
+    let picker = if zip {
+        picker.add_filter("ZIP", &["zip"])
+    } else {
+        picker.add_filter("MIDI", &["mid"])
+    };
+    let Some(selected) = picker.set_file_name(name).blocking_save_file() else {
+        return Ok(false);
+    };
+    let path = selected
+        .into_path()
+        .map_err(|_| "保存先を開けませんでした。")?;
+    atomic_write(&path, &data).map_err(|_| "MIDI を保存できませんでした。")?;
+    Ok(true)
+}

@@ -76,7 +76,7 @@
   gap: 8px 14px;
 }
 .studio-loop-setting { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.studio-loop-setting input[type=number] {
+.studio-loop-setting input:is([type=number],[type=text]) {
   width: 4.5em;
   min-height: 32px;
   padding: 4px 6px;
@@ -103,3 +103,5 @@
 
 .studio-loop .studio-loop-bars .studio-loop-chord { flex:1; text-align:center; background:var(--oto-display); color:var(--oto-display-ink); box-shadow:var(--oto-recess); }
 .studio-loop .studio-loop-bars .studio-loop-chord[aria-current] { background:var(--oto-secondary); color:var(--oto-key); }
+
+.studio-loop-setting input[type=text] { width: min(22rem, 100%); }

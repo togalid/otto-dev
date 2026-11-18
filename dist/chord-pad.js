@@ -173,7 +173,7 @@ const keyboard = /** @type {HTMLElement} */ (voicing.querySelector('.voicing-key
 const midiStatus = /** @type {HTMLOutputElement} */ (voicing.querySelector('output'))
 const captured = new Set(/** @type {number[]} */ ([]))
 const heldMidi = new Set(/** @type {number[]} */ ([]))
-/** @type {{index:number,zone:string,button:HTMLButtonElement}|{id:string,button:HTMLElement}|null} */
+/** @type {{index:number,zone:string,button:HTMLButtonElement}|null} */
 let edit = null
 let replaceOnMidi = true
 let originalParent = /** @type {HTMLElement|null} */ (null)
@@ -268,29 +268,16 @@ voicingForm.addEventListener('submit',event=>{
   midiStatus.textContent = 'コード名と鍵盤の音を入力してください。'
   return
  }
- if ('id' in edit) {
-  const current = edit.id
-  const id = 'v:'+JSON.stringify([recordedChord(current)?.base ?? current,name,[...captured].sort((a,b)=>a-b)])
-  sendToScore({type:'oto-voicing-apply',id})
- } else {
-  const {index,zone} = edit
-  const current = chord(index,zone).id
-  const id = 'v:'+JSON.stringify([recordedChord(current)?.base ?? current,name,[...captured].sort((a,b)=>a-b)])
-  selectRecording(index+':'+zone,id)
-  if (embedded) sendToScore({type:'oto-pad-chord',id})
-  refreshPadLabels()
- }
+ const {index,zone} = edit
+ const current = chord(index,zone).id
+ const id = 'v:'+JSON.stringify([recordedChord(current)?.base ?? current,name,[...captured].sort((a,b)=>a-b)])
+ selectRecording(index+':'+zone,id)
+ if (embedded) sendToScore({type:'oto-pad-chord',id})
+ refreshPadLabels()
  if(overlay)overlay.close();else voicing.close()
 })
 window.addEventListener('oto-voicing',event=>{
  const data = /** @type {CustomEvent} */ (event).detail
- if (embedded &&
-     data?.type === 'oto-voicing-edit' && typeof data.id === 'string' &&
-     Number.isInteger(data.key) && data.key >= 0 && data.key < 12 && !overlay?.open) {
-  edit = {id:data.id,button:/** @type {HTMLElement} */ (document.querySelector('#pads'))}
-  showVoicing(data.id,data.key)
-  return
- }
  if (!(voicing.open || overlay?.open)) return
  if (data?.type === 'oto-voicing-status' && typeof data.message === 'string') midiStatus.textContent = data.message
  if (data?.type !== 'oto-voicing-note' || !Number.isInteger(data.midi) || data.midi<0 || data.midi>127) return

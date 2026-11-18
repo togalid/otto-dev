@@ -1,6 +1,7 @@
+import { recordedChord } from './chord-harmony.js'
 import { melodyPresets } from './melody-presets.js'
 import { mountMelodyVoiceChoice } from './part-steppers.js'
-import { rootPitch, bassHarmonyNotes } from './music.js'
+import { rootPitch, bassHarmonyNotes, displayChordParts } from './music.js'
 
 /** @typedef {ReturnType<typeof import('./melody-arrange.js').mountMelodyEditor>} StudioEditor */
 /** @typedef {NonNullable<Parameters<typeof import('./melody-arrange.js').mountMelodyEditor>[1]>} EditorOptions */
@@ -54,7 +55,8 @@ export function mountStudioEditors({
           const id = beat === 0 ? progression.slots[bar] : progression.beatSlots[bar]?.[beat]
           if (!id) return null
           const {main, suffix} = displayParts(id, key)
-          return {beat, position: beat * progression.chordBeatLength(bar), label: main + suffix}
+          const number = displayChordParts(recordedChord(id)?.base ?? id, key, 'number')
+          return {beat, position: beat * progression.chordBeatLength(bar), label: main + suffix, number: number.main + number.suffix}
         }).filter(change => change !== null)
       },
       bassChordForBeat:beat => {
@@ -93,7 +95,7 @@ export function mountStudioEditors({
       cutBacking:beat=>backingEditor?.cutBacking(beat),
       backingCursor:()=>backingEditor?.inputPosition() ?? null,
       backingPreview:()=>backingEditor?.rhythmPreviewState() ?? null,
-      selectBackingBeat:beat=>backingEditor?.selectInputPosition(beat), previewTimbre, auditionTempo:bar=>progression.bpmForBar(bar), rhythmPalette:true, rhythmNotationSpacing:30})
+      selectBackingBeat:beat=>backingEditor?.selectInputPosition(beat), previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
     onMelodyMounted(melodyEditor)
     progression.studioMelody = () => {
       const notes = melodyEditor.getNotes(true)
@@ -139,7 +141,7 @@ export function mountStudioEditors({
       rhythmNotationSpacing:30,
       paginationTarget:'#bass-score-pagination',
       previewBass,
-      auditionTempo:bar=>progression.bpmForBar(bar),
+     
     })
     onBassMounted(bassEditor)
     progression.studioBass = bassEditor.getPlaybackNotes

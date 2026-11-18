@@ -1824,11 +1824,15 @@ meterInput.addEventListener('input', () => {
 import { mountScorePad } from './score-pad.js'
 const studioChordPad = mountScorePad({
  sidebar:true,
+ keyboardEnabled:()=>!!desktopApi && chordStripActive.value && !backingPaletteActive.value,
  onTarget: target => { chordStripTarget.value = target },
  onChordChange:(before,after)=>{
   const beats = /** @type {number[]} */ ([])
   after.forEach((row,bar)=>row.forEach((chord,beat)=>{
-   if (beat > 0 && chord && chord !== before[bar]?.[beat]) beats.push(bar * 4 + beat * progression.chordBeatLength(bar))
+   if (beat === 0 || !chord || chord === before[bar]?.[beat]) return
+   const previous = row.slice(0,beat).reverse().find(value => value !== null)
+   const same = previous && JSON.stringify(chordConfig(previous)) === JSON.stringify(chordConfig(chord)) && !previous.startsWith('v:') && !chord.startsWith('v:')
+   if (previous !== chord && !same) beats.push(bar * 4 + beat * progression.chordBeatLength(bar))
   }))
   return studioAccompanimentEditors.backing?.splitBackingAt(beats)
  },

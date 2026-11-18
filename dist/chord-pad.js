@@ -1,4 +1,4 @@
-import { recordedChord } from './chord-harmony.js'
+import { recordedChord, rootPitch } from './chord-harmony.js'
 import {padChordNotes, customChord, qualityGroups, rememberChordQuality, displayChordParts, chordConfig} from './music.js'
 import {createChoiceMenu} from './choice-menu.js'
 const degrees=['I','II','III','IV','V','VI','VII','♯I','♭III','♯IV','♭VI','♭VII']
@@ -114,6 +114,46 @@ window.addEventListener('storage',event=>{
  recordings = loadRecordings()
  refreshPadLabels()
 })
+const paletteHistoryKey = 'oto.chord-pad.history.v1'
+const historyZones = ['tl','tr','bl','br']
+/** @returns {Record<string,string[]>} */
+function paletteHistory() {
+ try {
+  const stored = JSON.parse(localStorage.getItem(paletteHistoryKey) ?? '{}')
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {}
+  return /** @type {Record<string,string[]>} */ (Object.fromEntries(Object.entries(stored).filter(([key,values]) => /^([0-9]|1[01])$/.test(key) && Array.isArray(values)).map(([key,values]) => [key, /** @type {unknown[]} */(values).filter((/** @type {unknown} */ value) => {
+   if (typeof value !== 'string') return false
+   try { chordConfig(value); return rootPitch(value) === Number(key) } catch { return false }
+  }).slice(0, 4)])))
+ } catch { return {} }
+}
+/** @param {string} id */
+function rememberPaletteChord(id) {
+ let pitch
+ try { pitch = rootPitch(id) } catch { return }
+ const index = bassPitches.indexOf(pitch)
+ const main = index < 0 ? null : chord(index,'center').id
+ const mainId = main && (recordedChord(main) ? main : customChord(chordConfig(main)))
+ const value = recordedChord(id) ? id : customChord(chordConfig(id))
+ if (value === mainId) return
+ const history = paletteHistory()
+ const key = String(pitch)
+ const canonical = recordedChord(id) ? id : customChord(chordConfig(id))
+ history[key] = [canonical,...(history[key] ?? []).filter(value=>value !== canonical)].slice(0,4)
+ try { localStorage.setItem(paletteHistoryKey,JSON.stringify(history)) } catch { status.textContent = '履歴を端末に保存できませんでした。' }
+ refreshPadLabels()
+}
+/** @param {number} index @returns {string[]} */
+function historyForPad(index) {
+ const main = chord(index,'center').id
+ const canonical = recordedChord(main) ? main : customChord(chordConfig(main))
+ return (paletteHistory()[String(bassPitches[index])] ?? []).filter(id=>id!==canonical).slice(0,4)
+}
+window.addEventListener('oto-pad-history',event=>{
+ const id = /** @type {CustomEvent} */(event).detail?.id
+ if (palette && typeof id === 'string') rememberPaletteChord(id)
+})
+window.addEventListener('storage',event=>{if(event.key===paletteHistoryKey)refreshPadLabels()})
 const voicing = document.createElement('dialog')
 voicing.id = 'pad-voicing'
 voicing.className = 'appearance-dialog'
@@ -308,8 +348,12 @@ function openChoices(index,zone,button){
  const top=Math.max(8,Math.min(rect.top-30,window.innerHeight-Math.min(150,window.innerHeight-16)-8))
  void menu.open(source,'コードの響きを選択',groups,{left,top,width,height:Math.min(260,window.innerHeight-top-8)})
 }
-/** @param {number} index @param {string} zone */
+/** @param {number} index @param {string} zone @returns {{id:string,label:string}} */
 function chord(index,zone){
+ if (palette && zone !== 'center') {
+  const id = historyForPad(index)[historyZones.indexOf(zone)]
+  if (id) {const parts=displayChordParts(id,Number(key.value),notation);return {id,label:parts.main+parts.suffix}}
+ }
  const recording = recordings.get(index+':'+zone)?.selected
  if (recording) return {id:recording,label:recordedChord(recording)?.name ?? ''}
  const minor=[1,2,5].includes(index)
@@ -324,6 +368,15 @@ function numberLabel(label){
 }
 /** @param {number} index @param {string} zone @param {HTMLButtonElement} button */
 function renderPadLabel(index,zone,button){
+ if (palette && zone !== 'center') {
+  const id = historyForPad(index)[historyZones.indexOf(zone)]
+  button.hidden = !id
+  if (!id) return
+  const parts = displayChordParts(id,Number(key.value),notation)
+  button.textContent = parts.main+parts.suffix
+  button.setAttribute('aria-label',button.textContent)
+  return
+ }
  const assignment=assignments.get(index+':'+zone)
  const raw=zone==='center'?chord(index,zone).label:(assignment?.label ?? ({tl:'dim7',tr:'7',bl:'sus2',br:'m7'}[/** @type {'tl'|'tr'|'bl'|'br'} */(zone)] ?? ''))
  const parts=notation==='chord'?displayChordParts(chord(index,zone).id,Number(key.value),'chord'):null
@@ -401,7 +454,7 @@ padOrder.forEach(index=>{
   renderPadLabel(index,zone,button)
   let timer=/** @type {ReturnType<typeof setTimeout>|undefined} */(undefined)
   let held=false
-  {
+  if (!palette || zone === 'center') {
    button.addEventListener('pointerdown',event=>{if(event.button!==0)return;held=false;timer=setTimeout(()=>{timer=undefined;held=true;openChoices(index,zone,button)},550)})
    const cancel=()=>{if(timer!==undefined){clearTimeout(timer);timer=undefined}}
    button.addEventListener('pointerup',cancel);button.addEventListener('pointercancel',cancel);button.addEventListener('pointerleave',cancel)
@@ -412,6 +465,14 @@ padOrder.forEach(index=>{
   pad.append(button)
  }
  document.querySelector('#pads')?.append(pad)
+})
+window.addEventListener('oto-pad-degree',event=>{
+ const detail = /** @type {CustomEvent} */(event).detail
+ const degree = detail?.degree
+ if (!Number.isInteger(degree) || degree < 1 || degree > 7 || ![0,1,11].includes(detail.alter)) return
+ const main = chord(degree-1,'center').id
+ const id = detail.alter === 0 ? main : customChord({...chordConfig(main),root:degree-1,alter:detail.alter})
+ sendToScore({type:'oto-pad-chord',id,advance:false})
 })
 document.addEventListener('keydown',event=>{
  if((voicing.open || overlay?.open) || event.repeat || event.target instanceof HTMLSelectElement || event.target instanceof HTMLButtonElement || !/^[1-7]$/.test(event.key))return

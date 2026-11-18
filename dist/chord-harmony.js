@@ -62,7 +62,7 @@ export const orderedSlashShapes = new Map([
 
 // Relative upper structures retain the selected Pad bass under transposition.
 for (let offset=0;offset<12;offset++) {
-  for (const [quality,steps,label] of /** @type {[string,number[],string][]} */ ([['maj',[0,4,7],''],['maj7',[0,4,7,11],'△7'],['min7',[0,3,7,10],'m7']])) {
+  for (const [quality,steps,label] of /** @type {[string,number[],string][]} */ ([['maj',[0,4,7],''],['maj7',[0,4,7,11],'△7'],['maj9',[0,4,7,11,14],'△9'],['dom7',[0,4,7,10],'7'],['dom9',[0,4,7,10,14],'9'],['min',[0,3,7],'m'],['min7',[0,3,7,10],'m7'],['min9',[0,3,7,10,14],'m9']])) {
     orderedSlashShapes.set(`pad_${offset}_${quality}`, {intervals:[0,...steps.map(step=>offset+step+ (offset<3?12:0))],upper:offset,quality:label})
   }
 }

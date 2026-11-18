@@ -1,9 +1,10 @@
 import { chordRange } from './chord-range.js'
 import { rhythmScaleChoices } from './studio-rhythm.js'
+import { customChord, scaleIntervals } from './chord-harmony.js'
 
 /** Pad dock bridges the standalone audition surface and the score editor.
  * @param {{key:(bar:number)=>number, notation:()=>string, section:()=>number, bars:()=>number, beats:(bar?:number)=>number,
- * beatLength?:(bar:number)=>number, writeRange?:(bar:number,beat:number,id:string,duration:number)=>void, sidebar?:boolean, label?:(bar:number,id:string)=>string, reveal?:(bar:number)=>void, play:(bar:number)=>void, preview:(bar:number,beat:number,id:string)=>void, read:(bar:number,beat:number)=>string|null, write:(bar:number,beat:number,id:string|null)=>void, onRestore?:(bar:number,beat:number)=>void, onChordChange?:(before:(string|null)[][],after:(string|null)[][])=>unknown, undoChordChange?:(token:unknown)=>void, pages?:()=>{start:number,end:number}[], onTarget?:(target:{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null})=>void}} actions */
+ * keyboardEnabled?:()=>boolean, beatLength?:(bar:number)=>number, writeRange?:(bar:number,beat:number,id:string,duration:number)=>void, sidebar?:boolean, label?:(bar:number,id:string)=>string, reveal?:(bar:number)=>void, play:(bar:number)=>void, preview:(bar:number,beat:number,id:string)=>void, read:(bar:number,beat:number)=>string|null, write:(bar:number,beat:number,id:string|null)=>void, onRestore?:(bar:number,beat:number)=>void, onChordChange?:(before:(string|null)[][],after:(string|null)[][])=>unknown, undoChordChange?:(token:unknown)=>void, pages?:()=>{start:number,end:number}[], onTarget?:(target:{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null}|null)=>void}} actions */
 export function mountScorePad(actions) {
  const dock=document.createElement('section')
  dock.className='score-pad-dock';dock.hidden=true;dock.setAttribute('aria-label','コードPad入力')
@@ -205,6 +206,7 @@ export function mountScorePad(actions) {
    if (!target || target.section !== actions.section() || target.bar >= actions.bars() ||
        actions.read(target.bar,target.beat) !== target.original) return
    recordChange(()=>actions.write(target.bar,target.beat,data.id))
+   frame.contentWindow?.dispatchEvent(new CustomEvent('oto-pad-history',{detail:{id:data.id}}))
    sync()
    return
   }
@@ -226,7 +228,11 @@ export function mountScorePad(actions) {
    if(sidebar && actions.writeRange)actions.writeRange(bar,beat,id,Number(interval()))
    else actions.write(bar,beat,id)
   })
-  if(sequential()){
+  clearTimeout(historyTimer)
+  pendingHistory=id
+  if (data.advance === false) historyTimer=setTimeout(flushHistory,1500)
+  else flushHistory()
+  if(sequential() && data.advance !== false){
    const step=Number(interval())
    if(sidebar){
     if(range?.end){bar=range.end.bar;beat=range.end.beat;matchIntervalToPosition()}
@@ -238,6 +244,128 @@ export function mountScorePad(actions) {
   revealTarget()
   document.querySelector('.pad-input-target')?.scrollIntoView({block:'nearest',behavior:'smooth'})
  }
+ let historyTimer = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
+ let pendingHistory = /** @type {string | undefined} */ (undefined)
+ function flushHistory() {
+  clearTimeout(historyTimer)
+  if (pendingHistory) frame.contentWindow?.dispatchEvent(new CustomEvent('oto-pad-history',{detail:{id:pendingHistory}}))
+  pendingHistory=undefined
+ }
+ let typedChord = ''
+ let typedAt = 0
+ let keyboardActive = true
+ let keyboardHistoryStart = history.length
+ /** @param {KeyboardEvent} event */
+ function keyboardInput(event) {
+  if (!actions.keyboardEnabled?.() || !keyboardActive || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.repeat || document.querySelector('dialog[open]')) return
+  const target = event.target
+  if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [contenteditable]'))) return
+  if (event.key === 'Escape') {
+   event.preventDefault()
+   event.stopPropagation()
+   while (history.length > keyboardHistoryStart && history.at(-1)?.section === actions.section() &&
+          JSON.stringify(snapshot()) === JSON.stringify(history.at(-1)?.after)) undoChord()
+   typedChord = ''
+   clearTimeout(historyTimer)
+   pendingHistory=undefined
+   keyboardActive = false
+   actions.onTarget?.(null)
+   document.querySelectorAll('.pad-input-target,.pad-input-range').forEach(el=>el.classList.remove('pad-input-target','pad-input-range'))
+   if (target instanceof HTMLElement) target.blur()
+   if (frame.contentDocument?.activeElement) /** @type {HTMLElement} */(frame.contentDocument.activeElement).blur()
+   return
+  }
+  if (event.key === 'Tab' && !event.shiftKey) {
+   event.preventDefault()
+   typedChord = ''
+   flushHistory()
+   keyboardHistoryStart = history.length
+   let remaining = 2
+   while (remaining > 0 && barStart(bar)+beat < totalBeats()-1) {
+    remaining -= actions.beatLength?.(bar) ?? 1
+    seek(barStart(bar)+beat+1)
+   }
+   revealTarget()
+   return
+  }
+  if (event.key === 'Enter' && !event.shiftKey) {
+   event.preventDefault()
+   typedChord = ''
+   flushHistory()
+   keyboardHistoryStart = history.length
+   if (bar < actions.bars()-1) {bar++;beat=0}
+   revealTarget()
+   return
+  }
+  if (performance.now()-typedAt > 1500) { typedChord = ''; keyboardHistoryStart = history.length }
+  if (/^[1-7]$/.test(event.key) && !typedChord) {
+   event.preventDefault()
+   typedChord = event.key
+   typedAt = performance.now()
+   frame.contentWindow?.dispatchEvent(new CustomEvent('oto-pad-degree',{detail:{degree:Number(event.key),alter:0}}))
+   return
+  }
+  if (/^[1-7]$/.test(typedChord) && ['#','-','♭'].includes(event.key)) {
+   event.preventDefault()
+   const degree = Number(typedChord)
+   typedChord += event.key
+   typedAt = performance.now()
+   frame.contentWindow?.dispatchEvent(new CustomEvent('oto-pad-degree',{detail:{degree,alter:event.key === '#' ? 1 : 11}}))
+   return
+  }
+  const augmented = /^([1-7])([#\-♭]?)\+(7?)$/.exec(typedChord + event.key)
+  if (augmented) {
+   event.preventDefault()
+   typedChord += event.key
+   typedAt = performance.now()
+   const alter = augmented[2] === '#' ? 1 : augmented[2] ? 11 : 0
+   receive({type:'oto-pad-chord',id:customChord({root:Number(augmented[1])-1,quality:'aug',extension:augmented[3] ? '7' : 'none',alter}),advance:false})
+   return
+  }
+  const degreeSuffix = /^([1-7])([#\-♭]?)(m7-5)$/.exec(typedChord + event.key)
+  if (degreeSuffix) {
+   event.preventDefault()
+   typedChord += event.key
+   typedAt = performance.now()
+   const alter = degreeSuffix[2] === '#' ? 1 : degreeSuffix[2] ? 11 : 0
+   receive({type:'oto-pad-chord',id:customChord({root:Number(degreeSuffix[1])-1,quality:'dim',extension:'7',alter}),advance:false})
+   return
+  }
+  if (/^[1-7][#\-♭]?(?:m|m7|m7-)$/.test(typedChord + event.key)) {
+   event.preventDefault()
+   typedChord += event.key
+   typedAt = performance.now()
+   return
+  }
+  const now = performance.now()
+  if (now-typedAt > 1500) typedChord = ''
+  const next = typedChord + event.key
+  if (!/^[A-G](?:#|b)?(?:m|M)?(?:7|9)?(?:\/[A-G]?(?:#|b)?)?$/.test(next)) {
+   if (!/^[A-G]$/.test(event.key)) {typedChord = '';return}
+   typedChord = event.key
+  } else typedChord = next
+  event.preventDefault()
+  typedAt = now
+  const match = /^([A-G])([#b]?)(m|M)?(7|9)?(?:\/([A-G])([#b]?))?$/.exec(typedChord)
+  if (!match) return
+  const pitch = ({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[/** @type {'A'|'B'|'C'|'D'|'E'|'F'|'G'} */(match[1])]
+  const upper = (pitch + (match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0) + 12) % 12
+  const bassPitch = match[5] ? ({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[/** @type {'A'|'B'|'C'|'D'|'E'|'F'|'G'} */(match[5])] : upper
+  const bass = (bassPitch + (match[6] === '#' ? 1 : match[6] === 'b' ? -1 : 0) + 12) % 12
+  const relative = (bass - actions.key(bar) + 12) % 12
+  let root = scaleIntervals.indexOf(relative)
+  let alter = 0
+  if (root < 0) { root = scaleIntervals.indexOf((relative + 11) % 12); alter = 1 }
+  const quality = match[3] === 'm' ? 'min' : 'maj'
+  const extension = match[4] ? (match[3] === 'M' ? 'maj'+match[4] : match[4]) : 'none'
+  const slashQuality = quality === 'min' ? 'min'+(match[4] ?? '') : match[3] === 'M' && match[4] ? 'maj'+match[4] : match[4] ? 'dom'+match[4] : 'maj'
+  const config = match[5]
+   ? {root,quality:'slash',extension:`pad_${(upper-bass+12)%12}_${slashQuality}`,alter}
+   : {root,quality,extension,alter}
+  receive({type:'oto-pad-chord',id:customChord(config),advance:false})
+ }
+ document.addEventListener('keydown',keyboardInput,true)
+ frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('keydown',keyboardInput,true))
  frame.addEventListener('oto-pad-input',event=>receive(/** @type {CustomEvent} */(event).detail))
  window.addEventListener('message',event=>{
   if(event.origin===location.origin && event.source===frame.contentWindow)receive(event.data)
@@ -378,6 +506,7 @@ export function mountScorePad(actions) {
   },
   /** @param {number} nextBar @param {number} nextBeat */
   select(nextBar, nextBeat) {
+   flushHistory();keyboardActive=true;typedChord='';keyboardHistoryStart=history.length
    bar=nextBar;beat=nextBeat;section=actions.section()
    matchIntervalToPosition()
    previewing=false;previewId=null

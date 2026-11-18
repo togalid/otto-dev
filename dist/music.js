@@ -295,7 +295,11 @@ export function displayChordParts(id, key, notation) {
   const parts = chordParts(id, key, notation !== 'chord')
   return {
     ...parts,
-    main: notation === 'roman' ? romanDegrees[rootPitch(id)] : parts.main,
+    main: notation === 'roman' && [1,11].includes(config.alter)
+      ? (config.alter === 1 ? '♯' : '♭') + ['I','II','III','IV','V','VI','VII'][config.root]
+      : notation === 'number' && [1,11].includes(config.alter)
+        ? (config.alter === 1 ? '♯' : '♭') + String(config.root+1)
+        : notation === 'roman' ? romanDegrees[rootPitch(id)] : parts.main,
     suffix:
       notation === 'roman' && chordConfig(id).quality === 'slash' && !orderedSlashShapes.has(chordConfig(id).extension)
         ? { v_over_7: 'V/VII', iv_over_v: 'IV/V', iii_aug_sharp4: 'III+/♯IV' }[

@@ -383,7 +383,10 @@ export function mountStudioSongs(actions) {
       if (!await allowSwitch('再起動')) return
       actions.stop()
       await persistPosition()
-      await restart()
+      report('ビルドして再起動しています…')
+      try { await restart() } catch (error) {
+        report(typeof error === 'string' ? error : error instanceof Error ? error.message : 'ビルドして再起動できませんでした。')
+      }
     }, 'アプリを再起動できませんでした。'))
   }
   window.addEventListener('pagehide', () => { void persistPosition() })

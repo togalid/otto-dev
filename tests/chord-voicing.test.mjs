@@ -33,3 +33,13 @@ test('recorded slash chords keep their name, bass and exact MIDI voicing', () =>
   assert.deepEqual(bassHarmonyNotes(id,0),expected)
   assert.deepEqual(voicePhrase([{id,key:0,voicing:'open'}]),[expected])
 })
+
+test('typed slash chords retain their bass and upper chord tones', async () => {
+  const { customChord, bassHarmonyNotes } = await import('../dist/chord-harmony.js')
+  const { displayChordParts } = await import('../dist/music.js')
+  const chord = customChord({root:0, quality:'slash', extension:'pad_2_maj', alter:0})
+  assert.deepEqual(bassHarmonyNotes(chord, 0).map(note => note % 12), [0, 2, 6, 9])
+  assert.deepEqual(displayChordParts(chord, 0, 'chord'), {main:'D', suffix:'/C'})
+  const minor = customChord({root:0, quality:'slash', extension:'pad_2_min', alter:0})
+  assert.deepEqual(bassHarmonyNotes(minor, 0).map(note => note % 12), [0, 2, 5, 9])
+})

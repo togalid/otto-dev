@@ -7,6 +7,12 @@ test('legacy studio styles without bass retain melody and load an empty bass tra
   assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)), {...saved, bass:[]})
 })
 
+test('studio styles preserve an explicit sheet format marker', () => {
+  const saved = {arrangement:'{}', melody:[], bass:[], studioSheets:true}
+  assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)), saved)
+  assert.throws(() => decodeStudioStyle(JSON.stringify({...saved, studioSheets:'true'})), /Invalid Studio style/)
+})
+
 test('studio styles preserve and validate unpitched rhythm notes', () => {
   const saved = {arrangement:'{}', melody:[{beat:0, duration:.5, midi:76, unpitched:true, notationSplit:.25}]}
   assert.deepEqual(decodeStudioStyle(JSON.stringify(saved)), {...saved, bass:[]})

@@ -1,9 +1,10 @@
+import { timbres, melodyTimbres } from './timbres.js'
 import { bassModelControls } from './bass-detail.js'
 import { readElectricBass } from './physiguitar-bass.js'
 import { instrumentToneEditor } from './buddy-view.js'
 import { bindSynthKnob } from './main-controls.js'
 import * as Vue from './vendor/vue.runtime.esm-browser.prod.js'
-const {createApp, h, ref} = Vue
+const {createApp, h, nextTick, ref} = Vue
 const Teleport = Reflect.get(Vue, 'Teleport')
 import { mountAccompanimentPlay, selectStepperView } from './part-steppers.js'
 import { ottoAccompanimentStyles } from './progression.js'
@@ -228,10 +229,22 @@ export function mountQuickMixer({
     attributeFilter: ['data-skin'],
   })
 
-  function updateQuickMixer() {
+  /** @type {HTMLElement|null|undefined} */
+  let mountedSelection
+  let mountedLayout = ''
+
+  /** @param {boolean} [reuseView] */
+  function updateQuickMixer(reuseView = false) {
     const selected = /** @type {HTMLElement|null} */ (
       document.querySelector('#track-grid .track-select[aria-pressed="true"]')
     )
+    const layout = workspace.dataset.mixerLayout ?? ''
+    if (reuseView && mountedSelection === selected && mountedLayout === layout) {
+      fieldsRevision.value++
+      return
+    }
+    mountedSelection = selected
+    mountedLayout = layout
     const part = selected?.dataset.track
     playable = accompanimentParts.find((name) => name === part)
     startFilterAnimation()
@@ -479,6 +492,22 @@ export function mountQuickMixer({
     return fields
   }
 
+  // Keep the existing track controls for the full mixer while exposing
+  // informational icons in the compact Studio layout.
+  for (const button of trackButtons) {
+    const row = button.closest('[role="group"]')
+    const track = /** @type {HTMLElement} */ (button).dataset.track
+    if (!row || !['melody','drums','bass','chord'].includes(track ?? '')) continue
+    const icon = document.createElement('span')
+    icon.className = 'studio-part-icon'
+    const label = {melody:'メロディ', drums:'ドラム', bass:'ベース', chord:'バッキング'}[/** @type {'melody'|'drums'|'bass'|'chord'} */ (track)]
+    icon.title = label
+    icon.setAttribute('role', 'img')
+    icon.setAttribute('aria-label', label)
+    const graphic = button.querySelector('svg')?.cloneNode(true)
+    if (graphic) icon.append(graphic)
+    button.before(icon)
+  }
   const mixerToggle = document.querySelector('#mixer-layout-toggle')
   mixerToggle?.addEventListener('click', () => {
     const open = workspace.dataset.mixerLayout !== 'detail'
@@ -510,7 +539,7 @@ export function mountQuickMixer({
         )
         panel.hidden = name !== selected
       }
-      updateQuickMixer()
+      updateQuickMixer(true)
     })
   }
   document
@@ -528,16 +557,103 @@ export function mountQuickMixer({
     const button = /** @type {HTMLButtonElement | null} */ (
       row?.querySelector('.track-select')
     )
-    if (button) {
+    if (button && button.getAttribute('aria-pressed') !== 'true') {
       button.click()
       animatePartChange(button)
     }
   }
+  const toneOverview = document.createElement('section')
+  toneOverview.className = 'studio-tone-overview'
+  toneOverview.hidden = true
+  const toneName = document.createElement('strong')
+  const toneDescription = document.createElement('p')
+  toneOverview.append(toneName, toneDescription)
+  workspace.querySelector('.groove')?.after(toneOverview)
+  /** @type {HTMLSelectElement|null} */
+  let activeTone = null
+  /** @type {HTMLSelectElement|null} */
+  let activePicker = null
+  workspace.dataset.studioEditor = 'none'
+  const toneToggles = {
+    melody:'[data-melody-detail="tone"]',
+    bass:'#bass-tone-button-host button',
+    chord:'#backing-tone-button-host button',
+    drums:'#drum-score-detail button',
+  }
+  /** @param {string|undefined} part */
+  function toneToggle(part) {
+    const selector = part && toneToggles[/** @type {keyof typeof toneToggles} */ (part)]
+    return selector ? workspace.querySelector(selector) : null
+  }
+  function showScore() {
+    const toggle = toneToggle(workspace.dataset.studioTone)
+    if (toggle instanceof HTMLButtonElement && toggle.getAttribute('aria-expanded') === 'true') toggle.click()
+    activePicker?.removeAttribute('data-editor-active')
+    activePicker = null
+    activeTone?.removeAttribute('data-tone-active')
+    activeTone = null
+    delete workspace.dataset.studioTone
+    workspace.dataset.studioEditor = 'none'
+    toneOverview.hidden = true
+  }
+  function refreshToneOverview() {
+    if (!activeTone) return
+    toneName.textContent = activeTone.selectedOptions[0]?.textContent ?? ''
+    const voice = [...timbres, ...melodyTimbres].find(item=>item.id === activeTone?.value)
+    const value = activeTone.value
+    if (activeTone.id === 'drum-timbre') {
+      toneDescription.textContent = value.startsWith('sample:') ? 'サンプルを使ったドラムキット。' :
+        value === 'acoustic' ? '生ドラム風のキット。' : '合成音を使ったドラムキット。'
+    } else if (activeTone.id === 'bass-timbre') {
+      toneDescription.textContent = value === 'electric' ? '弦の振動を再現したエレクトリックベース。' :
+        value === 'synth' ? '波形やフィルターを調整できるシンセベース。' : '低音パートの音色。'
+    } else if (voice) {
+      const attack = voice.attack >= .025 ? 'ゆるやかに立ち上がり' : 'すばやく立ち上がり'
+      const sustain = voice.sustain < .2 ? '余韻を残して減衰します。' : '押している間は音が続きます。'
+      toneDescription.textContent = attack + '、' + sustain
+    } else toneDescription.textContent = ''
+  }
+  trackGrid.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('.track-select')) showScore()
+  })
+  mixerToggle?.addEventListener('click', showScore)
+  document.querySelector('.studio-chord-preview-link')?.addEventListener('click', showScore)
+  trackGrid.addEventListener('studio-picker-activate', async event => {
+    if (!(event.target instanceof HTMLSelectElement)) return
+    const select = event.target
+    if (activePicker === select) {
+      if (event instanceof CustomEvent && event.detail?.toggle) showScore()
+      return
+    }
+    showScore()
+    selectEditedTrack(event)
+    activePicker = select
+    select.dataset.editorActive = ''
+    if (!select.id.endsWith('-timbre')) {
+      workspace.dataset.studioEditor = 'technique'
+      return
+    }
+    const part = workspace.dataset.mixerPart
+    if (!part) return
+    activeTone = select
+    select.dataset.toneActive = ''
+    workspace.dataset.studioTone = part
+    workspace.dataset.studioEditor = 'tone'
+    toneOverview.hidden = false
+    refreshToneOverview()
+    await nextTick()
+    if (activeTone !== select) return
+    const toggle = toneToggle(part)
+    if (toggle instanceof HTMLButtonElement && toggle.getAttribute('aria-expanded') !== 'true') toggle.click()
+  })
   trackGrid.addEventListener('change', (event) => {
     if (event.isTrusted) selectEditedTrack(event)
   })
-  trackGrid.addEventListener('part-user-change', selectEditedTrack)
-  const refreshFields = () => { fieldsRevision.value++ }
+  trackGrid.addEventListener('part-user-change', event => {
+    if (!(event.target instanceof HTMLSelectElement)) return
+    event.target.dispatchEvent(new Event('studio-picker-activate', {bubbles:true}))
+  })
+  const refreshFields = () => { fieldsRevision.value++; refreshToneOverview() }
   trackGrid.addEventListener('change', refreshFields)
   trackGrid.addEventListener('part-sync', refreshFields)
 

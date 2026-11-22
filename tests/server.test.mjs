@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
+import { createAppServer } from '../server.mjs'
 import { createStaticHandler } from '../server/static.mjs'
 import { createStemHandler, stemProcessEnvironment } from '../server/stems.mjs'
 
@@ -12,6 +13,26 @@ function response() {
   })
 }
 function request(url = '/', headers = {}, method = 'GET') { return { url, headers, method } }
+
+test('public Web serves tutorial lessons and rejects Studio entry points and APIs', async () => {
+  const [serve] = createAppServer().listeners('request')
+  for (const path of ['/', '/index.html']) {
+    const res = response()
+    await serve(request(path), res)
+    assert.equal(res.status, 200)
+    assert.match(res.body.toString(), /src="\.\/tutorial-web\.js"/)
+  }
+  for (const path of ['/tutorial-web.js', '/tutorial-view.js', '/drum-tutorial.js', '/composition-tutorial.js']) {
+    const res = response()
+    await serve(request(path, {}, 'HEAD'), res)
+    assert.equal(res.status, 200)
+  }
+  for (const path of ['/app.js', '/studio-editors.js', '/studio-loop.css', '/studio-tools-dock.js', '/song-session.js', '/song-sketch.js', '/otto-live.mp3', '/staff-placement.html', '/vue-transport/index.html', '/chord-pad.html', '/api/drum-kits', '/api/stems']) {
+    const res = response()
+    await serve(request(path, {}, path === '/api/stems' ? 'POST' : 'GET'), res)
+    assert.equal(res.status, 404)
+  }
+})
 
 test('static reloads revalidate without rereading or retransmitting; edits invalidate cache', async () => {
   let reads = 0, version = 1

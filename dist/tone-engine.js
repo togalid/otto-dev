@@ -33,7 +33,7 @@ export async function loadToneEngine(context) {
   if (!libraryPromise) {
     libraryPromise = new Promise((resolve, reject) => {
       const script = document.createElement('script')
-      script.src = './vendor/tone.js'
+      script.src = new URL('./vendor/tone.js', import.meta.url).href
       script.onload = () => resolve(/** @type {any} */ (window).Tone)
       script.onerror = () => {
         script.remove()

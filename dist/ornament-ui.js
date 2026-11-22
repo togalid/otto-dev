@@ -1,23 +1,16 @@
-import { createApp, h, ref } from './vendor/vue.runtime.esm-browser.prod.js'
+import { createApp, h } from './vendor/vue.runtime.esm-browser.prod.js'
 import { styleOrnaments } from './style-ornaments.js'
 import { ornamentParts, ornamentPatterns } from './ornaments.js'
 
-/** Mount a second bank in the same four-row space. @param {{id:string,pattern:string,voice:{setTimbre:(id:string)=>void,silence:()=>void}}[]} tracks
+/** Mount the ornament parts after the basic parts. @param {{id:string,pattern:string,voice:{setTimbre:(id:string)=>void,silence:()=>void}}[]} tracks
  * @param {ReturnType<import('./part-settings.js').createPartSettings>} partSettings */
 export function mountOrnaments(tracks, partSettings) {
   const grid = /** @type {HTMLElement} */ (document.querySelector('#track-grid'))
-  const basic = Array.from(grid.querySelectorAll('.drum-controls, .bass-controls, .chord-sound-controls'))
-  const caption = document.createElement('div')
-  caption.className = 'part-bank'
-  caption.setAttribute('role', 'group')
-  caption.setAttribute('aria-label', '表示するパート')
-  const bank = ref(0)
-  const layoutSwitch = document.querySelector('.mixer-layout-tools > .workspace-switch')
-  layoutSwitch?.after(caption)
+  grid.dataset.ornamentBank = 'all'
   const icons = ['✦', '♪', '≋', '◌']
-  const rows = ornamentParts.map((part, index) => {
+  ornamentParts.forEach((part, index) => {
     const row = document.createElement('div')
-    row.className = 'ornament-controls'; row.hidden = true
+    row.className = 'ornament-controls'
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${part.label}パート`)
     const mixLabel = part.label + 'のミックス'
     /** @param {string} kind @param {string} label @param {readonly {id:string,label:string}[]} options */
@@ -52,26 +45,7 @@ export function mountOrnaments(tracks, partSettings) {
     partSettings.bind(timbre, () => track.voice.setTimbre(timbre.value))
     pattern.value = track.pattern
     partSettings.bind(pattern, () => { track.pattern = pattern.value; track.voice.silence() })
-    return row
   })
-  createApp({
-    render: () => ['基本', '彩り'].map((label, index) => h('button', {
-      type: 'button',
-      'aria-pressed': String(bank.value === index),
-      'aria-label': label + 'パートを表示',
-      title: label,
-      onClick: () => {
-        bank.value = index
-        grid.dataset.ornamentBank = String(index)
-        basic.forEach(row => { /** @type {HTMLElement} */ (row).hidden = index !== 0 })
-        rows.forEach((row, rowIndex) => { row.hidden = index === 0 || ornamentParts[rowIndex].id === 'fx' })
-        const selected = grid.querySelector('.track-select[aria-pressed="true"]')
-        if (selected?.closest('[hidden]')) {
-          grid.querySelector('.melody-track')?.dispatchEvent(new MouseEvent('click', { bubbles:true }))
-        }
-      },
-    }, label)),
-  }).mount(caption)
   /** @param {string} styleId */
   return function setStyle(styleId) {
     const settings = styleOrnaments[styleId]

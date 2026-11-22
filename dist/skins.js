@@ -10,27 +10,27 @@ function applySkin(value) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
 }
 try { applySkin(localStorage.getItem(storageKey)) } catch { applySkin('milk') }
-const settingsMenu = /** @type {HTMLDetailsElement} */ (document.getElementById('settings-menu'))
-const settingsOpen = /** @type {HTMLElement} */ (document.getElementById('settings-open'))
-settingsMenu.addEventListener('click', event => {
+const settingsMenu = /** @type {HTMLDetailsElement|null} */ (document.getElementById('settings-menu'))
+const settingsOpen = /** @type {HTMLElement|null} */ (document.getElementById('settings-open'))
+settingsMenu?.addEventListener('click', event => {
   if (!(event.target instanceof HTMLButtonElement)) return
   settingsMenu.open = false
-  settingsOpen.focus()
+  settingsOpen?.focus()
 })
-settingsMenu.addEventListener('keydown', event => {
+settingsMenu?.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !settingsMenu.open) return
   event.preventDefault()
   settingsMenu.open = false
-  settingsOpen.focus()
+  settingsOpen?.focus()
 })
 document.addEventListener('pointerdown', event => {
-  if (event.target instanceof Node && !settingsMenu.contains(event.target)) settingsMenu.open = false
+  if (settingsMenu && event.target instanceof Node && !settingsMenu.contains(event.target)) settingsMenu.open = false
 })
 const dialog = /** @type {HTMLDialogElement} */ (document.querySelector('#appearance-dialog'))
-const opener = /** @type {HTMLButtonElement} */ (document.querySelector('#appearance-open'))
+const opener = /** @type {HTMLButtonElement|null} */ (document.querySelector('#appearance-open'))
 /** @type {Promise<ReturnType<import('./appearance-dialog.js').mountAppearanceDialog>> | undefined} */
 let appearancePromise
-const homeOpener = /** @type {HTMLButtonElement} */ (document.querySelector('#mode-appearance'))
+const homeOpener = /** @type {HTMLButtonElement|null} */ (document.querySelector('#mode-appearance'))
 let lastOpener = opener
 async function openAppearance(/** @type {HTMLButtonElement} */ trigger) {
   lastOpener = trigger
@@ -42,11 +42,11 @@ async function openAppearance(/** @type {HTMLButtonElement} */ trigger) {
     appearance.open()
   } catch {
     appearancePromise = undefined
-    settingsOpen.title = '外観設定を開けませんでした。もう一度お試しください。'
+    trigger.title = '外観設定を開けませんでした。もう一度お試しください。'
   } finally { trigger.disabled = false }
 }
-opener.addEventListener('click', () => { void openAppearance(opener) })
-homeOpener.addEventListener('click', () => { void openAppearance(homeOpener) })
+opener?.addEventListener('click', () => { void openAppearance(opener) })
+homeOpener?.addEventListener('click', () => { void openAppearance(homeOpener) })
 let closing = false
 async function closeAppearance() {
   if (closing || !dialog.open) return
@@ -63,7 +63,7 @@ dialog.addEventListener('click', (event) => { if (event.target === dialog) {
   const bounds = dialog.getBoundingClientRect()
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) void closeAppearance()
 } })
-dialog.addEventListener('close', () => (lastOpener === opener ? settingsOpen : lastOpener).focus())
+dialog.addEventListener('close', () => (lastOpener === opener ? settingsOpen : lastOpener)?.focus())
 /** @param {string} skin */
 function selectSkin(skin) {
   applySkin(skin)

@@ -6,39 +6,23 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 
 `app.js` composes controls, instruments, progression, and Otto. Musical events use the AudioContext clock and look-ahead scheduling. Visual work must never become the audio clock. The reference track uses the same AudioContext, starts at the scheduled backing bar time plus a shared source offset, and uses the part mixer for volume, mute, and solo. Large reference analysis belongs off the UI thread; worker output is accepted only for the current file/selection.
 
-## Ottoのモード構成（開発方針）
+公開 Web はチュートリアル専用の入口からレッスンと共通の演奏処理を読み込む。公開物は `npm run build:web` で `web-dist/` へ出力する。通常のWeb開発サーバーも同じチュートリアル用ファイル一覧を使う。StudioはTauriから起動する。
 
-| モード | ユーザーの目的 | 画面の中心 |
-| --- | --- | --- |
-| チュートリアル | 学ぶ | お手本を聴き、まねして、演奏を練習する |
-| ライブ | 演奏する | スタイルや曲に合わせて弾き、Ottoとセッションする |
-| スタジオ | 作る・編曲する | メロディ、コード進行、伴奏パートを編集し、スタイルとして仕上げる |
-
-スタジオはスタイル編集の快適さを優先する。伴奏再生とOttoとのセッションは、編集中のスタイルの試聴・動作確認に使う。演奏を楽しむためのセッション体験はライブに集約する。
-
-独立したメロディアレンジ画面は終了し、譜面編集はスタジオのメロディパートに統合する。メニューの「ライブ」から既存の曲セッションを開く。ライブ専用画面への発展は今後の開発項目とする。
-
-### ライブの開始フロー（構想）
-
-1. 曲を選ぶ。
-2. 遊び方を選ぶ。「Ottoとセッション」「自分で弾く」「ゲームモード」から選択する。
-3. 楽器を選ぶ。「メロディ」「ドラム」「ベース」「バッキング」から選択する。
-
-曲を選んだあと、遊び方と楽器の選択が揃ったら曲を開始する。ゲームモードでは、チュートリアルのようにお手本に合わせて演奏し、高得点を目指す。
+OttoStudioではメロディ・コード進行・伴奏パートを編集できる。伴奏再生とOttoとのセッションは編集中のスタイルの試聴に使う。Webのチュートリアルでは、お手本を聴いて演奏や作曲を練習できる。
 
 ## Ownership
 
 | Change | Read first | Focused tests |
 | --- | --- | --- |
+| Public Web entry and publication | `tutorial-web.html`, `tutorial-web.js`, `server/routes.mjs` (`webRoutes`), `scripts/build-web.mjs` | Public preview, static output |
+| Tutorial course selection shared by local and Web | `tutorial-course-menu.js`, `selection-stage.js` | Component catalog, start a course in each affected runtime |
 | Shared score navigation, pagination for melody, bass, backing, chord and drums, lanes, note rendering and editing adapters | `score-navigation.js`, `tutorial-view.js`, `melody-arrange.js` | `score-navigation`, `tutorial`, browser |
-| Tutorial curriculum, eight-bar clock, dedicated lesson UI | `tutorial.js`, `tutorial-view.js`; mode lifecycle in `melody-view.js` | `tests/tutorial.test.mjs`, browser |
-| Drum tutorial, mirrored Beat course, staged rhythm practice and sessions | `drum-tutorial.js`; category navigation in `melody-view.js` | `drum-tutorial`, browser |
-| Two-bar composition tutorial and draft playback | `composition-tutorial.js`; mode lifecycle in `melody-view.js` | browser |
+| Tutorial curriculum, eight-bar clock, dedicated lesson UI | `tutorial.js`, `tutorial-view.js`; mode lifecycle in `tutorial-web.js` | `tests/tutorial.test.mjs`, browser |
+| Drum tutorial, mirrored Beat course, staged rhythm practice and sessions | `drum-tutorial.js`; category navigation in `tutorial-web.js` | `drum-tutorial`, browser |
+| Two-bar composition tutorial and draft playback | `composition-tutorial.js`; mode lifecycle in `tutorial-web.js` | browser |
 | Shared tutorial score, stamp and count label | `tutorial-view.js`; count sound in `tutorial.js` | `tests/tutorial.test.mjs`, browser |
 | Instrument and chord choice menus | `choice-menu.js`, `part-steppers.js` | browser |
-| Song session and melody arrangement octave control | `part-steppers.js` (`octaveControl`), `song-session.js`, `melody-arrange.js` | browser |
-| Live MP3 melody call and response | `otto-live-parts.js` and `sad-idol-parts.js` hold the MIDI parts relative to their first Otto bar; `song-session.js` selects the song, key, BPM and fixed source bar (8 or 5), schedules Otto, judges user notes against MP3 time, and adapts `score-navigation.js` into pages | `otto-live-parts`, `sad-idol-parts`, browser |
-| Live pickup for 1億年のゆりかご | `cradle-parts.js` uses source beat 3 as score time zero; `song-session.js` plays the two-beat pickup from the beginning and offsets later bar seeks, scheduling and judgment against the MP3 | `cradle-parts`, browser |
+| Melody arrangement octave control | `part-steppers.js` (`octaveControl`), `melody-arrange.js` | browser |
 | Score grid and part pattern controls | `chord-grid.js`, `backing-detail.js`, `part-steppers.js` | browser |
 | Harmony, chord labels | `chord-harmony.js`, `music.js`, `presets.js` | `music`, `presets` |
 | MIDI voicing registration from score palette options | `chord-pad.js` owns the dialog, `app.js` routes MIDI while it is open, and the saved chord ID carries its label and pitches | `chord-voicing`, browser |
@@ -55,7 +39,7 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 | Accompaniment IDs and chord progression controls | `arrangement-selects.js`, arrangement handlers in `app.js` | browser |
 | Studio melody, bass, backing and drum editor mounting, step entry and playback | `studio-editors.js`, `melody-arrange.js`, `progression.js` | `melody-arrange`, `progression`, browser |
 | Studio MIDI export | `studio-midi.js` runs the progression scheduler with silent voices, crops section ranges, and encodes per-part MIDI. Tauri owns the save dialog and file write. | `studio-midi`; Studio → ソング → MIDI 書き出し |
-| Studio loop prototype, inline preset and rhythm editing, 2–4 bar playback | `studio-loop-view.js` owns screen state; `studio-loop-patterns.js` builds note events; `studio-loop-player.js` schedules them on the audio clock | Web and desktop: Studio → ループ試作; play, switch the melody to VOICEVOX or UTAU and the bass to PhysiGuitar, edit presets and rhythm, extend to 4 bars, return to Studio |
+| Studio loop prototype, inline preset and rhythm editing, 2–4 bar playback | `studio-loop-view.js` owns screen state; `studio-loop-patterns.js` builds note events; `studio-loop-player.js` schedules them on the audio clock | Local Studio → ループ試作; play, switch the melody to VOICEVOX or UTAU and the bass to PhysiGuitar, edit presets and rhythm, extend to 4 bars, return to Studio |
 | Loop singing and kana assignment | `studio-loop-singing.js` prepares local VOICEVOX scores or reads UTAU CV samples; the loop player schedules on the same audio clock | `studio-loop-singing`; browser with a local engine and a CV voicebank |
 | Studio electric bass and shared tone controls | `tone-engine.js` schedules PhysiGuitar through the bass meter; `bass-detail.js` supplies the controls shared by Studio and the loop; Studio song JSON stores the settings | `tone-engine`, `studio-style`; Studio: open こだわる, adjust while playing, save and reopen |
 | Loop backing modeled piano | `faust-stk-piano.js` renders the bundled Faust/STK waveguide WASM; the loop player schedules each chord tone | `faust-stk-piano`; select Faust 物理モデルピアノ, play, adjust brightness, and audition a chord |
@@ -115,7 +99,7 @@ The Demucs child process defaults OMP/MKL thread counts to at most four, respect
 
 The `楽器ミキサー` / `コード進行` segmented switch changes presentation only; the transport and audio components remain mounted. The mixer edits the selected range's style, absolute key, meter and BPM. Baseline version-1 controls remain mounted but hidden, so reference analysis and old arrangement files retain their fallback values. Section knobs write range metadata rather than changing those fallbacks. Changing a range's style preserves the shared song score; choosing a score preset remains an explicit score operation.
 
-Studio shows a continuous score with numbered bars and starts new arrangements with one range. Version-1 files can still carry multiple ranges, whose settings take effect during playback. `Section.key` and `Section.style` are optional version-1 fields; missing keys inherit the song key. Key lookup and voicing cache signatures include the section key, so previews and scheduled accompaniment agree across range boundaries.
+Studio's sheet rail selects one range of the continuous, numbered score. A new song starts with sheet A and eight bars. A sheet's style, BPM and part controls are stored on its existing version-1 `Section` range and take effect when playback reaches it. Missing keys inherit the song key. Key lookup and voicing cache signatures include the range key so previews and scheduled accompaniment agree.
 
 Studio chord headings edit optional per-bar BPM, meter changes and absolute key overrides. Meter and BPM changes carry forward until the next explicit change. Version-1 JSON stores them in the top-level `barSettings` object, keyed by zero-based bar number. Playback and seeks resolve overrides before the inherited range and song settings.
 
@@ -161,7 +145,7 @@ Large preset/timbre tables are mostly data and are lower priority. Do not migrat
 
 ## Selection lobby
 
-Mode and tutorial-instrument selection use the shared Vue selector in `melody-view.js`: browsing changes the preview, and a separate confirmation enters the mode. New mode entries belong in its option data. The planned curated-MP3 mode (“曲でセッション”) is a preview-only, unavailable entry; it does not load audio or claim a catalog exists. A future catalog should provide preconfigured source timing and session settings before enabling entry.
+The Web tutorial uses the shared Vue selector in `selection-stage.js`. Browsing changes the course preview, and a separate confirmation starts the selected course. Course entries live in `tutorial-course-menu.js`.
 
 `arrangement-selects.js` owns the internal accompaniment selection and chord progression controls. `studio-songs.js` owns Studio song actions, unsaved-change confirmation, and session restore. `studio-song-files.js` stores the folder handle in IndexedDB and keeps song, source audio, and session files in that folder. Studio songs retain chord notation and the optional numeric degree overlay; session metadata remembers the selected chord notation and the backing view when it is active, while older session files retain the default view. The older settings dialog still imports and exports arrangement-only JSON.
 
@@ -173,7 +157,6 @@ On desktop, the Studio drum editor in `melody-arrange.js` uses the shared score 
 
 The Studio drum kit UI lives in `quick-mixer.js`. `DrumSynth` in `rhythm.js` owns the eight decoded WAV slots and uses the existing drum mixer and audio clock. Slots are session-only; version-1 arrangements retain pad indices. Unassigned pads use the synthesized sound.
 
-The No.4 sketch and Studio’s スケッチ No.4 drum timbre share the Web Audio voices in `rhythm.js`. Opening a sketch in Studio saves that timbre in the arrangement and keeps the authored drum hits and tempo.
 
 Studio drum display order and WAV slot labels share the layout in `rhythm.js`. Display positions are separate from the pad IDs stored in version-1 scores.
 
@@ -188,9 +171,7 @@ Bundled drum kits are listed in `dist/drum-kit-manifest.js` and served from `dis
 
 設定の「Suno連携」から、Studioの演奏を先頭から一度再生し、各パートの出力をステレオWAVにまとめる。参照MP3はミックスに含めない。Tauriは保存先の選択とWAVの書き込みを担当する。WAVの添付、Sunoへのログイン、Cover／Extendの実行はSuno MCPに接続したチャットが担当する。
 
-OttoStudioのメロディ・ベース・バッキングのページ区切りは、ソングの `scorePageBreaks` に小節位置として保存する。表示は1ページに最大8小節とし、奏法の参照範囲は保存済みデータと同じ4小節単位を使う。
-
-OttoStudio shares saved score page breaks across melody, chord, bass, backing, and drums. `studio-score-pages.js` calculates page ranges; `studio-page-menu.js` opens the bar-number menu on long press, context menu, or Shift+F10. The chord page preset picker groups existing progressions from `presets.js` by family. It applies the progression to the displayed page through the same undo history as chord edits in `score-pad.js`.
+Melody, chord, bass, backing and drums share the saved sheet ranges. The song envelope uses `studioSheets: true` to distinguish authored ranges from older display breaks. `song-score.js` migrates legacy `scorePageBreaks` and settings boundaries, including bar overrides inherited across newly added boundaries. `studio-bar-edit.js` handles score mutations. `studio-page-menu.js` opens the bar-number menu on long press, context menu, or Shift+F10. The chord preset picker applies a progression to the active sheet through the same undo history as chord edits in `score-pad.js`.
 
 Studio’s chord view overlays the written backing rhythm on the melody grid. The backing palette is teleported from the backing editor so clicking the shared grid sets that editor’s cursor and rhythm edits use its existing history and saved score. `studio-editors.js` connects the backing editor’s notes and technique picker to the chord view. The chord view’s technique picker applies to the visible score page, including custom page breaks. Existing files retain their original four-bar technique metadata; edited notes use the existing note format. `quick-mixer.js` places the shared backing sound controls above the score while the chord view is open.
 

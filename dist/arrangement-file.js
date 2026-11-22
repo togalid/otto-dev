@@ -25,7 +25,7 @@ export const arrangementMixIds = partControls.flatMap(([id]) => [`${id}-mute`, `
 
 /** @typedef {{id:string, value:string, checked:boolean}} Control */
 /** @typedef {{id:string, pressed:boolean}} Mix */
-/** @typedef {Pick<import('./progression.js').Progression, 'slots'|'beatSlots'|'modulation'|'bassFeel'|'bassTones'|'drumSteps'> & Partial<Pick<import('./progression.js').Progression, 'drumAccents'|'drumPitch'|'beatsPerBar'|'drumRate'|'barSettings'>> & {studioAccompaniment?:ReturnType<typeof decodeStudioAccompaniment>}} Score */
+/** @typedef {Pick<import('./progression.js').Progression, 'slots'|'beatSlots'|'modulation'|'bassFeel'|'bassTones'|'drumSteps'> & Partial<Pick<import('./progression.js').Progression, 'drumAccents'|'drumPitch'|'beatsPerBar'|'drumRate'|'barSettings'>> & {studioSheets?:true,studioAccompaniment?:ReturnType<typeof decodeStudioAccompaniment>}} Score */
 /** @typedef {{id:string, options?:string[], range?:[number,number]}} ControlRule */
 
 /** @typedef {import('./progression.js').Progression['sections'][number]} Section */
@@ -52,7 +52,8 @@ function validPerformance(value) {
 function validSection(data) {
   const chord = (/** @type {unknown} */ value) =>
     typeof value === 'string' && value.length < 100 && chordConfig(value) !== undefined
-  return (data?.name === undefined || typeof data.name === 'string' && data.name.length<=40) &&
+  return (data?.useStylePatterns === undefined || typeof data.useStylePatterns === 'boolean') &&
+    (data?.name === undefined || typeof data.name === 'string' && data.name.length<=40) &&
     (data?.backingExpression?.voicing === undefined || ['auto','open','closed'].includes(data.backingExpression.voicing)) &&
     (data?.backingExpression?.touch === undefined || ['block','cutting','strum'].includes(data.backingExpression.touch)) &&
     (data?.backingExpression === undefined || !!data.backingExpression && ['length','dynamics'].every(key => { const value = Reflect.get(/** @type {object} */ (data.backingExpression), key); return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100 })) &&
@@ -127,7 +128,7 @@ export function decodeArrangement(text, rules) {
       modulation: [...modulation], advance: false,
     }))
   } else {
-    if (!Array.isArray(data.sections) || (data.sections.length < 1 || data.sections.length > 32) ||
+    if (!Array.isArray(data.sections) || (data.sections.length < 1 || data.sections.length > 1024) ||
         !data.sections.every((/** @type {Section} */ section) => validSection(section) && typeof section.advance === 'boolean'))
       throw new Error('Invalid sections')
     for (const section of data.sections) {
@@ -150,6 +151,7 @@ export function decodeArrangement(text, rules) {
     }
     sections = data.sections.map((/** @type {Section} */ section) => ({
       ...(section.key === undefined ? {} : {key:section.key}),
+      ...(section.useStylePatterns === undefined ? {} : {useStylePatterns:section.useStylePatterns}),
       ...(section.style === undefined ? {} : {style:section.style}),
       ...(section.name === undefined ? {} : {name:section.name}),
       ...(section.startBar === undefined ? {} : {startBar:section.startBar,endBar:section.endBar}),

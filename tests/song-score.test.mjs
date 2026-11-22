@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { migrateSongSections, restoreSongSections } from '../dist/song-score.js'
+import { migrateSongSections, restoreSongSections, restoreStudioSheets, nextStudioSheetName } from '../dist/song-score.js'
 import { Progression } from '../dist/progression.js'
 const legacy=()=>['C','Dm7','Em7','G7'].map(chord=>({slots:Array(8).fill(chord),beatSlots:Array.from({length:8},()=>[null,null,null,null]),modulation:[0,0,0,0],advance:false}))
 test('legacy sections become one shared score without losing chord order',()=>{
@@ -11,6 +11,15 @@ test('legacy sections become one shared score without losing chord order',()=>{
  assert.equal(sections[0].slots[8],'Dm7')
  assert.equal(original[0].slots.length,8)
  assert.deepEqual(migrateSongSections(sections),sections)
+})
+test('legacy odd scores pad arrangement storage without adding playable bars', () => {
+  const sections = legacy().slice(0, 2).map((section, index) => ({...section, barCount: index ? 2 : 3}))
+  const restored = migrateSongSections(sections)
+  assert.deepEqual(restored.map(section => [section.startBar, section.endBar, section.barCount]), [[0,3,5],[3,5,5]])
+  assert.equal(restored[0].slots.length, 8)
+  assert.equal(restored[0].beatSlots.length, 8)
+  assert.equal(restored[0].modulation.length, 4)
+  assert.deepEqual(restored[0].slots.slice(0, 5), ['C','C','C','Dm7','Dm7'])
 })
 test('song playback resolves range boundaries and shared edits independently of selected part',()=>{
  const player=new Progression({silence(){}},()=>{},()=>{})
@@ -53,6 +62,26 @@ test('Studio plays sustained chords in measures without written backing',async()
   context.currentTime=2;player.tick()
   assert.equal(played.length,3)
   assert.deepEqual(played[2][0],[60])
+ } finally { player.stop() }
+})
+
+test('sheet style supplies backing in empty bars while written backing still plays', async () => {
+ const played = [], context = {currentTime:0,state:'running'}
+ const player = new Progression({context,async ready(){},silence(){},playAt(...args){played.push(args)}},()=>{},message=>assert.fail(message))
+ player.sections = migrateSongSections(legacy())
+ player.songMode = true
+ player.bpm = 120
+ player.backing = 'quarters'
+ player.sections[0].useStylePatterns = true
+ player.studioBacking = () => [{beat:4,duration:.5,midi:64}]
+ try {
+   await player.start()
+   clearInterval(player.timer)
+   assert.equal(played.length, 4)
+   context.currentTime = 2
+   player.tick()
+   assert.equal(played.length, 5)
+   assert.deepEqual(played.at(-1)[0], [64])
  } finally { player.stop() }
 })
 
@@ -235,4 +264,52 @@ test('restoring old sections fills missing part settings without replacing captu
   assert.deepEqual(restored[1].partSettings, fallback)
   assert.notEqual(restored[1].partSettings, restored[2].partSettings)
   assert.equal(sections[1].partSettings, undefined)
+})
+
+test('old score breaks become sheets while preserving range-specific and inherited bar settings', () => {
+  const [first] = migrateSongSections(legacy())
+  const parts = {'bass-timbre':'synth'}
+  const score = {...first, name:'A', endBar:16, barCount:16, bpm:110, meter:4, partSettings:parts}
+  const barSettings = {1:{bpm:80,meter:'6/8'}, 5:{bpm:100}}
+  const sheets = restoreStudioSheets([score], {}, [5], false, barSettings)
+  assert.deepEqual(sheets.map(({name,startBar,endBar})=>[name,startBar,endBar]), [['A',0,5],['B',5,13],['C',13,16]])
+  assert.deepEqual(sheets[1].partSettings, parts)
+  assert.notEqual(sheets[1].partSettings, sheets[0].partSettings)
+  assert.equal(sheets[1].slots, sheets[0].slots)
+  assert.deepEqual(barSettings[5], {bpm:100,meter:'6/8'})
+  assert.deepEqual(barSettings[13], {bpm:100,meter:'6/8'})
+})
+
+test('authored sheets keep their exact boundaries and titles', () => {
+  const [first] = migrateSongSections(legacy())
+  const authored = [{...first,name:'Verse',endBar:10,barCount:16},{...first,name:'Chorus',startBar:10,endBar:16,barCount:16}]
+  const sheets = restoreStudioSheets(authored, {}, [8], true)
+  assert.deepEqual(sheets.map(({name,startBar,endBar})=>[name,startBar,endBar]), [['Verse',0,10],['Chorus',10,16]])
+  assert.equal(nextStudioSheetName(Array.from({length:26}, (_, index)=>String.fromCharCode(65+index))), 'AA')
+})
+
+test('section loop repeats at the scheduler boundary and can be released during playback', async () => {
+ const context = {currentTime:0, state:'running'}
+ const instrument = {context, async ready(){}, silence(){}, playAt(){}}
+ const player = new Progression(instrument, () => {}, assert.fail)
+ player.sections = migrateSongSections(legacy())
+ player.songMode = true
+ let loop = {start:8, end:16}
+ player.sectionLoop = () => loop
+ const scheduled = []
+ player.onScheduleBar = (bar, beat, time) => scheduled.push({bar, time})
+ try {
+   await player.start(14)
+   clearInterval(player.timer)
+   const advance = () => { context.currentTime = player.nextTime - .05; player.tick() }
+   advance()
+   advance()
+   assert.deepEqual(scheduled.map(({bar}) => bar), [14, 15, 8])
+   assert.ok(Math.abs(scheduled[2].time - 2 * scheduled[1].time + scheduled[0].time) < 1e-7)
+   loop = undefined
+   for (let i = 0; i < 8; i++) advance()
+   assert.equal(scheduled.at(-1).bar, 16)
+ } finally {
+   player.stop()
+ }
 })

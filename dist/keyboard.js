@@ -193,7 +193,7 @@ export function mountKeyboard(source) {
 /** MIDI input is explicitly enabled by a user gesture; SysEx is never requested.
  * @param {{ready:()=>Promise<void>,attack:(note:number,receivedAt?:number)=>void,release:(note:number,receivedAt?:number)=>void,bend?:(value:number)=>void,modulation?:(value:number)=>void,transpose?:()=>number}} source
  * @param {Element|null} [host] */
-export function mountMidiInput(source, host = document.querySelector('.settings-options')) {
+export function mountMidiInput(source, host = document.querySelector('#settings-menu .settings-options')) {
  const button=document.createElement('button')
  button.type='button';button.className='reference-remove-key melody-midi-button';button.textContent='MIDIを接続'
  host?.prepend(button)

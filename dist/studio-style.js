@@ -111,7 +111,7 @@ export function decodeStudioAccompaniment(value) {
 
 /** @param {string} json */
 export function decodeStudioStyle(json) {
-  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks, chordPageInheritance, chordNotation, showChordNumbers, electricBass} = JSON.parse(json)
+  const {arrangement, melody, bass = [], bassAccent, bassTechniques, melodyTechniques, scorePageBreaks, studioSheets, chordPageInheritance, chordNotation, showChordNumbers, electricBass} = JSON.parse(json)
   const validRhythm = (/** @type {StudioNote} */ note, /** @type {{min:number,max:number}} */ range) =>
     (note.tuplet === undefined || [3, 5, 6, 7, 9, 11].includes(note.tuplet)) &&
     (note.tupletRest === undefined || (Number.isInteger(note.tupletRest) && note.tuplet !== undefined && note.tupletRest >= 0 && note.tupletRest < note.tuplet)) &&
@@ -127,12 +127,14 @@ export function decodeStudioStyle(json) {
       (bassTechniques !== undefined && !validPageTechniques(bassTechniques, true)) ||
       (melodyTechniques !== undefined && !validPageTechniques(melodyTechniques)) ||
       (scorePageBreaks !== undefined && (!Array.isArray(scorePageBreaks) || scorePageBreaks.length > 1023 || scorePageBreaks.some(bar => !Number.isInteger(bar) || bar < 1 || bar >= 1024))) ||
+      (studioSheets !== undefined && studioSheets !== true) ||
       (chordPageInheritance !== undefined && !validPageInheritance(chordPageInheritance)) ||
       (bassAccent !== undefined && bassAccent !== 'front' && bassAccent !== 'back')) {
     throw new Error('Invalid Studio style')
   }
   return {
     arrangement, melody, bass,
+    ...(studioSheets === true ? {studioSheets: /** @type {const} */ (true)} : {}),
     ...(electricBass === undefined ? {} : {electricBass:readElectricBass(electricBass)}),
     ...(typeof showChordNumbers === 'boolean' ? {showChordNumbers} : {}),
     ...(['chord','number','roman'].includes(chordNotation) ? {chordNotation: /** @type {'chord'|'number'|'roman'} */ (chordNotation)} : {}),

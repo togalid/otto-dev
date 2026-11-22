@@ -1092,7 +1092,9 @@ header { min-height: 60px; }
   #player-display { grid-area: 2 / 1 / 3 / -1; }
 }
 
-#settings-menu { position: relative; }
+#settings-menu, #studio-save-menu { position: relative; }
+#studio-song-save { list-style:none; }
+#studio-song-save::-webkit-details-marker { display:none; }
 body[data-app-mode='free']:not(.otto-studio-desktop) .player-actions { margin-right:26px; }
 @media (max-width:700px) {
   body[data-app-mode='free']:not(.otto-studio-desktop) .player-actions { margin-right:20px; }
@@ -1123,6 +1125,33 @@ body[data-app-mode='free']:not(.otto-studio-desktop) .player-actions { margin-ri
   cursor: pointer;
 }
 .settings-options button:hover { background: var(--oto-key-low); }
+#studio-save-menu > .settings-options {
+  z-index:20;
+  gap:0;
+  padding:4px;
+  border:1px solid var(--oto-seam);
+  border-radius:6px;
+  background:var(--oto-key);
+  box-shadow:0 4px 12px var(--oto-shadow);
+}
+#studio-save-menu [data-save-action] {
+  padding:6px 12px;
+  border-radius:3px;
+  background:transparent;
+  box-shadow:none;
+  font:inherit;
+  font-size:12px;
+  white-space:nowrap;
+}
+#studio-save-menu [data-save-action]:is(:hover, :focus-visible):not(:disabled) {
+  background:var(--oto-selection);
+  color:var(--oto-selection-ink);
+}
+#studio-save-menu [data-save-action]:disabled {
+  cursor:default;
+  opacity:.55;
+}
+
 .settings-credits {
   padding:8px 12px;
   text-underline-offset:2px;
@@ -2278,7 +2307,7 @@ main[data-workspace-view='melody'] > #detail-melody { display:block !important; 
 
 #detail-melody .melody-view { display:flex; align-items:center; margin-bottom:0; }
 #detail-melody .melody-chord { margin-left:auto; }
-#detail-melody .melody-midi-button { font-size:12px; padding:8px 12px; min-height:0; }
+.reference-remove-key.melody-midi-button { font-size:12px; padding:6px 12px; min-height:32px; }
 
 
 #piano-keys .piano-key:is([data-held],[data-playing],[data-pc-playing]) { background:var(--oto-secondary); color:var(--oto-key); box-shadow:var(--oto-recess); }
@@ -2416,6 +2445,7 @@ main[data-workspace-view='melody'] > #detail-melody { display:block !important; 
 
 #detail-melody #magic-toggle,
 .melody-deep-toggle,
+.arrange-bar-toggle,
 .mixer-deep-toggle {
   width:fit-content; min-height:32px; padding:0 10px; border:0;
   border-radius:7px; background:var(--oto-key); color:var(--oto-display-ink);
@@ -2428,6 +2458,7 @@ main[data-workspace-view='melody'] > #detail-melody { display:block !important; 
 .mixer-deep-toggle[aria-expanded='true']::before { content:'▾'; }
 #detail-melody #magic-toggle:focus-visible,
 .melody-deep-toggle:focus-visible,
+.arrange-bar-toggle:focus-visible,
 .mixer-deep-toggle:focus-visible { outline:2px solid var(--oto-secondary); outline-offset:3px; }
 
 
@@ -3971,7 +4002,8 @@ main[data-workspace-view='mixer'][data-mixer-part='melody'] > #detail-melody { m
   outline:2px solid var(--oto-accent);
   outline-offset:0;
 }
-#detail-melody .studio-melody-editor .arrange-beat { font-size:10px; }
+:is(#detail-melody, #detail-bass) .studio-melody-editor .arrange-beat,
+.studio-melody-editor[data-studio-part='backing'] .arrange-beat { font-size:10px; }
 
 .score-ledger { position:absolute; left:calc(-3px * var(--tutorial-staff-scale)); width:calc(15px * var(--tutorial-staff-scale)); transform:translateY(-50%); border-top:1px solid currentColor; pointer-events:none; }
 .melody-arrange .arrange-keyboard button:disabled { opacity:.35; cursor:default; }
@@ -4167,14 +4199,14 @@ main {
   outline:0;
   box-shadow: inset -2px 0 var(--oto-accent), inset 0 2px var(--oto-accent), inset 0 -2px var(--oto-accent) !important;
 }
-.studio-melody-editor .arrange-melody-hover-bars .arrange-note[aria-pressed='true'] {
+.studio-melody-editor .arrange-hover-note-bars .arrange-note[aria-pressed='true'] {
   background:var(--oto-selection);
   box-shadow:inset 0 0 0 2px var(--oto-accent), var(--oto-recess) !important;
 }
-.studio-melody-editor .arrange-melody-hover-bars .arrange-score-boundary {
+.studio-melody-editor .arrange-hover-note-bars .arrange-score-boundary {
   z-index:6;
 }
-.studio-melody-editor .arrange-melody-hover-bars .arrange-step-cursor {
+.studio-melody-editor .arrange-hover-note-bars .arrange-step-cursor {
   z-index:7;
 }
 
@@ -4340,6 +4372,10 @@ input:focus-visible + span {
 .studio-melody-editor .arrange-staff {
   --arrange-staff-prefix: max(28px, calc(var(--arrange-clef-clearance) + var(--arrange-sign-width)));
   margin-inline-start: var(--arrange-staff-prefix);
+}
+/* Use the same bar origin across the pitched Studio scores. */
+#detail-bass .studio-melody-editor .arrange-staff {
+  --arrange-staff-prefix:calc(42px + var(--arrange-sign-width));
 }
 .studio-melody-editor .arrange-staff .tutorial-staff-line,
 .arrange-clef {
@@ -5008,7 +5044,7 @@ main:not([data-mixer-part="chord"]) #backing-tone-button-host { display:none; }
 }
 .studio-song-create { flex-wrap:nowrap; }
 .studio-song-create label { flex:1; min-width:0; }
-.studio-song-create input { width:100%; box-sizing:border-box; }
+.studio-song-create input { width:100%; height:44px; box-sizing:border-box; }
 .studio-song-section h3 { margin-bottom:.5rem; }
 .studio-song-row button[aria-current="true"] { background:var(--oto-selection); }
 #studio-song-edit [hidden] { display:none; }
@@ -5124,9 +5160,9 @@ body.otto-studio-desktop .player-header .player-brand .logo { font-size:22px; li
     padding-block:8px;
     --tutorial-staff-scale:1.15;
   }
-  .otto-studio-desktop :is(#detail-melody, .studio-drum-score-editor) .arrange-rhythm-group li { height:clamp(19px, calc((100svh - 530px) / 14), 31px); }
-  .otto-studio-desktop #detail-melody .arrange-rhythm-notation { gap:4px; overflow:visible; }
-  .otto-studio-desktop #detail-melody .arrange-rhythm-notation > svg {
+  .otto-studio-desktop :is(#detail-melody, #detail-bass, [data-studio-part='backing'], .studio-drum-score-editor) .arrange-rhythm-group li { height:clamp(19px, calc((100svh - 530px) / 14), 31px); }
+  .otto-studio-desktop :is(#detail-melody, #detail-bass, [data-studio-part='backing']) .arrange-rhythm-notation { gap:4px; overflow:visible; }
+  .otto-studio-desktop :is(#detail-melody, #detail-bass, [data-studio-part='backing']) .arrange-rhythm-notation > svg {
     height:clamp(17px, calc((100svh - 560px) / 14), 24px);
     width:auto;
   }
@@ -5142,32 +5178,6 @@ body.otto-studio-desktop .player-header .player-brand .logo { font-size:22px; li
   #detail-melody .arrange-keyboard { grid-column:1 / -1; }
 }
 
-/* Match Studio's compact part selector while keeping Web transport controls available. */
-@media (min-width:1000px) {
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .groove.progression {
-    grid-template-columns:max-content max-content minmax(0, 1fr) max-content;
-    gap:8px;
-  }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .mixer-layout-tools { display:contents; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .mixer-layout-tools > .workspace-switch { grid-area:1 / 1; align-self:center; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .mixer-layout-tools > .part-bank { grid-area:1 / 2; align-self:center; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .mixer-layout-tools > .melody-playhead { grid-area:1 / 1; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .mixer-layout-tools > #score-length-host { grid-area:1 / 2; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .groove-settings { grid-area:1 / 4; align-self:center; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .groove.progression > .mixer-banks { grid-area:1 / 3; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .groove .mixer-banks #track-grid:not([data-ornament-bank='1']) { grid-template-columns:repeat(6, 104px); justify-content:start; gap:4px; overflow-x:auto; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .groove .mixer-banks #track-grid > [role='group']:not([hidden]) { grid-column:auto; grid-row:auto; grid-template-rows:34px; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] #track-grid :is(.part-heading, .reference-upload) { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:4px; min-height:0; height:100%; padding:2px 4px; }
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] #track-grid :is(.part-icon, .reference-upload svg) { width:16px; height:16px; flex:none; }
-}
-@media (min-width:1000px) and (max-width:1100px) {
-  body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] .groove.progression { padding-inline:12px; }
-}
-body:not(.otto-studio-desktop) main[data-mixer-layout='simple'] #track-grid button.reference-upload {
-  border:0;
-  background:var(--oto-key);
-  box-shadow:var(--oto-raised);
-}
 body:not(.otto-studio-desktop) main[data-workspace-view='mixer'][data-mixer-layout='simple']:has(> #detail-melody:not([hidden])) > :is(.groove.progression, #detail-melody) {
   background:linear-gradient(90deg, var(--oto-case), var(--oto-case-low));
 }
@@ -5361,7 +5371,7 @@ body #chord-slots .beat-chord .quality-select { font-size:13px; }
 .studio-reference-score .arrange-clef { pointer-events:none; }
 body #chord-slots .chord-slot:nth-child(even) :is(.arrange-clef, .arrange-key-sign) { visibility:hidden; }
 body .studio-chord-layout .studio-chord-palette { background:transparent; }
-body :is(#detail-melody, .studio-drum-score-editor) .arrange-score { --tutorial-staff-scale:1.15; gap:4px; padding-block:8px; }
+body :is(#detail-melody, #detail-bass, [data-studio-part='backing'], .studio-drum-score-editor) .arrange-score { --tutorial-staff-scale:1.15; gap:4px; padding-block:8px; }
 @media (min-width:761px) {
  body main[data-workspace-view='score'] #detail-chord .chord-settings { grid-template-columns:minmax(0,1fr) 240px; }
 }
@@ -5402,7 +5412,7 @@ body[data-app-mode='free'] #track-grid > .score-part-controls > button {
 [data-studio-chord-preview] #detail-melody .melody-choice-row > :not(#melody-score-pagination, #studio-chord-backing-controls),
 [data-studio-chord-preview] #detail-melody .otto-lab-host { display:none !important; }
 .studio-chord-preview-palette { display:none; }
-#detail-melody .studio-preview-chord-strip {
+:is(#detail-melody, #detail-bass, [data-studio-part=backing]) .studio-preview-chord-strip {
   display:block;
   top:18px;
   height:22px;
@@ -5410,7 +5420,7 @@ body[data-app-mode='free'] #track-grid > .score-part-controls > button {
   background:var(--studio-measure-background);
   z-index:2;
 }
-#detail-melody .studio-preview-chord-strip .arrange-chord-change {
+:is(#detail-melody, #detail-bass, [data-studio-part=backing]) .studio-preview-chord-strip .arrange-chord-change {
   line-height:22px;
   padding-inline:3px;
 }
@@ -5473,13 +5483,13 @@ body[data-app-mode='free'] #track-grid > .score-part-controls > button {
   box-shadow:inset 2px 0 var(--oto-accent), inset 0 -2px var(--oto-accent);
 }
 /* Both parts reserve the melody dock's space when sizing the same four staff rows. */
-body :is(#detail-melody, .studio-drum-score-editor) .arrange-score-and-rhythms .arrange-staff.tutorial-pitch-lane { height:140px; }
+body :is(#detail-melody, #detail-bass, [data-studio-part='backing'], .studio-drum-score-editor) .arrange-score-and-rhythms .arrange-staff.tutorial-pitch-lane { height:140px; }
 @media (min-width:761px) {
-  body :is(#detail-melody, .studio-drum-score-editor) .arrange-score-and-rhythms .arrange-staff.tutorial-pitch-lane {
+  body :is(#detail-melody, #detail-bass, [data-studio-part='backing'], .studio-drum-score-editor) .arrange-score-and-rhythms .arrange-staff.tutorial-pitch-lane {
     height:clamp(112px, calc((100svh - 330px) / 4), 174px);
   }
 }
-:is(#detail-melody, .studio-drum-score-editor) .arrange-staff:has(.studio-preview-chord-strip, .studio-drum-pattern-strip) :is(.tutorial-staff-line, .tutorial-measure-divider, .arrange-clef, .arrange-key-sign, .arrange-note, .arrange-note-beam, .arrange-note-tie, .arrange-score-rest, .arrange-rhythm-preview, .arrange-score-boundary) {
+:is(#detail-melody, #detail-bass, [data-studio-part='backing'], .studio-drum-score-editor) .arrange-staff:has(.studio-preview-chord-strip, .studio-drum-pattern-strip) :is(.tutorial-staff-line, .tutorial-measure-divider, .arrange-clef, .arrange-key-sign, .arrange-note, .arrange-note-beam, .arrange-note-tie, .arrange-score-rest, .arrange-rhythm-preview, .arrange-score-boundary) {
   translate:0 22px;
 }
 [data-studio-chord-preview] #detail-melody :is(.arrange-rhythm-columns, .arrange-input-dock) { display:none; }
@@ -5529,8 +5539,8 @@ body #chord-slots .score-bar-heading:has(.score-bar-options[open]) { z-index:20;
 
 [data-studio-chord-preview] .studio-preview-chord-strip .arrange-chord-change { pointer-events:auto; cursor:pointer; }
 
-.arrange-backing-default { position:absolute; transform:translateY(-50%); pointer-events:none; color:var(--oto-ink); z-index:1; }
-#detail-backing .arrange-staff:has(.arrange-chord-strip) .arrange-backing-default { translate:0 22px; }
+.arrange-pattern-note { pointer-events:none; }
+[data-studio-part='backing'] .arrange-staff:has(.studio-preview-chord-strip) .studio-backing-rhythm { translate:0 22px; }
 
 .studio-chord-row-actions { position:absolute; left:100%; top:0; bottom:0; width:32px; z-index:8; display:flex; flex-direction:column; justify-content:center; gap:4px; opacity:0; }
 .studio-chord-row-actions:hover, .studio-chord-row-actions:focus-within { opacity:1; }
@@ -5615,8 +5625,8 @@ body #chord-slots .score-bar-heading:has(.score-bar-options[open]) { z-index:20;
 }
 main:not([data-studio-chord-preview]) :is(#studio-chord-backing-controls, #studio-chord-backing-tone) { display:none; }
 .arrange-staff .studio-backing-rhythm,
-.studio-melody-editor .arrange-melody-hover-bars:not(.arrange-hide-note-bars) .arrange-note,
-.studio-melody-editor .arrange-melody-hover-bars .arrange-note:is(:hover, :focus-visible) {
+.studio-melody-editor .arrange-hover-note-bars:not(.arrange-hide-note-bars) .arrange-note,
+.studio-melody-editor .arrange-hover-note-bars .arrange-note:is(:hover, :focus-visible) {
   --backing-block-top:var(--oto-key);
   --backing-block-bottom:color-mix(in srgb,var(--oto-selection) 48%,var(--oto-key));
   --backing-block-edge:color-mix(in srgb,var(--oto-seam) 72%,var(--oto-key));
@@ -5710,10 +5720,6 @@ body[data-app-mode='free'] main[data-workspace-view='mixer']:not([data-mixer-lay
   .otto-studio-desktop {
     --studio-extra-staff-height:clamp(0px, calc((100svh - 760px) / 5), 36px);
   }
-  .otto-studio-desktop :is(#detail-bass, [data-studio-part='backing']) .arrange-score-and-rhythms .arrange-staff.tutorial-pitch-lane {
-    height:calc(110px + var(--studio-extra-staff-height));
-  }
-
   .otto-studio-desktop .studio-melody-editor[data-studio-part='drums'] .arrange-drum-grid .drum-step {
     height:calc(32px + var(--studio-extra-staff-height) / 2);
   }
@@ -5981,4 +5987,884 @@ main[data-workspace-view='mixer'][data-mixer-layout='detail'] > :is(.track-detai
 @media (max-width:560px) {
   #studio-midi .studio-midi-part-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #studio-midi .studio-midi-range { grid-template-columns:1fr; }
+}
+
+/* Studio sheet rail and notation workspace */
+body[data-app-mode='free'] main {
+  --studio-key-height:32px;
+  --studio-key-radius:7px;
+  --studio-key-surface:linear-gradient(var(--oto-key), var(--oto-key-low));
+}
+
+#studio-sheets,
+.studio-style-choice { display:none; }
+
+body[data-app-mode='free'] #studio-sheets {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+  padding:8px;
+  background:var(--oto-case);
+  border-radius:18px;
+  box-shadow:inset 0 1px var(--oto-key);
+}
+
+#studio-sheets button,
+.studio-style-choice select {
+  box-sizing:border-box;
+  min-height:var(--studio-key-height);
+  border:0;
+  border-radius:var(--studio-key-radius);
+  background:var(--studio-key-surface);
+  color:var(--oto-ink);
+  box-shadow:var(--oto-raised);
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+
+#studio-sheets button { padding:4px 8px; }
+#studio-sheets .studio-sheet-button { font-weight:700; }
+#studio-sheets .studio-sheet-button:is([aria-pressed='true'], [aria-current='true']) {
+  background:var(--oto-selection);
+  color:var(--oto-selection-ink);
+  box-shadow:var(--oto-recess);
+}
+#studio-sheets .studio-sheet-add { width:var(--studio-key-height); align-self:center; }
+#studio-sheets .studio-sheet-actions {
+  display:grid;
+  gap:4px;
+  padding-top:4px;
+  font-size:12px;
+  color:var(--oto-muted);
+  text-align:center;
+}
+#studio-sheets .studio-sheet-edge {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+}
+#studio-sheets .studio-sheet-edge span { grid-column:1 / -1; font-weight:700; }
+#studio-sheets .studio-sheet-edge button { min-height:28px; min-width:28px; padding:0; }
+.studio-sheet-status { min-width:0; margin:0; color:var(--oto-ink); font-size:12px; }
+.studio-sheet-status:empty { display:none; }
+#studio-sheets button:disabled { opacity:.45; cursor:default; }
+@media (hover:hover) {
+  #studio-sheets button:not(:disabled, [aria-pressed='true']):hover,
+  .studio-style-choice select:hover { background:var(--oto-key-low); }
+}
+#studio-sheets button:focus-visible,
+.studio-style-choice select:focus-visible {
+  outline:none;
+  box-shadow:inset 0 -2px var(--oto-secondary), var(--oto-raised);
+}
+
+#studio-sheets button[aria-pressed='true']:focus-visible {
+  box-shadow:inset 0 -2px var(--oto-secondary), var(--oto-recess);
+}
+
+body[data-app-mode='free'] .studio-style-choice { display:block; grid-column:1 / -1; }
+.studio-style-choice .step-select { width:100%; }
+.studio-style-choice select { width:100%; padding:4px 8px; text-overflow:ellipsis; box-shadow:none; }
+.studio-style-choice .part-choice-steps button { min-width:28px; }
+body[data-app-mode='free'] :is(#score-pagination, #melody-score-pagination, #bass-score-pagination, #backing-score-pagination, #drum-score-pagination) { display:none !important; }
+body[data-app-mode='free'] .shell main[data-workspace-view][data-mixer-layout='simple'] > #mobile-performance-mixer { display:grid; }
+body[data-app-mode='free'] .shell main[data-mixer-layout='simple'] .groove > .mixer-banks { display:grid; }
+body[data-app-mode='free'] .mobile-performance-controls .mobile-control-row:has(.mobile-part-label) { display:none; }
+@media (min-width:601px) {
+  body[data-app-mode='free'] .mobile-performance-controls { display:none; }
+}
+
+@media (max-width:879px) {
+  #studio-sheets .studio-sheet-actions {
+    grid-template-columns:auto repeat(2, max-content);
+    align-items:end;
+    gap:8px;
+  }
+  #studio-sheets .studio-sheet-actions > span { align-self:center; }
+  #studio-sheets .studio-sheet-edge button {
+    min-height:var(--studio-key-height);
+    min-width:var(--studio-key-height);
+  }
+}
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main:is([data-workspace-view='mixer'], [data-workspace-view='score']):not([data-mixer-layout='detail']) {
+    --studio-tools-width:clamp(248px, 24vw, 370px);
+    --studio-tools-column:2;
+    --studio-score-column:3;
+    display:grid;
+    grid-template-columns:88px var(--studio-tools-width) minmax(0, 1fr);
+    grid-template-rows:max-content max-content max-content max-content auto;
+    align-items:start;
+    gap:8px 12px;
+    padding:8px clamp(8px, 1vw, 16px);
+  }
+  body[data-app-mode='free'] main[data-workspace-view][data-tools-side='right']:not([data-mixer-layout='detail']) {
+    --studio-tools-column:3;
+    --studio-score-column:2;
+    grid-template-columns:88px minmax(0, 1fr) var(--studio-tools-width);
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) > #studio-sheets {
+    grid-area:1 / 1 / 6;
+    min-height:100%;
+    box-sizing:border-box;
+    flex-direction:column;
+    flex-wrap:nowrap;
+    align-items:stretch;
+    padding:8px;
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) > .studio-sheet-status { grid-area:5 / var(--studio-tools-column); }
+  body[data-app-mode='free'] .shell main[data-workspace-view]:not([data-mixer-layout='detail']) > .groove.progression {
+    grid-area:1 / var(--studio-tools-column);
+    position:relative;
+    grid-template-columns:minmax(0, 1fr);
+    gap:8px;
+    padding:8px;
+    margin:0;
+    min-width:0;
+    border-radius:18px;
+    background:var(--oto-case);
+    box-shadow:inset 0 1px var(--oto-key);
+  }
+  body[data-app-mode='free'] .shell main[data-workspace-view]:not([data-mixer-layout='detail']) .groove.progression > .mixer-layout-tools {
+    display:flex;
+    grid-area:2 / 1;
+    gap:6px;
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) .groove .mixer-layout-tools > .workspace-switch { display:flex !important; }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) .groove #mixer-layout-toggle {
+    flex-direction:row;
+    gap:4px;
+    min-width:max-content;
+    min-height:var(--studio-key-height);
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) .groove #mixer-layout-toggle .part-icon { width:16px; height:16px; }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) .groove > .studio-style-choice { grid-area:1 / 1; }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) .groove > .groove-settings { grid-area:3 / 1; justify-content:start; flex-wrap:wrap; }
+  body[data-app-mode='free'] .shell main[data-workspace-view]:not([data-mixer-layout='detail']) .groove.progression > .mixer-banks { grid-area:4 / 1; }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail']) :is(.groove > #progression-status, .groove > .mixer-score-link) { grid-area:auto; }
+
+  /* The score sidebar fills its width with one row per part. */
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-workspace-view] .groove .mixer-banks #track-grid {
+    grid-template-columns:minmax(0, 1fr);
+    gap:4px;
+    overflow:visible;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-workspace-view] .groove .mixer-banks #track-grid > [role='group']:not([hidden]) {
+    grid-column:1;
+    grid-row:auto;
+    grid-template-columns:40px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows:var(--studio-key-height);
+    align-items:stretch;
+    justify-content:stretch;
+    gap:6px;
+    padding:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid > [role='group'] > :is(.select-control, .timbre-picker, .part-pattern-picker) {
+    display:flex;
+    align-items:stretch;
+    grid-area:1 / 2;
+    margin:0;
+    min-width:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid > [role='group'] > :is(.select-control, .timbre-picker, .part-pattern-picker):nth-child(3) { grid-column:3; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > [role='group'] > .part-heading {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    width:100%;
+    height:var(--studio-key-height);
+    min-width:0;
+    min-height:0;
+    padding:2px;
+    gap:2px;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > [role='group']:not(.reference-channel, .score-part-controls) .part-heading .track-name { display:none; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid select {
+    display:block;
+    min-height:0;
+    width:100%;
+    text-overflow:ellipsis;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid > .score-part-controls:not([hidden]) { display:grid !important; order:5; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > .score-part-controls .part-heading { grid-column:1 / -1; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid > .reference-channel:not([hidden]) { order:-1; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > .reference-channel:not([hidden]) .reference-upload { flex-direction:row; grid-column:1 / -1; width:100%; min-height:0; height:var(--studio-key-height); }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > .reference-channel.awaiting-file .reference-play-key { display:none; }
+
+  /* The score and editor tools share the workspace grid while their DOM stays put. */
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] > :is(#detail-melody, #detail-bass, .mixer-quick-edit):not([hidden]),
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(.studio-accompaniment-scores, .studio-melody-editor:not([data-studio-part])):not([hidden]),
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-score-and-rhythms,
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-mixer-part='drums'] .studio-melody-editor[data-studio-part='drums'],
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-mixer-part='chord'] .studio-melody-editor[data-studio-part='backing'] {
+    display:contents !important;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor:not([hidden]) .arrange-score-and-rhythms > :is(.arrange-score, .studio-shared-score) {
+    grid-area:1 / var(--studio-score-column) / 6;
+    align-self:start;
+    box-sizing:border-box;
+    margin:0;
+    min-width:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor > .arrange-drum-navigation:not([id]) {
+    grid-area:1 / var(--studio-score-column) / 6;
+    min-width:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-score-and-rhythms > :is(.arrange-rhythm-columns, .studio-chord-preview-palette) {
+    grid-area:3 / var(--studio-tools-column);
+    width:100%;
+    max-width:none;
+    box-sizing:border-box;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor > .arrange-input-dock {
+    grid-area:4 / var(--studio-tools-column);
+    grid-template-columns:minmax(0, 1fr);
+    min-width:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-entry-actions :is(.studio-page-choice select, .arrange-record .mix-button) {
+    box-sizing:border-box;
+    min-height:var(--studio-key-height);
+    height:var(--studio-key-height);
+    border-radius:var(--studio-key-radius);
+    font-size:13px;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-entry-actions > .studio-page-choice {
+    flex:1 1 128px;
+    min-width:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-entry-actions .studio-page-choice select {
+    appearance:none;
+    width:100%;
+    text-overflow:ellipsis;
+    background:var(--studio-key-surface);
+    padding-inline:8px 24px;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-keyboard-toolbar { flex-wrap:wrap; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-keyboard { min-width:0; padding-inline:0; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-entry-row {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr);
+    gap:6px;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-entry-actions {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-duration-values {
+    display:grid;
+    grid-template-columns:auto minmax(0, 1fr);
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-duration-picker { display:block; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor .arrange-step-row { flex-wrap:wrap; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass) > .melody-choice-row,
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .mixer-quick-edit > .accompaniment-choice-row { grid-area:2 / var(--studio-tools-column); }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) > :is(.otto-lab-host, #bass-tone-editor-host, #backing-tone-editor-host, .studio-accompaniment-pads),
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor > :is(.studio-drum-page-actions, #studio-drum-step-editor:not([hidden])) { grid-column:var(--studio-tools-column); min-width:0; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] > :is(.track-details, .whole-song-score) { grid-column:var(--studio-score-column); min-width:0; }
+  body[data-app-mode='free'] main[data-workspace-view='score'] > .whole-song-score { grid-row:1 / 6; }
+}
+
+.studio-project-choices:not([hidden]) {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap:8px;
+  margin-block:12px;
+}
+.studio-project-choices button {
+  min-height:44px;
+  padding:8px 12px;
+  border:0;
+  border-radius:7px;
+  background:linear-gradient(var(--oto-key), var(--oto-key-low));
+  color:var(--oto-ink);
+  box-shadow:var(--oto-raised);
+  font:inherit;
+}
+.studio-project-choices button[aria-expanded='true'] {
+  background:var(--oto-selection);
+  color:var(--oto-selection-ink);
+  box-shadow:var(--oto-recess);
+}
+.studio-song-dialog .studio-project-choices button:focus-visible {
+  outline:none;
+  box-shadow:inset 0 -2px var(--oto-secondary), var(--oto-raised);
+}
+.studio-song-dialog .studio-project-choices button[aria-expanded='true']:focus-visible {
+  box-shadow:inset 0 -2px var(--oto-secondary), var(--oto-recess);
+}
+
+/* Studio part keys reveal the editor on tap and open choices on hold. */
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid :is(.timbre-picker, .part-pattern-picker) select {
+  background-image:none;
+  padding-inline:8px;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid select[data-editor-active] {
+  background:var(--oto-secondary);
+  color:#fff;
+  box-shadow:var(--oto-recess);
+}
+/* Technique selectors contain an extra control wrapper; color that surface too. */
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid .part-pattern-picker:has(select[data-editor-active]) .select-control {
+  background:var(--oto-secondary);
+  box-shadow:var(--oto-recess);
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid .part-pattern-picker select[data-editor-active] {
+  background:var(--oto-secondary);
+  color:#fff;
+  box-shadow:var(--oto-recess);
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid select[data-editor-active]:focus-visible {
+  outline:none;
+  box-shadow:inset 0 -2px var(--oto-secondary), var(--oto-recess);
+}
+.studio-tone-overview:not([hidden]) {
+  padding:12px;
+  border-radius:7px;
+  background:var(--oto-display);
+  color:var(--oto-display-ink);
+  overflow-wrap:anywhere;
+}
+.studio-tone-overview p { margin:4px 0 0; }
+main:not([data-studio-tone]) .studio-tone-overview { display:none; }
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #detail-melody .studio-melody-editor :is(.arrange-page-action, .arrange-clear-page[aria-label^='表示中のシート'], .arrange-entry-actions > .studio-page-choice) {
+  display:none;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-tone] .studio-melody-editor :is(.arrange-score-and-rhythms, .arrange-input-dock),
+body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-tone] .studio-accompaniment-pads {
+  display:none !important;
+}
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] > .studio-tone-overview { grid-area:2 / var(--studio-tools-column); }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-tone] > :is(#detail-melody, #detail-bass, .mixer-quick-edit) > :is(.melody-choice-row, .accompaniment-choice-row) {
+    display:none;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-tone] > :is(#detail-melody, #detail-bass, .mixer-quick-edit) > :is(.otto-lab-host, #bass-tone-editor-host, #backing-tone-editor-host),
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-tone='drums'] .studio-melody-editor > :is(#studio-drum-step-editor, .arrange-drum-navigation:not([id])) {
+    grid-area:1 / var(--studio-score-column) / 6;
+    min-width:0;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-tone='drums'] .studio-drum-page-actions {
+    display:none;
+  }
+}
+
+.studio-part-icon { display:none; }
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid [role='group']:has(> .studio-part-icon) > .track-select {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  pointer-events:none;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid .studio-part-icon {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:32px;
+  color:var(--oto-ink);
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid .studio-part-icon svg {
+  width:24px;
+  height:24px;
+}
+
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid :is(.timbre-picker, .part-pattern-picker) {
+  position:relative;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid :is(.timbre-arrows, .part-pattern-stepper) {
+  position:absolute;
+  inset-block:0;
+  inset-inline-end:0;
+  display:grid;
+  grid-template-rows:1fr 1fr;
+  opacity:0;
+  pointer-events:none;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid :is(.timbre-picker:hover .timbre-arrows, .timbre-picker:focus-within .timbre-arrows, .part-pattern-picker:hover .part-pattern-stepper, .part-pattern-picker:focus-within .part-pattern-stepper) {
+  opacity:1;
+  pointer-events:auto;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid :is(.timbre-arrows, .part-pattern-stepper) button {
+  height:100%;
+  min-height:0;
+  padding:0;
+  line-height:1;
+}
+@media (hover:none) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid :is(.timbre-arrows, .part-pattern-stepper) {
+    opacity:1;
+    pointer-events:auto;
+  }
+}
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #track-grid .studio-part-icon { grid-column:1; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > [role='group'] > .timbre-picker { grid-column:2; }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > [role='group'] > .part-pattern-picker { grid-column:3; }
+}
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove #track-grid > [role='group'] > .select-control:has(.timbre-picker) { grid-column:2; }
+}
+
+/* The score stays visible until a part's technique is selected. */
+body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-editor='none'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) > :is(.melody-choice-row, .accompaniment-choice-row),
+body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-editor='none'] .studio-melody-editor :is(.arrange-rhythm-columns, .studio-chord-preview-palette, .arrange-input-dock) {
+  display:none !important;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'][data-studio-editor='technique'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) > :is(.melody-choice-row, .accompaniment-choice-row) {
+  display:none !important;
+}
+
+#studio-chord-control { display:none; }
+body[data-app-mode='free'] #studio-chord-control { display:block; }
+body[data-app-mode='free'] #studio-chord-control .studio-chord-preview-link {
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  min-height:32px; padding:0 14px; border:0; border-radius:5px;
+  background:var(--oto-key); color:var(--oto-display-ink); box-shadow:var(--oto-raised);
+  font:inherit; font-size:12px; font-weight:700; cursor:pointer;
+}
+body[data-app-mode='free'] #studio-chord-control .studio-chord-preview-link[aria-pressed='true'] {
+  background:var(--oto-secondary); color:#fff; box-shadow:var(--oto-recess);
+}
+#studio-chord-control .part-icon { width:16px; height:16px; }
+#studio-chord-control .studio-chord-preview-link:focus-visible {
+  outline:none; box-shadow:inset 0 -2px var(--oto-secondary), var(--oto-raised);
+}
+body[data-app-mode='free'] .groove #studio-chord-control .studio-chord-preview-link {
+  flex-direction:row;
+  width:auto;
+  height:32px;
+  min-width:max-content;
+}
+
+.studio-sheet-item { position:relative; min-width:0; }
+#studio-sheets .studio-sheet-item > .studio-sheet-button { width:100%; }
+#studio-sheets .studio-sheet-edit {
+  position:absolute; inset-block-start:2px; inset-inline-end:2px;
+  display:grid; place-items:center; min-height:28px; width:28px; padding:0;
+  opacity:0; pointer-events:none; font-size:16px;
+}
+#studio-sheets .studio-sheet-item:is(:hover, :focus-within) .studio-sheet-edit {
+  opacity:1; pointer-events:auto;
+}
+@media (hover:none) {
+  #studio-sheets .studio-sheet-edit { opacity:1; pointer-events:auto; }
+}
+.studio-sheet-dialog { max-width:320px; }
+.studio-sheet-dialog-actions { display:flex; flex-wrap:wrap; gap:16px; }
+.studio-sheet-dialog-edge { display:grid; gap:8px; }
+.studio-sheet-dialog .studio-sheet-count { color:var(--oto-ink); font-size:14px; }
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .studio-melody-editor:not([data-studio-part]) .arrange-score-and-rhythms > :is(.arrange-score, .studio-shared-score) {
+    grid-area:1 / var(--studio-score-column);
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #detail-melody .studio-melody-editor > .arrange-input-dock {
+    grid-area:2 / var(--studio-score-column) / 6;
+    align-self:start;
+    width:100%;
+    box-sizing:border-box;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] #detail-melody .arrange-input-dock .arrange-keyboard {
+    width:100%;
+  }
+}
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody .studio-melody-editor, #detail-bass .studio-melody-editor, .mixer-quick-edit .studio-melody-editor) .arrange-score-and-rhythms > .arrange-rhythm-columns {
+    grid-area:1 / var(--studio-tools-column) / 6;
+    align-self:start;
+    margin-top:290px;
+  }
+}
+
+:is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor .arrange-keyboard-toolbar .arrange-record {
+  margin-left:auto;
+}
+:is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor .arrange-keyboard-toolbar > .arrange-undo {
+  margin-left:0;
+}
+
+
+.arrange-rhythm-toolbar > .melody-deep-toggle[aria-pressed] {
+  box-sizing:border-box;
+  height:26px;
+  min-height:26px;
+  margin-block:3px;
+}
+
+/* Show the complete mixer as a single horizontally scrollable channel strip. */
+body[data-app-mode='free'] main[data-mixer-layout='detail'] .groove > .studio-style-choice,
+body[data-app-mode='free'] main[data-mixer-layout='detail'] .mixer-layout-tools > .part-bank {
+  display:none !important;
+}
+body[data-app-mode='free'] main[data-mixer-layout='detail'] .groove .mixer-banks {
+  overflow-x:auto;
+  min-width:0;
+}
+body[data-app-mode='free'] main[data-mixer-layout='detail'] .groove .mixer-banks #track-grid {
+  display:grid;
+  grid-template-columns:repeat(9, minmax(132px, 1fr));
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(132px, 1fr);
+  min-width:1188px;
+}
+body[data-app-mode='free'] main[data-mixer-layout='detail'] .groove .mixer-banks #track-grid > [role='group']:not([hidden]) {
+  grid-row:1;
+  grid-column:auto;
+}
+
+/* Compact bank navigation stays beside the mixer and chord controls. */
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > .part-bank {
+  display:inline-flex;
+  margin-left:auto;
+  align-items:center;
+  gap:2px;
+  background:transparent;
+  box-shadow:none;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > .part-bank button {
+  width:25px;
+  min-width:25px;
+  height:26px;
+  min-height:26px;
+  padding:0;
+  border:0;
+  border-radius:4px;
+  background:var(--oto-key);
+  color:var(--oto-ink);
+  box-shadow:var(--oto-raised);
+  font-size:14px;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > .part-bank button:disabled {
+  color:var(--oto-muted);
+  opacity:.55;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > .part-bank button:focus-visible {
+  outline:2px solid var(--oto-secondary);
+  outline-offset:2px;
+}
+
+/* Move the keys inside their fixed drop targets so the preview cannot move the hit area. */
+#studio-sheets .studio-sheet-item > button,
+#studio-sheets .studio-sheet-add {
+  transition:translate 150ms ease-out;
+}
+#studio-sheets .studio-sheet-item[data-insertion='before'] > button,
+#studio-sheets .studio-sheet-item[data-insertion] ~ .studio-sheet-add,
+#studio-sheets .studio-sheet-item[data-insertion] ~ .studio-sheet-item > button {
+  translate:8px 0;
+  pointer-events:none;
+}
+#studio-sheets .studio-sheet-item[data-insertion]::before {
+  content:'';
+  position:absolute;
+  z-index:2;
+  inset-block:3px;
+  inset-inline-start:0;
+  border-inline-start:3px solid var(--oto-accent);
+  border-radius:3px;
+  pointer-events:none;
+}
+#studio-sheets .studio-sheet-item[data-insertion='after']::before {
+  inset-inline-start:100%;
+}
+@media (min-width:880px) {
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) #studio-sheets .studio-sheet-item[data-insertion='before'] > button,
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) #studio-sheets .studio-sheet-item[data-insertion] ~ .studio-sheet-item > button,
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) #studio-sheets .studio-sheet-item[data-insertion] ~ .studio-sheet-add {
+    translate:0 8px;
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) #studio-sheets .studio-sheet-item[data-insertion]::before {
+    inset:0 3px auto;
+    border:0;
+    border-block-start:3px solid var(--oto-accent);
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) #studio-sheets .studio-sheet-item[data-insertion='after']::before {
+    inset-block-start:100%;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #studio-sheets .studio-sheet-item > button,
+  #studio-sheets .studio-sheet-add { transition:none; }
+}
+
+#studio-sheets .studio-sheet-item > .studio-sheet-button {
+  touch-action:none;
+  user-select:none;
+}
+
+/* Keep the two workspace buttons equal and the bank arrows at the trailing edge. */
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > .workspace-switch {
+  order:0;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > #studio-chord-control {
+  order:1;
+  width:100px;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools #mixer-layout-toggle {
+  width:100px;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > #studio-chord-control .studio-chord-preview-link {
+  width:100%;
+  box-sizing:border-box;
+}
+body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layout-tools > .part-bank {
+  order:2;
+}
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-bass .studio-melody-editor, .mixer-quick-edit .studio-melody-editor[data-studio-part='backing']) .arrange-score-and-rhythms > :is(.arrange-score, .studio-shared-score) {
+    grid-area:1 / var(--studio-score-column);
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-bass .studio-melody-editor, .mixer-quick-edit .studio-melody-editor[data-studio-part='backing']) > .arrange-input-dock {
+    grid-area:2 / var(--studio-score-column) / 6;
+    align-self:start;
+    width:100%;
+    box-sizing:border-box;
+  }
+}
+
+
+#studio-tools-handle, #studio-sheets-handle { display:none; }
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-workspace-view][data-mixer-layout='simple'] :is(#studio-tools-handle, #studio-sheets-handle) {
+    display:grid;
+    place-items:center;
+    position:absolute;
+    z-index:2;
+    inset-block-start:-8px;
+    inset-inline-start:50%;
+    translate:-50% 0;
+    padding:0;
+    width:36px;
+    height:16px;
+    border:0;
+    border-radius:5px;
+    background:var(--oto-case);
+    color:var(--oto-muted);
+    cursor:grab;
+    touch-action:none;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] > #studio-sheets > #studio-sheets-handle {
+    position:static;
+    align-self:center;
+    translate:none;
+    min-width:0;
+    min-height:0;
+    height:20px;
+    box-shadow:none;
+  }
+
+  body[data-app-mode='free'] main[data-workspace-view][data-mixer-layout='simple'][data-sheets-side='top'] {
+    --studio-tools-column:1;
+    --studio-score-column:2;
+    grid-template-columns:var(--studio-tools-width) minmax(0, 1fr);
+  }
+  body[data-app-mode='free'] main[data-workspace-view][data-mixer-layout='simple'][data-sheets-side='top'][data-tools-side='right'] {
+    --studio-tools-column:2;
+    --studio-score-column:1;
+    grid-template-columns:minmax(0, 1fr) var(--studio-tools-width);
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'][data-sheets-side='top'] > #studio-sheets {
+    /* Add an implicit row before the five explicit editor rows. */
+    grid-area:-7 / 1 / 1 / -1;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px;
+    padding:6px;
+    min-height:0;
+  }
+  body[data-app-mode='free'] main[data-sheets-side='top'] > #studio-sheets > #studio-sheets-handle {
+    width:24px;
+  }
+  main[data-sheets-side='top'] > #studio-sheets .studio-sheet-item {
+    min-width:32px;
+  }
+
+  main[data-sheets-drop-side] {
+    position:relative;
+  }
+  main[data-sheets-drop-side]::before {
+    content:'';
+    position:absolute;
+    z-index:10;
+    pointer-events:none;
+    border-radius:4px;
+    background:#2c609d;
+  }
+  main[data-sheets-drop-side='top']::before {
+    inset:0 12px auto;
+    height:4px;
+  }
+  main[data-sheets-drop-side='left']::before {
+    inset:60px auto 8px 8px;
+    width:4px;
+  }
+
+  :is(#studio-tools-handle, #studio-sheets-handle):focus-visible { outline:2px solid var(--oto-secondary); }
+  main[data-tools-drop-side='right']::after,
+  main[data-tools-drop-side='left']:not([data-sheets-side='top']) > #studio-sheets::after {
+    content:'';
+    position:fixed;
+    inset-block:12% 8%;
+    inset-inline-end:6px;
+    width:4px;
+    border-radius:4px;
+    background:#2c609d;
+    pointer-events:none;
+    z-index:10;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    main[data-sheets-drop-side='top']::before {
+      animation:studio-sheets-drop-in 160ms ease-out both;
+    }
+    @keyframes studio-sheets-drop-in {
+      from { opacity:0; scale:.75 1; }
+      to { opacity:1; scale:1 1; }
+    }
+    main[data-sheets-drop-side='left']::before,
+    main[data-tools-drop-side='left'][data-sheets-side='top']::after,
+    main[data-tools-drop-side='right']::after,
+    main[data-tools-drop-side='left']:not([data-sheets-side='top']) > #studio-sheets::after {
+      animation:studio-tools-drop-in 160ms ease-out both;
+    }
+    @keyframes studio-tools-drop-in {
+      from { opacity:0; scale:1 .75; }
+      to { opacity:1; scale:1 1; }
+    }
+  }
+  main[data-tools-drop-side='left']:not([data-sheets-side='top']) > #studio-sheets {
+    position:relative;
+  }
+  main[data-tools-drop-side='left']:not([data-sheets-side='top']) > #studio-sheets::after {
+    position:absolute;
+    inset-block:0;
+    inset-inline-start:100%;
+    inset-inline-end:auto;
+  }
+  main[data-tools-drop-side='left'][data-sheets-side='top']::after {
+    content:'';
+    position:fixed;
+    inset:12% auto 8% 6px;
+    width:4px;
+    border-radius:4px;
+    background:#2c609d;
+    pointer-events:none;
+    z-index:10;
+  }
+
+}
+
+.arrange-palette-toggle { display:none; }
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor > .arrange-input-dock {
+    position:relative;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .arrange-palette-toggle {
+    display:block;
+    position:absolute;
+    top:0;
+    right:0;
+    min-height:var(--studio-key-height);
+    height:var(--studio-key-height);
+    padding:0 8px;
+    font-size:12px;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .arrange-palette-active {
+    min-height:var(--studio-key-height);
+    pointer-events:none;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .arrange-palette-active > .arrange-palette-toggle {
+    pointer-events:auto;
+    z-index:1;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .arrange-palette-toggle[aria-pressed='true'] {
+    background:var(--oto-secondary);
+    color:var(--oto-key);
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor > .arrange-input-dock.arrange-palette-active {
+    grid-area:2 / var(--studio-score-column);
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] .arrange-palette-active > :not(.arrange-palette-toggle) {
+    display:none;
+  }
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor .arrange-score-and-rhythms > .arrange-rhythm-below {
+    grid-area:2 / var(--studio-score-column) / 6;
+    margin-top:0;
+    padding-top:0;
+  }
+  .arrange-rhythm-below :is(.arrange-rhythm-group .arrange-rhythm-list, .arrange-rhythm-gap-list, .arrange-tuplet-list) {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:stretch;
+  }
+  .arrange-rhythm-below .arrange-rhythm-group-columns {
+    display:flex;
+    flex-wrap:wrap;
+  }
+  .arrange-rhythm-below .arrange-rhythm-group-columns > .arrange-rhythm-list {
+    min-width:0;
+    max-width:100%;
+  }
+  .arrange-rhythm-below .arrange-rhythm-group .arrange-rhythm-list li {
+    height:36px;
+  }
+  .arrange-rhythm-below .arrange-rhythm-group .arrange-rhythm-list li:empty {
+    display:none;
+  }
+  .arrange-rhythm-below .arrange-rhythm-list :is(li, button) {
+    width:auto;
+  }
+  .arrange-rhythm-below .arrange-rhythm-list li > button:not(.arrange-tie-input) {
+    min-width:72px;
+  }
+  .arrange-rhythm-below .arrange-tie-choice > button:first-child {
+    padding-inline-end:28px;
+  }
+}
+
+#studio-sheets .studio-sheet-item { display:flex; align-items:center; gap:3px; }
+#studio-sheets .studio-sheet-loop {
+  flex:none;
+  width:24px;
+  min-height:24px;
+  padding:0;
+  box-shadow:none;
+  background:transparent;
+}
+#studio-sheets .studio-sheet-loop[aria-pressed='true'] {
+  background:var(--oto-secondary);
+  color:var(--oto-key);
+}
+.studio-sheet-loop[aria-pressed='true'] .studio-sheet-next,
+.studio-sheet-loop[aria-pressed='false'] .studio-sheet-repeat { display:none; }
+@media (min-width:880px) {
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) #studio-sheets .studio-sheet-item {
+    flex-direction:column;
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) .studio-sheet-next {
+    display:inline-block;
+    rotate:90deg;
+  }
+  body[data-app-mode='free'] main:not([data-mixer-layout='detail'], [data-sheets-side='top']) .studio-sheet-loop[aria-pressed='true'] .studio-sheet-next {
+    display:none;
+  }
+}
+
+@media (min-width:880px) {
+  body[data-app-mode='free'] main[data-mixer-layout='simple'] :is(#detail-melody, #detail-bass, .mixer-quick-edit) .studio-melody-editor .arrange-score-and-rhythms > .arrange-rhythm-columns:not(.arrange-rhythm-below) {
+    display:none;
+  }
 }

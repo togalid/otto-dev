@@ -74,7 +74,8 @@ export function createChoiceMenu(kind) {
 }
 
 /** Mount the shared native-select adapter once at application startup. */
-export function mountSelectMenus() {
+/** @param {Node} [root] */
+export function mountSelectMenus(root = document) {
 const selectMenu = createChoiceMenu('select')
 /** @param {HTMLSelectElement} select */
 function openSelectMenu(select) {
@@ -98,20 +99,73 @@ function openSelectMenu(select) {
   const top = Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - height - 8))
   void selectMenu.open(select, label, groups, { left, top, width, height })
 }
+
+/** @param {HTMLSelectElement} select */
+function studioPicker(select) {
+  return document.body.dataset.appMode === 'free' &&
+    !!select.closest('main[data-mixer-layout="simple"] #track-grid :is(.timbre-picker, .part-pattern-picker)')
+}
+/** @param {HTMLSelectElement} select @param {boolean} [toggle] */
+function activate(select, toggle = false) {
+  select.focus({preventScroll:true})
+  select.dispatchEvent(new CustomEvent('studio-picker-activate', {bubbles:true, detail:{toggle}}))
+}
 document.addEventListener('pointerdown', event => {
-  const select = event.target instanceof Element ? event.target.closest('select') : null
-  if (!select || select.classList.contains('quality-select') || select.disabled) return
+  const target = event.target instanceof Element ? event.target.closest('select') : null
+  if (!target || !root.contains(target) || target.classList.contains('quality-select') || target.disabled || event.button !== 0) return
+  const select = target
   event.preventDefault()
-  openSelectMenu(select)
+  if (!studioPicker(select)) {
+    openSelectMenu(select)
+    return
+  }
+  const {pointerId, clientX, clientY} = event
+  /** @param {PointerEvent} next */
+  function finish(next) {
+    if (next.pointerId !== pointerId) return
+    cancel()
+    if (next.type === 'pointerup' && next.target === select) activate(select, true)
+  }
+  /** @param {PointerEvent} next */
+  function move(next) {
+    if (next.pointerId === pointerId && Math.hypot(next.clientX - clientX, next.clientY - clientY) > 8) cancel()
+  }
+  function cancel() {
+    clearTimeout(timer)
+    document.removeEventListener('pointermove', move)
+    document.removeEventListener('pointerup', finish)
+    document.removeEventListener('pointercancel', finish)
+    window.removeEventListener('blur', cancel)
+  }
+  const timer = window.setTimeout(() => {
+    cancel()
+    if (!select.isConnected || !studioPicker(select)) return
+    activate(select)
+    openSelectMenu(select)
+  }, 550)
+  document.addEventListener('pointermove', move)
+  document.addEventListener('pointerup', finish)
+  document.addEventListener('pointercancel', finish)
+  window.addEventListener('blur', cancel)
+})
+document.addEventListener('contextmenu', event => {
+  if (event.target instanceof HTMLSelectElement && root.contains(event.target) && studioPicker(event.target)) event.preventDefault()
 })
 document.addEventListener('keydown', event => {
   const select = event.target instanceof HTMLSelectElement ? event.target : null
-  if (!select || select.classList.contains('quality-select') || select.disabled) return
+  if (!select || !root.contains(select) || select.classList.contains('quality-select') || select.disabled) return
+  if (studioPicker(select)) {
+    if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault()
+      if (event.repeat && (event.key === 'Enter' || event.key === ' ')) return
+      activate(select, event.key === 'Enter' || event.key === ' ')
+      if (event.altKey && event.key === 'ArrowDown') openSelectMenu(select)
+    }
+    return
+  }
   if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) {
     event.preventDefault()
     openSelectMenu(select)
   }
 })
-
-
 }

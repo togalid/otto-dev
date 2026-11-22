@@ -8,11 +8,10 @@ const select = id => /** @type {HTMLSelectElement} */ (document.getElementById(i
 /** @param {HTMLSelectElement} element */
 const announce = element => element.dispatchEvent(new Event('change', {bubbles: true}))
 
-/** @param {string} prefix @param {()=>number} index @param {number} length @param {(direction:number)=>void} step */
-function mountArrows(prefix, index, length, step) {
+/** @param {string} prefix @param {()=>number} index @param {number} length @param {(direction:number)=>void} step @param {string} [label] */
+function mountArrows(prefix, index, length, step, label = 'コード進行') {
   const host = document.getElementById(`${prefix}-prev`)?.parentElement
   if (!host) return
-  const label = 'コード進行'
   createApp({
     render: () => [
       h('button', {id: `${prefix}-prev`, type: 'button', 'aria-label': `前の${label}`, disabled: index() === 0, onClick: () => step(-1)}, '←'),
@@ -24,6 +23,7 @@ function mountArrows(prefix, index, length, step) {
 export function mountStyleChoices() {
   const group = select('genre-group')
   const style = select('genre')
+  const studioStyle = select('studio-style-select')
   const choices = genres
   const groups = [...new Set(choices.map(item => item.group))]
   const ordered = groups.flatMap(group => choices.filter(item => item.group === group))
@@ -33,6 +33,19 @@ export function mountStyleChoices() {
   createApp({render: () => genres.filter(item => item.group === family.value).map(item =>
     h('option', {key: item.id, value: item.id, selected: item.id === selected.value}, item.label),
   )}).mount(style)
+  if (studioStyle) {
+    createApp({render: () => groups.map(name => h('optgroup', {key:name, label:name},
+      ordered.filter(item => item.group === name).map(item =>
+        h('option', {key:item.id, value:item.id, selected:item.id === selected.value}, item.label),
+      ),
+    ))}).mount(studioStyle)
+    studioStyle.addEventListener('change', () => { void choose(studioStyle.value) })
+    const index = () => ordered.findIndex(item => item.id === selected.value)
+    mountArrows('studio-style', index, ordered.length, direction => {
+      const item = ordered[index() + direction]
+      if (item) void choose(item.id)
+    }, 'スタイル')
+  }
 
   /** @param {string} id */
   async function choose(id, notify = true) {

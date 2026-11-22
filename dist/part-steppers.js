@@ -20,7 +20,8 @@ export function drumPadPlayable(id) {
 }
 const Teleport = Reflect.get(Vue, 'Teleport')
 
-export function mountPartSteppers() {
+/** @param {ParentNode} [root] */
+export function mountPartSteppers(root = document) {
   for (const [id, label] of [
     ['rhythm-pattern', 'ドラムパターン'],
     ['bass-pattern', 'ベースパターン'],
@@ -29,9 +30,11 @@ export function mountPartSteppers() {
     ['bell-pattern', 'ベルパターン'], ['pluck-pattern', 'プラックパターン'],
     ['phrase-pattern', 'フレーズパターン'], ['fx-pattern', '展開FXパターン'],
   ]) {
-    const select = /** @type {HTMLSelectElement} */ (document.getElementById(id))
+    const select = root.querySelector('#' + id)
+    if (!(select instanceof HTMLSelectElement)) continue
     const control = select.closest('.select-control')
     if (!control) continue
+    select.setAttribute('aria-keyshortcuts', 'Alt+ArrowDown')
     const wrapper = document.createElement('div')
     wrapper.className = 'part-pattern-picker'
     control.before(wrapper)
@@ -81,6 +84,7 @@ export function mountTimbreSteppers() {
   for (const element of Array.from(document.querySelectorAll('#track-grid select[id$="-timbre"]'))) {
     if (!(element instanceof HTMLSelectElement)) continue
     const select = element
+    select.setAttribute('aria-keyshortcuts', 'Alt+ArrowDown')
     const picker = document.createElement('div')
     picker.className = 'timbre-picker'
     select.before(picker)

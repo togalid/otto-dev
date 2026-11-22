@@ -7,7 +7,7 @@ const dom = new JSDOM('<!doctype html><body><main></main></body>', {url:'http://
 for (const name of ['window','document','Element','HTMLElement','SVGElement']) {
   globalThis[name] = name === 'window' ? dom.window : name === 'document' ? dom.window.document : dom.window[name]
 }
-const { mountSelectionStage } = await import('../dist/melody-view.js')
+const { mountSelectionStage } = await import('../dist/selection-stage.js')
 const { nextTick } = await import('../dist/vendor/vue.runtime.esm-browser.prod.js')
 
 test('mode preview only enters the selected available mode after explicit confirmation', async () => {

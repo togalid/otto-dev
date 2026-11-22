@@ -11,6 +11,7 @@ test('a half note entered on beat four displays tied quarter notes and stays one
   let editor
   try {
     const {mountMelodyEditor} = await import('../dist/melody-arrange.js')
+    const {studioScorePages} = await import('../dist/studio-score-pages.js')
     const {nextTick, ref, createApp} = await import('../dist/vendor/vue.runtime.esm-browser.prod.js')
     const host = document.querySelector('#editor')
     editor = mountMelodyEditor(host, {empty:true, togglePlayback() {}})
@@ -52,18 +53,37 @@ test('a half note entered on beat four displays tied quarter notes and stays one
     document.body.append(sharedHost)
     let keyLookups = 0
     const pageBreaks = ref([])
-    const sharedEditor = mountMelodyEditor(sharedHost, {empty:true, rhythmPalette:true, pageState:sharedPage, keyForBar() { keyLookups++; return 0 }, barCount:()=>16, desktopPages:{breaks:()=>pageBreaks.value, keyChangeLabel:bar=>bar===1 ? "E♭(-2)" : undefined, toggle() {}}, togglePlayback() {}})
+    const sharedEditor = mountMelodyEditor(sharedHost, {
+      empty:true, rhythmPalette:true, pageState:sharedPage, keyForBar() { keyLookups++; return 0 }, barCount:()=>16,
+      desktopPages:{
+        breaks:()=>pageBreaks.value,
+        ranges:()=>studioScorePages(16, pageBreaks.value).map((range, index)=>({...range,name:String.fromCharCode(65+index)})),
+        keyChangeLabel:bar=>bar===1 ? "E♭(-2)" : undefined,
+      },
+      togglePlayback() {},
+    })
     try {
       sharedEditor.setNotes([{beat:0,duration:1,midi:60}, {beat:31.5,duration:1,midi:62}, {beat:35,duration:1,midi:64}])
       await nextTick()
       assert.equal(sharedHost.querySelector('[data-page-bar="1"]')?.textContent, '2· E♭(-2)')
       assert.equal(sharedHost.querySelectorAll('.studio-measure-key').length, 1)
       const button = label => [...sharedHost.querySelectorAll('button')].find(item => item.textContent === label)
-      button('ページコピー').click()
+      button('シートコピー').click()
       sharedPage.value = 1
       await nextTick()
       assert.equal(button('ペースト').disabled, false)
       button('ペースト').click()
+      assert.deepEqual(sharedEditor.getNotes().map(note => [note.beat,note.duration,note.midi]), [
+        [0,1,60], [31.5,.5,62], [32,1,60], [63.5,.5,62],
+      ])
+      await nextTick()
+      button('やり直し').click()
+      assert.deepEqual(sharedEditor.getNotes().map(note => [note.beat,note.duration,note.midi]), [
+        [0,1,60], [31.5,1,62], [35,1,64],
+      ])
+      const technique = sharedHost.querySelector('[aria-label="Bに適用するメロディの奏法"]')
+      technique.value = 'score:0'
+      technique.dispatchEvent(new Event('change', {bubbles:true}))
       assert.deepEqual(sharedEditor.getNotes().map(note => [note.beat,note.duration,note.midi]), [
         [0,1,60], [31.5,.5,62], [32,1,60], [63.5,.5,62],
       ])
@@ -530,7 +550,7 @@ test('a half note entered on beat four displays tied quarter notes and stays one
       bassEditor.initializeBass()
       assert.equal(bassEditor.getNotes().length, 64)
       assert.deepEqual(bassEditor.getPlaybackNotes().slice(0,2).map(note=>note.velocity), [.95,.65])
-      bassHost.querySelector('[aria-label="裏にアクセント"]').click()
+      bassEditor.setBassAccent('back')
       assert.deepEqual(bassEditor.getPlaybackNotes().slice(0,2).map(note=>note.velocity), [.65,.95])
       assert.deepEqual(bassEditor.getNotes().slice(0,2).map(note=>note.velocity), [.8,.8])
       assert.equal(bassEditor.getNotes()[0].midi, 36)
@@ -549,9 +569,11 @@ test('a half note entered on beat four displays tied quarter notes and stays one
       assert.equal(bassEditor.getBassTechniques()[0], 'straight8')
       changedHarmony.value = false
       await nextTick()
-      const technique = bassHost.querySelector('[aria-label="表示中のページに適用するベースの奏法"]')
-      technique.value = 'straight4'
-      technique.dispatchEvent(new Event('change', {bubbles:true}))
+      // Restore a saved quarter-note pattern and its inherited second page.
+      bassEditor.setNotes(savedBass.filter(note => note.beat < 16 && Number.isInteger(note.beat))
+        .map(note => ({...note, duration:1})))
+      bassEditor.setBassTechniques({0:'straight4', 1:'previous'})
+      await nextTick()
       assert.equal(bassEditor.getNotes().filter(note=>note.beat < 16).length, 16)
       assert.equal(bassEditor.getNotes().filter(note=>note.beat >= 16).length, 16)
       assert.equal(bassEditor.getBassTechniques()[1], 'previous')

@@ -1,8 +1,10 @@
+import { mountStudioToolsDock } from './studio-tools-dock.js'
 import { mountStudioMidi } from './studio-midi.js'
 import { readElectricBass } from './physiguitar-bass.js'
 import { mountDesktopStudioLoop } from './studio-loop-view.js'
-import { studioScorePages, studioPageForBar } from './studio-score-pages.js'
-import { editStudioSongBars } from './studio-bar-edit.js'
+import { mountStudioSheets } from './studio-sheets.js'
+import { studioPageForBar } from './studio-score-pages.js'
+import { appendStudioSongSheet, editStudioSongBars, reorderStudioSongSheets } from './studio-bar-edit.js'
 import { mountStudioPageMenu } from './studio-page-menu.js'
 import { desktopApi } from './desktop-platform.js'
 import { loadLocalDrumKits, loadDrumSample } from './desktop-audio.js'
@@ -17,19 +19,19 @@ import { mountReferenceTiming } from './reference-timing-view.js'
 import { padChordNotes, rememberChordQuality } from './music.js'
 import { createBackingDetail } from './backing-detail.js'
 import { performanceMatch } from './buddy.js'
-import { restoreSongSections } from './song-score.js'
+import { nextStudioSheetName, restoreStudioSheets } from './song-score.js'
 import { sectionControlIds, arrangementControlIds, arrangementMixIds, decodeArrangement, encodeArrangement, restoreArrangement } from './arrangement-file.js'
 import { mountBassDetail } from './bass-detail.js'
 import { mountStyleChoices, mountPresetChoices } from './arrangement-selects.js'
 import { mountBasicParts, mountReferenceControls, mountReferenceDetail, bindKnobDrag, bindTempoKnob, mountPartIcons, mountSectionControls } from './main-controls.js'
 import { computed, ref, watch } from './vendor/vue.runtime.esm-browser.prod.js'
 import { drumPadNames, drumPadTypes, drumPadType, drumPadState, drumPadPlayable, mountMelodyVoiceChoice, mountPartSteppers, mountTimbreSteppers } from './part-steppers.js'
-import { mountChordGrid, mountScoreContext, mountScoreBarCount, mountScorePaging, mountMobileScoreTools } from './chord-grid.js'
+import { mountChordGrid, mountScoreContext, mountMobileScoreTools } from './chord-grid.js'
 import { createChoiceMenu, mountSelectMenus } from './choice-menu.js'
 import { mountTransport, mountPlayhead } from './transport-view.js'
 import { mountDrumGrid } from './drum-grid.js'
 import { mountChordMonitor } from './chord-monitor.js'
-import { createMelodyView, mountMelodyPads, mountMelodyLayout, mountBuddyFeedback, mountMobileLayout, mountModeMenu } from './melody-view.js'
+import { createMelodyView, mountMelodyPads, mountMelodyLayout, mountBuddyFeedback, mountMobileLayout } from './melody-view.js'
 import { mountReferencePlayer } from './reference-player.js'
 const playerDisplay = mountReferenceControls()
 const referenceView = playerDisplay.state
@@ -66,7 +68,7 @@ import {
 import { timbres, melodyTimbres, melodyTimbreFor } from './timbres.js'
 import { chordBackingPatterns } from './backing.js'
 import { Instrument, audioContext, chordWeights } from './audio.js'
-import { DrumSynth, rhythmPatterns, sketchDrumTimbre } from './rhythm.js'
+import { DrumSynth, rhythmPatterns } from './rhythm.js'
 import { Progression, maxChordBeats, studioGridToSeekBeat } from './progression.js'
 import { BassSynth, genres, genreProgressions, createPartMixer, swungBassBeat } from './groove.js'
 
@@ -171,7 +173,7 @@ document.addEventListener('keydown', (event) => {
   if (event.target instanceof Element && event.target.closest('#piano-keys')) return
   if (event.code !== 'Space' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
   const spaceTarget = event.target instanceof Element ? event.target : null
-  if (spaceTarget?.closest('.score-pad-dock button, .score-pad-dock input, .score-pad-dock select, .session-turn-ring, .arrange-clef, #studio-song-open, #studio-song-save, #studio-restart')) return
+  if (spaceTarget?.closest('.score-pad-dock button, .score-pad-dock input, .score-pad-dock select, .session-turn-ring, .arrange-clef, #studio-song-open, #studio-save-menu, #studio-restart, #studio-sheets button, #studio-tools-handle, .arrange-palette-toggle, .studio-style-choice, #track-grid select')) return
   event.preventDefault()
   event.stopPropagation()
   if (!event.repeat) {
@@ -257,16 +259,41 @@ let displayedBar = -1
 let displayedBeat = -1
 const playingSection = ref(-1)
 const editingSection = ref(0)
-const sectionBars = ref(16)
-const scorePageSize = 8
+const sectionBars = ref(8)
 const scorePage = ref(0)
 const showChordNumbers = ref(false)
-const scorePageBreaks = ref(/** @type {number[]} */ ([]))
-const chordPageRanges = computed(() => studioScorePages(sectionBars.value, scorePageBreaks.value, scorePageSize))
+const chordPageRanges = computed(() => {
+  sectionContextRevision.value
+  sectionBars.value
+  return progression.sections.map((section,index) => ({name:section.name ?? String(index + 1), start:section.startBar ?? 0, end:section.endBar ?? progression.barCount()}))
+})
+const scorePageBreaks = computed(() => chordPageRanges.value.slice(1).map(sheet => sheet.start))
 const chordPages = () => chordPageRanges.value
 const chordPageForBar = (/** @type {number} */ bar) => studioPageForBar(chordPages(),bar)
 const pickupChord = ref(/** @type {string|null} */ (null))
 const sectionContextRevision = ref(0)
+/** @param {number} bar */
+function prepareNextSection(bar) {
+  const current = chordPages()[chordPageForBar(bar)]
+  if (!current || bar + 1 !== current.end) return
+  const prepare = () => {
+    if (!progression.running || resumeMelodyBar !== bar) return
+    const loop = progression.sectionLoop()
+    const nextBar = loop?.start === current.start ? current.start
+      : current.end < progression.barCount() ? current.end
+      : progression.shouldLoopSong ? 0 : -1
+    if (nextBar < 0 || nextBar === current.start) return
+    const next = chordPages()[chordPageForBar(nextBar)]
+    if (!next) return
+    const part = workspace.dataset.mixerPart
+    const editor = part === 'bass' ? studioBassEditor : part === 'backing' || part === 'chord'
+      ? studioAccompanimentEditors.backing : studioEditor
+    editor?.prepareStaffPage(next.start, next.end)
+  }
+  if ('requestIdleCallback' in window) window.requestIdleCallback(prepare)
+  else setTimeout(prepare, 0)
+}
+
 let refreshSectionControls = () => {}
 const progression = new Progression(
   chordInstrument,
@@ -282,10 +309,11 @@ const progression = new Progression(
       }
     }
     if (index >= 0) scorePage.value = chordPageForBar(index)
+    if (index >= 0 && beat === 0) prepareNextSection(index)
     const previousSection = playingSection.value
     playingSection.value = index < 0 ? -1 : section
-    if (index === 0 && beat === 0 && previousSection >= 0 && previousSection !== section) {
-      editSection(section)
+    if (index === 0 && beat === 0 && previousSection >= 0 && previousSection !== section && progression.selectedSection === section && editingSection.value !== section) {
+      refreshSectionView(section)
     }
     const visibleBar = section === editingSection.value ? index : -1
     transportView.beat.value = index < 0 ? '' : String(beat)
@@ -809,6 +837,23 @@ updateTransport()
 
 const chordRate = /** @type {HTMLSelectElement} */ (document.querySelector('#chord-rate'))
 const chordRates = [1, 0.5, 2]
+/** @type {Map<string, {preset:typeof presets[number],rate:number}>|undefined} */
+let sectionPresetIndex
+
+function matchSectionPreset() {
+  if (!sectionPresetIndex) {
+    sectionPresetIndex = new Map()
+    for (const rate of chordRates) {
+      for (const preset of presets) {
+        if (rate === 2 && preset.modulation.some(Boolean)) continue
+        const {slots, beatSlots, modulation} = arrangePreset(preset, rate)
+        const signature = JSON.stringify([slots, beatSlots, modulation])
+        if (!sectionPresetIndex.has(signature)) sectionPresetIndex.set(signature, {preset, rate})
+      }
+    }
+  }
+  return sectionPresetIndex.get(JSON.stringify([progression.slots, progression.beatSlots, progression.modulation]))
+}
 
 /** @param {typeof presets[number]} preset @param {number} rate */
 function arrangePreset(preset, rate) {
@@ -954,6 +999,7 @@ for (const pattern of chordBackingPatterns) {
 backingSelect.value = progression.backing
 partSettings.bind(backingSelect, () => {
   progression.backing = backingSelect.value
+  melodyChordsRevision.value++
 })
 
 const swing = /** @type {HTMLInputElement} */ (document.querySelector('#swing'))
@@ -965,25 +1011,24 @@ genreSelect.addEventListener('change', () => {
   if (!genre || restoringArrangementStyle) return
   const presetId = genreProgressions[/** @type {keyof typeof genreProgressions} */ (genre.id)]
   const recommended = presets.find(item => item.id === presetId)
-  if (recommended && !referenceView.filename) {
+  if (recommended && !referenceView.filename && !progression.songMode) {
     setPreset(recommended.id)
     applyPreset(recommended.id)
   }
-  delete progression.sections[progression.selectedSection].performance
+  if (!progression.songMode) delete progression.sections[progression.selectedSection].performance
   delete progression.sections[progression.selectedSection].backingSteps
   backingEditorRevision.value++
   syncCapturedChoices()
   progression.sections[progression.selectedSection].style = genre.id
+  if (progression.songMode) progression.sections[progression.selectedSection].useStylePatterns = true
   sectionContextRevision.value++
   queueMicrotask(()=>refreshSectionControls())
   progression.genre = genre.id
   partSettings.apply(bassPattern, genre.bassPattern)
   partSettings.apply(rhythmSelect, genre.rhythm)
   setOrnamentStyle(genre.id)
-  if (!referenceView.filename) {
-    if (progression.songMode) progression.sections[progression.selectedSection].bpm = genre.bpm
-    else progression.bpm = genre.bpm
-  }
+  if (progression.songMode) progression.sections[progression.selectedSection].bpm = genre.bpm
+  else if (!referenceView.filename) progression.bpm = genre.bpm
   progression.swing = 0
   partSettings.apply(bassTimbre, genre.bass)
   partSettings.apply(drumTimbre, genre.drum)
@@ -997,7 +1042,7 @@ genreSelect.addEventListener('change', () => {
   renderSwing()
   buddyController?.styleChanged()
   rememberSectionParts()
-  if (!referenceView.filename && melodyPlayhead) seekMelodyBar(0)
+  if (!referenceView.filename && melodyPlayhead && !progression.running) seekMelodyBar(progression.sections[progression.selectedSection].startBar ?? 0)
 })
 partSettings.bind(bassTimbre, () => {
   bass.timbre = bassTimbre.value
@@ -1087,6 +1132,7 @@ partSettings.bind(bassPattern, () => {
   if (captured) delete captured.bass
   syncCapturedChoices()
   progression.bassPattern = bassPattern.value
+  melodyChordsRevision.value++
   if (bassPattern.value === 'off') bass.silence()
   refreshBassDetail()
 })
@@ -1206,7 +1252,6 @@ const backingEditorRevision = backingDetail.revision
 document.addEventListener('reference-loaded', () => {
   progression.stop()
   progression.loopSong = false
-  if (desktopApi && progression.barCount() === 16 && progression.sections.length === 1) changeBarCount(84)
   playbackHeads.clear()
   waveformStartBeats.clear()
   seekMelodyBar(0)
@@ -1258,7 +1303,9 @@ chordPreviewButton?.addEventListener('click', () => {
   const melodyButton = /** @type {HTMLButtonElement|null} */ (trackGrid.querySelector('[data-track="melody"].track-select'))
   const palette = melodyPreviewPanel?.querySelector('.studio-chord-palette-host')
   if (!melodyButton || !palette) return
+  const wasActive = chordStripActive.value
   melodyButton.click()
+  if (wasActive) return
   melodyButton.setAttribute('aria-pressed', 'false')
   workspace.dataset.studioChordPreview = 'true'
   chordPreviewButton.setAttribute('aria-pressed', 'true')
@@ -1426,8 +1473,6 @@ const midiInput = mountMidiInput({
       }
       return
     }
-    if(document.body.dataset.appMode === 'tutorial') { midiDestinations.set(midi,'tutorial'); tutorialView?.midiAttack(midi); return }
-    if(document.body.dataset.appMode === 'song-session') { midiDestinations.set(midi,'song-session'); tutorialView?.songMidiAttack(midi); return }
     if(document.body.dataset.appMode !== 'free')return
     const part=midiPart
     if (part === 'melody' && !workspace.dataset.studioChordPreview && workspace.dataset.workspaceView === 'mixer' && workspace.dataset.mixerPart === 'melody' && studioEditor) {
@@ -1455,7 +1500,7 @@ const midiInput = mountMidiInput({
       if(time!==undefined)drums.hitPadAt(index,time+.01,.85)
     }
   },
-  release:(midi,receivedAt)=>{const frame=voicingMidiNotes.get(midi);if(frame){voicingMidiNotes.delete(midi);chordInstrument.release(midi);frame.contentWindow?.dispatchEvent(new CustomEvent('oto-voicing',{detail:{type:'oto-voicing-note',midi,down:false}}));return}const part=midiDestinations.get(midi);midiDestinations.delete(midi);if(part==='tutorial')tutorialView?.midiRelease(midi);else if(part==='song-session')tutorialView?.songMidiRelease(midi);else if(part==='studio-melody')studioEditor?.midiRelease(midi,receivedAt);else if(part==='studio-bass')studioBassEditor?.midiRelease(midi,receivedAt);else if(part==='melody')magicVoice.release(midi);else if(part==='chord')chordInstrument.release(midi)},
+  release:(midi,receivedAt)=>{const frame=voicingMidiNotes.get(midi);if(frame){voicingMidiNotes.delete(midi);chordInstrument.release(midi);frame.contentWindow?.dispatchEvent(new CustomEvent('oto-voicing',{detail:{type:'oto-voicing-note',midi,down:false}}));return}const part=midiDestinations.get(midi);midiDestinations.delete(midi);if(part==='studio-melody')studioEditor?.midiRelease(midi,receivedAt);else if(part==='studio-bass')studioBassEditor?.midiRelease(midi,receivedAt);else if(part==='melody')magicVoice.release(midi);else if(part==='chord')chordInstrument.release(midi)},
 })
 document.addEventListener('oto-pad-input',event=>{
   const frame = event.target
@@ -1556,12 +1601,37 @@ function restoreSectionParts() {
 }
 for (const id of sectionControlIds) document.getElementById(id)?.addEventListener('change', rememberSectionParts)
 progression.onScheduleSection = (/** @type {number} */ section) => {
-  if (section !== progression.selectedSection) editSection(section)
+  if (section === progression.selectedSection) return
+  applySectionSound(section)
+  const scheduled = progression.sections[section]
+  requestAnimationFrame(() => {
+    if (progression.selectedSection === section && progression.sections[section] === scheduled && editingSection.value !== section) {
+      refreshSectionView(section)
+    }
+  })
 }
 
+/** @param {number} section */
+function applySectionSound(section) {
+  progression.selectedSection = section
+  const style = progression.sections[section].style
+  const item = style && genres.find(item => item.id === style)
+  if (item) {
+    progression.genre = item.id
+    progression.swing = 0
+  }
+  restoreSectionParts()
+}
 
 /** @param {number} section */
 function editSection(section) {
+  applySectionSound(section)
+  refreshSectionView(section)
+}
+
+/** @param {number} section @param {boolean} [refreshPosition] */
+function refreshSectionView(section, refreshPosition = true) {
+  editingSection.value = section
   queueMicrotask(() => document.dispatchEvent(new Event('reference-timing-refresh')))
   const timing = /** @type {HTMLInputElement | null} */ (document.querySelector('.reference-timing-control input[type=range]:not([aria-label])'))
   if (timing) {
@@ -1569,16 +1639,15 @@ function editSection(section) {
     const output = document.querySelector('.reference-timing-control output')
     if (output) output.textContent = Number(timing.value).toFixed(2) + ' 秒'
   }
-  progression.selectedSection = editingSection.value = section
   const style = progression.sections[section].style
   if (style) {
     void chooseStyle(style, false)
-    const item=genres.find(item=>item.id===style)
-    if(item){progression.genre=item.id;progression.swing=0;swing.value='0';renderSwing();refreshBuddyLook()}
+    swing.value = String(progression.swing)
+    renderSwing()
+    refreshBuddyLook()
   }
-  restoreSectionParts()
   sectionContextRevision.value++
-  refreshSectionControls()
+  if (refreshPosition) refreshSectionControls()
   backingEditorRevision.value++
   const captured = progression.sections[section].performance
   rhythmSelect.value = captured?.drums ? 'reference' : progression.rhythm
@@ -1586,48 +1655,18 @@ function editSection(section) {
   syncCapturedChoices()
   qualityOrigins.splice(0, qualityOrigins.length, ...progression.slots.map((chord, bar) =>
     progression.beatSlots[bar].map(change => change ?? chord)))
-  const slots = JSON.stringify(progression.slots)
-  const beats = JSON.stringify(progression.beatSlots)
-  const modulation = JSON.stringify(progression.modulation)
-  const rate = chordRates.find(rate => presets.some(item => matches(item, rate))) ?? 1
-  const preset = presets.find(item => matches(item, rate))
-  /** @param {typeof presets[number]} item @param {number} rate */
-  function matches(item, rate) {
-    if (rate === 2 && item.modulation.some(Boolean)) return false
-    const layout = arrangePreset(item, rate)
-    return JSON.stringify(layout.modulation) === modulation &&
-      JSON.stringify(layout.slots) === slots && JSON.stringify(layout.beatSlots) === beats
-  }
+  const match = matchSectionPreset()
+  const rate = match?.rate ?? 1
+  const preset = match?.preset
   chordRate.value = String(rate)
   chordRate.disabled = !preset
   chordRate.options[2].disabled = !!preset?.modulation.some(Boolean)
   setPreset(preset?.id ?? 'custom')
-  refreshLabels()
+  if (refreshPosition) refreshLabels()
   if (!progression.running) updateChordMonitor(0, progression.slots[0], 0)
 }
 
-const maxSongBars = desktopApi ? 200 : 16
-mountScoreBarCount({sectionBars, maxBars: maxSongBars, changeBarCount})
-/** @param {number} delta */
-function changeBarCount(delta) {
-  if (!desktopApi) return
-  const section = progression.sections[0]
-  const current = progression.barCount()
-  const lastSection = progression.sections[progression.sections.length - 1]
-  const minimum = (lastSection.startBar ?? 0) + 1
-  const count = Math.max(minimum, Math.min(Math.max(maxSongBars, current), current + delta))
-  // Older saved arrangements have eight stored bars; extend without losing edits.
-  while (count > section.slots.length) {
-    progression.slots = [...section.slots, ...section.slots]
-    progression.beatSlots = [...section.beatSlots, ...section.beatSlots.map(row => [...row])]
-    progression.modulation = [...section.modulation, ...section.modulation]
-  }
-  for(const item of progression.sections)item.barCount=count
-  lastSection.endBar = count
-  refreshLabels()
-}
-
-mountScorePaging({scorePage, sectionBars, pageSize:scorePageSize, pageRanges:chordPages, maxBars: maxSongBars, refreshLabels, changeBarCount})
+const maxSongBars = 200
 
 watch(scorePage, refreshVisibleChordPage)
 
@@ -1652,11 +1691,14 @@ progression.sections = [{
   ...progression.sections[0],
   partSettings: readSectionParts(),
   style: genreSelect.value,
-  barCount: 16,
+  name: 'A',
+  barCount: 8,
+  bpm:120,
   startBar: 0,
-  endBar: 16,
+  endBar: 8,
 }]
 progression.songMode=true
+sectionContextRevision.value++
 progression.maxLoopBars=15
 progression.loopSong=true
 tempo.value = '120'
@@ -1688,7 +1730,7 @@ function captureArrangement() {
     drumScore: explicitDrumScore || Object.keys(studioAccompanimentEditors.drums?.getBassTechniques() ?? {}).length > 0,
     drumsTechniques: studioAccompanimentEditors.drums?.getBassTechniques(),
   }
-  return encodeArrangement(controls, mix, {studioAccompaniment, slots, beatSlots, modulation, bassFeel, bassTones, drumSteps, drumAccents, drumPitch, beatsPerBar, drumRate, barSettings}, sections)
+  return encodeArrangement(controls, mix, {studioSheets:true, studioAccompaniment, slots, beatSlots, modulation, bassFeel, bassTones, drumSteps, drumAccents, drumPitch, beatsPerBar, drumRate, barSettings}, sections)
 }
 
 function captureStudioSong() {
@@ -1697,7 +1739,7 @@ function captureStudioSong() {
     chordNotation:notationMode(),
     showChordNumbers:showChordNumbers.value,
     ...(studioChordPad.inheritance() ? {chordPageInheritance:studioChordPad.inheritance()} : {}),
-    ...(scorePageBreaks.value.length ? {scorePageBreaks:scorePageBreaks.value} : {}),
+    studioSheets:true,
     melody:studioEditor?.getNotes() ?? [],
     melodyTechniques:studioEditor?.getBassTechniques(),
     bass:studioBassEditor?.getNotes() ?? [],
@@ -1709,19 +1751,26 @@ function captureStudioSong() {
 
 /** @param {string} json @param {import('./studio-song-files.js').StudioAudio} [audio] @param {boolean} [preserveAudio] */
 async function restoreStudioSong(json, audio, preserveAudio = false) {
-  const {arrangement, melody, melodyTechniques, bass: bassNotes, bassTechniques, bassAccent = 'front', scorePageBreaks: breaks = [], chordPageInheritance, showChordNumbers: savedNumbers, electricBass} = decodeStudioStyle(json)
+  await installStudioSong(decodeStudioStyle(json), audio, preserveAudio)
+}
+
+/** @param {ReturnType<typeof decodeStudioStyle>} song @param {import('./studio-song-files.js').StudioAudio|undefined} audio @param {boolean} preserveAudio @param {number} [sheet] */
+async function installStudioSong(song, audio, preserveAudio, sheet = 0) {
+  const {arrangement, melody, melodyTechniques, bass: bassNotes, bassTechniques, bassAccent = 'front', scorePageBreaks: breaks = [], studioSheets, chordPageInheritance, showChordNumbers: savedNumbers, electricBass} = song
+  const decoded = decodeArrangement(arrangement, arrangementControlRules(savedControls.values()))
   showChordNumbers.value = savedNumbers ?? false
   const installAudio = audio && await referenceTrack.prepareSnapshot(audio)
-  if (preserveAudio) scorePageBreaks.value = breaks
-  await applyArrangementJson(arrangement, preserveAudio)
+  await applyArrangement(decoded, preserveAudio, breaks, studioSheets, sheet)
   bass.electricModel = readElectricBass(electricBass)
   document.dispatchEvent(new Event('electric-bass-restored'))
   if (!preserveAudio && (referenceView.filename || referenceView.importing)) referenceTrack.remove()
   installAudio?.()
-  if (!preserveAudio) progression.loopSong = !installAudio
+  if (!preserveAudio) {
+    loopedSheet.value = null
+    progression.loopSong = !installAudio
+  }
   playbackHeads.clear()
   waveformStartBeats.clear()
-  scorePageBreaks.value = breaks
   studioChordPad.setInheritance(chordPageInheritance)
   studioEditor?.setNotes(melody)
   studioEditor?.setBassTechniques(melodyTechniques ?? {})
@@ -1745,21 +1794,16 @@ async function loadArrangement(file) {
   try {
     if (file.size > 16 * 1024 * 1024) throw new Error('size')
     const json = await file.text()
-    const imported = await studioSongs?.importArrangement(JSON.stringify({arrangement:json, melody:[], bass:[]}))
+    const imported = await studioSongs?.importArrangement(JSON.stringify({arrangement:json, studioSheets:JSON.parse(json)?.studioSheets === true || undefined, melody:[], bass:[]}))
     if (!imported) return ''
     return '保存した設定を読み込みました。'
   } catch (error) {
-    if (error instanceof Error && error.message === 'Web版は16小節のソングに対応しています。') return error.message
     return '読み込めませんでした。otoで保存した設定ファイルを選んでください。'
   }
 }
 
-/** @param {string} json @param {boolean} [preserveEmptyDrums] */
-async function applyArrangementJson(json, preserveEmptyDrums = false) {
-  const arrangement = decodeArrangement(json, arrangementControlRules(savedControls.values()))
-  if (!desktopApi && restoreSongSections(arrangement.sections, {}).at(-1)?.endBar !== 16) {
-    throw new Error('Web版は16小節のソングに対応しています。')
-  }
+/** @param {ReturnType<typeof decodeArrangement>} arrangement @param {boolean} preserveEmptyDrums @param {number[]} breaks @param {boolean} studioSheets @param {number} sheet */
+async function applyArrangement(arrangement, preserveEmptyDrums, breaks, studioSheets = false, sheet = 0) {
   await restoreArrangement(arrangement, {
     stop() { buddyController?.stop(); progression.stop() },
     chooseStyle: async id => {
@@ -1786,9 +1830,16 @@ async function applyArrangementJson(json, preserveEmptyDrums = false) {
       if (selectedRate) selectedRate.checked = true
       progression.beatsPerBar = score.beatsPerBar ?? 4
       refreshMeter()
-      progression.sections = restoreSongSections(sections, readSectionParts())
+      const restoredSections = restoreStudioSheets(sections, readSectionParts(), breaks, studioSheets, progression.barSettings)
+      const restoredPage = Math.max(0, Math.min(sheet, restoredSections.length - 1))
+      progression.selectedSection = Math.min(progression.selectedSection, restoredSections.length - 1)
+      editingSection.value = restoredPage
+      scorePage.value = restoredPage
+      progression.sections = restoredSections
+      for (const section of progression.sections) section.style ??= genreSelect.value
+      sectionContextRevision.value++
       progression.songMode = true
-      scorePage.value=0
+      scorePage.value = restoredPage
       progression.bassFeel = score.bassFeel
       progression.bassTones = score.bassTones
       studioAccompanimentLoad = score.studioAccompaniment
@@ -1801,7 +1852,7 @@ async function applyArrangementJson(json, preserveEmptyDrums = false) {
       progression.drumAccents = score.drumAccents ?? []
       progression.drumPitch = score.drumPitch ?? {}
       drumGrid.refreshSettings()
-      editSection(0)
+      editSection(scorePage.value)
       renderDrumSteps()
       buddyController?.styleChanged()
     },
@@ -1913,16 +1964,27 @@ mountMelodyLayout(melodyVoiceLabel)
 const melodyNavigation = mountPlayhead(playheadActions)
 melodyPlayhead = melodyNavigation.element
 const melodyBarInput = melodyNavigation.input
-/** @param {number} target @param {boolean} [pickup] @param {number} [gridBeat] */
-function seekMelodyBar(target, pickup = false, gridBeat = 0){
+/** @param {number} target @param {boolean} [pickup] @param {number} [gridBeat] @param {number} [sheet] */
+function seekMelodyBar(target, pickup = false, gridBeat = 0, sheet){
  const running=progression.running || buddyController?.active
  const bar=Math.max(0,Math.min(progression.barCount()-1,Math.round(target)))
  if(buddyController?.active)buddyController.stop();else if(running)progression.stop()
+ const section = progression.songSectionAt(bar)
+ const sectionChanged = section !== progression.selectedSection || (sheet !== undefined && section !== editingSection.value)
+ if (sectionChanged) applySectionSound(section)
  const beat = pickup && bar === 0 ? -1 : studioGridToSeekBeat(gridBeat, progression.meterSignatureForBar(bar), progression.meterForBar(bar))
  resumeMelodyBar=bar;playbackHeads.set(progression.selectedSection,bar);waveformStartBeats.set(progression.selectedSection,beat)
- refreshScoreStart()
+ if (sheet !== undefined) {
+   studioAccompanimentEditors.drums?.showBar(bar)
+   scorePage.value = sheet
+ }
+ if (sectionChanged) refreshSectionView(section, false)
  refreshSectionControls()
- refreshHarmonyViews()
+ if (sectionChanged) refreshLabels()
+ else {
+   refreshScoreStart()
+   refreshHarmonyViews()
+ }
  melodyBarInput.value=String(bar+1)
  if (referenceBarInput) referenceBarInput.value = String(bar+1)
  studioSongs?.positionChanged()
@@ -1989,8 +2051,6 @@ if (desktopApi) {
   document.body.dataset.appMode = 'free'
   document.body.classList.add('otto-studio-desktop')
   document.title = 'OttoStudio'
-  document.getElementById('mode-menu')?.setAttribute('hidden', '')
-  document.querySelector('.mode-back')?.setAttribute('hidden', '')
   const logo = document.querySelector('.player-brand .logo')
   if (logo) {
     const brand = document.createElement('span')
@@ -2012,79 +2072,103 @@ function stopForModeChange() {
 }
 
 if (desktopApi) mountDesktopStudioLoop(stopForModeChange)
-const tutorialView = desktopApi ? undefined : mountModeMenu(stopForModeChange, () => midiInput.connect(), () => partSettings.apply(melodyMode, 'session'),
-() => {}, async sketch => {
-  const blank = decodeStudioStyle(await blankStudioSong)
-  const arrangement = JSON.parse(blank.arrangement)
-  const slots = Array.from({length:16}, (_, bar) => sketch.chords[bar % 4])
-  const score = {
-    slots, beatSlots:slots.map(()=>[null,null,null,null]), modulation:Array(slots.length / 2).fill(0),
-  }
-  Object.assign(arrangement, score, {
-    beatsPerBar:4, barSettings:{},
-    sections:[{...score, name:'A', advance:false, startBar:0, endBar:16, barCount:16, bpm:sketch.bpm, key:0, meter:4, partSettings:{'drum-timbre':sketchDrumTimbre}}],
-    studioAccompaniment:{
-      backing:Array.from({length:4}, (_, phrase)=>sketch.backing.map(note=>({...note,beat:note.beat+phrase*16}))).flat(),
-      drums:Array.from({length:4}, (_, phrase)=>sketch.drums.map(note=>({...note,beat:note.beat+phrase*16}))).flat(),
-      drumScore:true,
-    },
-  })
-  for (const control of arrangement.controls) {
-    if (control.id === 'drum-timbre') control.value = sketchDrumTimbre
-    if (['tempo','tempo-value'].includes(control.id)) control.value = String(sketch.bpm)
-    if (['key','swing'].includes(control.id)) control.value = '0'
-    if (control.id.endsWith('-pattern') && ['bass','bell','pluck','phrase','fx'].some(part=>control.id===part+'-pattern')) control.value = 'off'
-  }
-  const imported = await studioSongs?.importArrangement(JSON.stringify({
-    arrangement:JSON.stringify(arrangement), melody:sketch.melody, bass:sketch.bass,
-  }))
-  return imported ?? false
-})
-
 
 /** @type {{before:string, after:string, bar:number}|null} */
 let barEditUndo = null
-let barEditBusy = false
-async function editSongBar(/** @type {number} */ bar, /** @type {'insert'|'delete'} */ operation) {
-  if (barEditBusy) throw new Error('処理中です。')
-  if (operation === 'insert' && progression.barCount() >= maxSongBars) throw new Error('これ以上小節を追加できません。')
-  const before = captureStudioSong()
-  const keys = Array.from({length:progression.barCount()}, (_, index) => progression.keyForBar(index))
-  const timing = {
+const barEditBusy = ref(false)
+
+function studioBarTiming() {
+  return {
     meters:Array.from({length:progression.barCount()}, (_, index) => progression.meterSignatureForBar(index)),
     bpms:Array.from({length:progression.barCount()}, (_, index) => progression.bpmForBar(index)),
     baseMeter:Number(meterInput.value), baseBpm:Number(tempo.value),
   }
-  const after = editStudioSongBars(before, bar, operation, keys, progression.key, timing)
+}
+function studioBarKeys() {
+  return Array.from({length:progression.barCount()}, (_, index) => progression.keyForBar(index))
+}
+
+/** @param {number} index @param {number} [bar] */
+function selectStudioSheet(index, bar = chordPages()[index]?.start ?? 0) {
+  if (!progression.sections[index]) return
+  // The pitched editors share scorePage, so they advance together.
+  seekMelodyBar(bar, false, 0, index)
+}
+
+/** @param {number} bar @param {'insert'|'delete'} operation @param {number} [sheet] */
+async function editSongBar(bar, operation, sheet = chordPageForBar(bar)) {
+  if (operation === 'insert' && progression.barCount() >= maxSongBars) throw new Error('これ以上小節を追加できません。')
+  const range = chordPages()[sheet]
+  if (operation === 'delete' && range.end - range.start <= 1) throw new Error('シートには1小節以上必要です。')
+  const before = captureStudioSong()
+  const after = editStudioSongBars(before, bar, operation, studioBarKeys(), progression.key, studioBarTiming(), range)
+  await applyStudioSheetEdit(before, after, sheet, bar)
+}
+
+/** @param {string} before @param {string} after @param {number} sheet @param {number} [bar] */
+async function applyStudioSheetEdit(before, after, sheet, bar) {
+  if (barEditBusy.value) throw new Error('処理中です。')
   // Validate the complete result before replacing the open song.
   const validated = decodeStudioStyle(after)
-  decodeArrangement(validated.arrangement, arrangementControlRules(savedControls.values()))
-  barEditBusy = true
+  barEditBusy.value = true
   try {
-    await restoreStudioSong(after, undefined, true)
-    seekMelodyBar(Math.min(bar, progression.barCount() - 1))
-    studioEditor?.showBar(Math.min(bar, progression.barCount() - 1))
+    await installStudioSong(validated, undefined, true, sheet)
+    const range = chordPages()[sheet]
+    selectStudioSheet(sheet, Math.max(range.start, Math.min(bar ?? range.start, range.end - 1)))
     await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
-    barEditUndo = {before, after:captureStudioSong(), bar}
+    barEditUndo = {before, after:captureStudioSong(), bar:bar ?? resumeMelodyBar}
   } catch (error) {
     await restoreStudioSong(before, undefined, true)
     throw error
-  } finally {barEditBusy = false}
+  } finally {barEditBusy.value = false}
 }
 async function undoSongBarEdit() {
   const undo = barEditUndo
   if (!undo || captureStudioSong() !== undo.after) throw new Error('小節編集後に変更があるため、元に戻せません。')
   await restoreStudioSong(undo.before, undefined, true)
   barEditUndo = null
-  seekMelodyBar(Math.min(undo.bar, progression.barCount() - 1))
-  studioEditor?.showBar(Math.min(undo.bar, progression.barCount() - 1))
+  const bar = Math.min(undo.bar, progression.barCount() - 1)
+  selectStudioSheet(chordPageForBar(bar), bar)
 }
 
+// Section looping is a playback control for the currently open song.
+const loopedSheet = ref(/** @type {string|null} */ (null))
+progression.sectionLoop = () => loopedSheet.value === null ? undefined
+  : chordPages().find(sheet => sheet.name === loopedSheet.value)
+
+const studioSheetHost = document.getElementById('studio-sheets')
+if (studioSheetHost) mountStudioSheets(studioSheetHost, {
+  sheets:chordPages,
+  looped:()=>loopedSheet.value,
+  toggleLoop:name=>{ loopedSheet.value = loopedSheet.value === name ? null : name },
+  selected:()=>scorePage.value,
+  select:selectStudioSheet,
+  busy:()=>barEditBusy.value,
+  maxBars:maxSongBars,
+  async add() {
+    if (progression.barCount() + 8 > maxSongBars) return
+    const source = Math.max(0, scorePage.value)
+    const start = chordPages()[source].start
+    const name = nextStudioSheetName(new Set(progression.sections.map(section=>section.name)))
+    const before = captureStudioSong()
+    const after = appendStudioSongSheet(before, source, name, {
+      bpm:progression.sections[source].bpm ?? progression.bpmForBar(start), meter:progression.meterSignatureForBar(start), key:progression.keyForBar(start),
+    })
+    await applyStudioSheetEdit(before, after, progression.sections.length)
+  },
+  async move(from, to) {
+    const before = captureStudioSong()
+    const after = reorderStudioSongSheets(before, from, to, studioBarKeys(), progression.key, studioBarTiming())
+    await applyStudioSheetEdit(before, after, to)
+  },
+
+})
+mountStudioToolsDock(workspace)
+
 mountStudioPageMenu({
- editBar:desktopApi ? editSongBar : undefined,
+ editBar:editSongBar,
  undoBarEdit:undoSongBarEdit,
  canUndoBarEdit:()=>!!barEditUndo && captureStudioSong() === barEditUndo.after,
- breaks:()=>scorePageBreaks.value,
  sectionLabel:bar=>progression.barSettings[bar]?.sectionLabel,
  setSectionLabel:(bar,label)=>setBarSetting(bar, 'sectionLabel', label),
  bpm:bar=>progression.bpmForBar(bar),
@@ -2120,7 +2204,6 @@ mountStudioPageMenu({
   setBarSetting(bar,'meter',/** @type {import('./progression.js').BarMeter} */ (value))
   if(restore!==undefined)setBarSetting(next,'meter',/** @type {import('./progression.js').BarMeter} */ (restore))
  },
- toggle(bar){scorePageBreaks.value=scorePageBreaks.value.includes(bar)?scorePageBreaks.value.filter(value=>value!==bar):[...scorePageBreaks.value,bar].sort((a,b)=>a-b)},
  show(bar){
   scorePage.value=chordPageForBar(bar);refreshLabels()
   studioEditor?.showBar(bar);studioBassEditor?.showBar(bar)
@@ -2130,6 +2213,7 @@ mountStudioPageMenu({
 /** @type {NonNullable<Parameters<typeof mountStudioEditors>[0]['desktopPages']>} */
 const sharedMelodyPages = {
     breaks: () => scorePageBreaks.value,
+    ranges: chordPages,
     sectionLabel: bar => { melodyChordsRevision.value; return progression.barSettings[bar]?.sectionLabel },
     keyChangeLabel(bar) {
       melodyChordsRevision.value
@@ -2138,11 +2222,6 @@ const sharedMelodyPages = {
     },
     skipped: bar => { melodyChordsRevision.value; return progression.barSettings[bar]?.skip === true },
     meter: bar => { melodyChordsRevision.value; return progression.meterSignatureForBar(bar) },
-    toggle(bar) {
-      scorePageBreaks.value = scorePageBreaks.value.includes(bar)
-        ? scorePageBreaks.value.filter(value => value !== bar)
-        : [...scorePageBreaks.value, bar].sort((a, b) => a - b)
-    },
   }
 /** @type {{backing:NonNullable<ReturnType<NonNullable<typeof studioEditor>['pastePage']>>, chord:ReturnType<typeof studioChordPad.historyToken>, chordState:ReturnType<typeof studioChordPad.currentSnapshot>}|null} */
 let sharedPageUndo = null
@@ -2162,7 +2241,7 @@ document.addEventListener('keydown', event => {
 const studioEditorsReady = mountStudioEditors({
   progression, seekMelodyBar, togglePlayback, displayParts, bassTimbre,
   pageState: scorePage,
-  desktopPages: desktopApi ? sharedMelodyPages : undefined,
+  desktopPages: sharedMelodyPages,
   melodyPages: sharedMelodyPages,
   readChordRevision: () => melodyChordsRevision.value,
   chordStrip: {
@@ -2280,7 +2359,6 @@ document.getElementById('studio-midi-open')?.addEventListener('click', () => {
   openStudioMidi(document.querySelector('.lcd-style-name')?.textContent ?? 'OttoStudio')
 })
 studioSongs = mountStudioSongs({
-  midi:openStudioMidi,
   capture: captureStudioSong,
   ready: blankStudioSong.then(() => { if (desktopCore) initializeNewStudioSong() }),
   restore: restoreStudioSong,
@@ -2296,21 +2374,14 @@ studioSongs = mountStudioSongs({
   audio: referenceTrack.snapshot,
   stop() { buddyController?.stop(); progression.stop() },
   position: () => ({bar: resumeMelodyBar, section: progression.selectedSection, notation: /** @type {'chord'|'number'|'roman'} */ (notationMode()), ...(chordStripActive.value ? {view: /** @type {const} */ ('backing')} : {})}),
-  seek({bar, section, view, notation: savedNotation}) {
+  seek({bar, view, notation: savedNotation}) {
     if (savedNotation) {
       const choice = /** @type {HTMLInputElement|null} */ (notation.querySelector(`input[value="${savedNotation}"]`))
       const actualChoice = savedNotation === 'number' ? /** @type {HTMLInputElement|null} */ (notation.querySelector('input[value="chord"]')) : choice
       if (savedNotation === 'number') showChordNumbers.value = true
       if (actualChoice) { actualChoice.checked = true; actualChoice.dispatchEvent(new Event('change', {bubbles:true})) }
     }
-    editSection(Math.min(section, progression.sections.length - 1))
-    seekMelodyBar(bar)
-    if (desktopApi) {
-      studioEditor?.showBar(resumeMelodyBar)
-      studioBassEditor?.showBar(resumeMelodyBar)
-      studioAccompanimentEditors.backing?.showBar(resumeMelodyBar)
-    }
-    scorePage.value = chordPageForBar(resumeMelodyBar)
+    selectStudioSheet(chordPageForBar(bar), bar)
     refreshLabels()
     if (view === 'backing') /** @type {HTMLButtonElement|null} */ (chordPreviewButton)?.click()
   },
@@ -2332,7 +2403,7 @@ if (desktopCore) {
       signal.throwIfAborted()
       buddyController?.stop()
       progression.stop()
-      const { onStart, onScheduleBar, loopSong, recordingCountIn } = progression
+      const { onStart, onScheduleBar, loopSong, sectionLoop, recordingCountIn } = progression
       const bar = resumeMelodyBar
       const page = scorePage.value
       let started = false
@@ -2342,6 +2413,7 @@ if (desktopCore) {
         onScheduleBar(...args)
       }
       progression.loopSong = false
+      progression.sectionLoop = () => undefined
       progression.recordingCountIn = false
       const abort = () => progression.stop()
       signal.addEventListener('abort', abort, {once:true})
@@ -2360,6 +2432,7 @@ if (desktopCore) {
         progression.onStart = onStart
         progression.onScheduleBar = onScheduleBar
         progression.loopSong = loopSong
+        progression.sectionLoop = sectionLoop
         progression.recordingCountIn = recordingCountIn
         seekMelodyBar(bar)
         scorePage.value = page

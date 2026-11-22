@@ -1,3 +1,4 @@
+import { planBassPattern, bassToneOffset } from './groove.js'
 import { recordedChord } from './chord-harmony.js'
 import { melodyPresets } from './melody-presets.js'
 import { mountMelodyVoiceChoice } from './part-steppers.js'
@@ -84,6 +85,55 @@ export function mountStudioEditors({
       },
       togglePlayback,
     }
+    /** @param {'bass'|'backing'} part @param {number} bar */
+    function patternNotes(part, bar) {
+      readChordRevision()
+      const section = progression.songSectionAt(bar)
+      const score = progression.sections[section]
+      if (!score || progression.barSettings[bar]?.skip) return []
+      const meter = progression.meterForBar(bar)
+      const gridLength = progression.meterSignatureForBar(bar) === 2 ? 2 : 4
+      const key = progression.keyForBar(bar, section)
+      const changes = Array.from({length:progression.chordBeatsForBar(bar)}, (_, slot) => {
+        const chord = slot ? score.beatSlots[bar]?.[slot] : score.slots[bar]
+        return chord ? {chord, beat:slot * progression.chordBeatLength(bar), harmony:bassHarmonyNotes(chord, key)} : null
+      }).filter(change => change !== null).filter(change => change.beat < meter)
+      const grid = (/** @type {number} */ beat) => beat * gridLength / meter
+      if (part === 'bass') {
+        const pattern = score.partSettings?.['bass-pattern'] ?? progression.bassPattern
+        if (pattern === 'off' || pattern === 'reference') return []
+        const nextBar = (bar + 1) % progression.barCount()
+        const nextSection = progression.songSectionAt(nextBar)
+        const changesAtEnd = changes.at(-1)?.chord !== progression.sections[nextSection]?.slots[nextBar] ||
+          key !== progression.keyForBar(nextBar, nextSection)
+        let previous = ''
+        let toneIndex = 0
+        return planBassPattern(pattern, bar, meter, progression.bassFeel, changes.slice(1).map(change => change.beat), changesAtEnd)
+          .flatMap(event => {
+            const beat = event.pulse / 2
+            let change = changes[0]
+            for (const candidate of changes) {
+              if (candidate.beat > beat) break
+              change = candidate
+            }
+            if (!change || beat >= meter) return []
+            if (change.chord !== previous) { previous = change.chord; toneIndex = 0 }
+            const root = 36 + ((change.harmony[0] % 12 + 12) % 12)
+            const offset = progression.bassTones.length ? bassToneOffset(toneIndex, progression.bassTones, change.harmony)
+              : event.tone === 'root' ? 0 : bassToneOffset(1, [event.tone], change.harmony)
+            toneIndex++
+            return [{beat:bar * 4 + grid(beat), duration:grid(Math.min(event.duration, meter - beat)), midi:root + event.midi + offset}]
+          })
+      }
+      const pattern = score.partSettings?.['chord-backing'] ?? progression.backing
+      return changes.flatMap(({beat, harmony}, index) => {
+        const end = changes[index + 1]?.beat ?? meter
+        if (pattern === 'whole') return [{beat:bar * 4 + grid(beat), duration:grid(end - beat), midi:71}]
+        return progression.backingEvents(harmony, pattern, harmony[0], bar, meter)
+          .filter(event => event.beat >= beat && event.beat < end)
+          .map(event => ({beat:bar * 4 + grid(event.beat), duration:grid(Math.min(event.duration, end - event.beat)), midi:71}))
+      })
+    }
     /** @type {StudioEditor|undefined} */
     let backingEditor
     const melodyEditor = mountMelodyEditor(studioMelodyHost, {...editorOptions, desktopPages:melodyPages ?? desktopPages, pageState, chordStrip, backingRhythm:()=>progression.studioBacking() ?? [],
@@ -108,7 +158,7 @@ export function mountStudioEditors({
       host.setAttribute('aria-label', label + 'を編集')
       document.querySelector('.studio-accompaniment-scores')?.append(host)
       const editor = mountMelodyEditor(host, {
-        ...editorOptions, part, desktopPages, bassRhythm:part === 'backing' ? () => progression.studioBass() ?? [] : undefined, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
+        ...editorOptions, part, desktopPages, pageState, ...(part === 'backing' ? {rhythmPalette:true, rhythmNotationSpacing:30, patternNotes:(/** @type {number} */ bar)=>patternNotes('backing',bar)} : {}), paginationTarget:part === 'drums' ? '#drum-score-pagination' : '#backing-score-pagination', previewDrum:part === 'drums' ? previewDrum : undefined,
         sharedBackingPage:part === 'backing' ? () => chordStrip?.active() && chordStrip.backingMode()
           ? melodyEditor.visibleBar() : undefined : undefined,
         chordTechniquePages:part === 'backing' ? () => chordStrip?.active()
@@ -137,6 +187,8 @@ export function mountStudioEditors({
     const bassEditor = mountMelodyEditor(bassHost, {
       ...editorOptions,
       part:'bass',
+      patternNotes:bar=>patternNotes('bass',bar),
+      pageState,
       rhythmPalette:true,
       rhythmNotationSpacing:30,
       paginationTarget:'#bass-score-pagination',

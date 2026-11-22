@@ -55,15 +55,44 @@ test('style changes and arrangement round trips keep score and section settings 
     assert.equal(byId('style-prev'), null)
     assert.equal(document.querySelector('[aria-label="ジャンルを選択"]'), null)
     assert.ok(byId('genre-group').closest('[hidden]'))
+    assert.deepEqual(initial.sections.map(({name,startBar,endBar})=>[name,startBar,endBar]), [['A',0,8]])
     assert.ok(initialSlots.every(chord => chord === 'C'))
-    // Arrangement compatibility still uses its stored accompaniment ID.
+    const setPattern = async (id, value) => {
+      const select = byId(id)
+      select.value = value
+      select.dispatchEvent(new Event('change', {bubbles:true}))
+      await new Promise(resolve => setImmediate(resolve))
+    }
+    const patternNoteCount = selector => document.querySelectorAll(selector + ' .arrange-pattern-note').length
+    const bassScore = '#detail-bass'
+    const backingScore = '[data-studio-part="backing"]'
+    const wholeCount = patternNoteCount(backingScore)
+    assert.ok(wholeCount > 0)
+    assert.equal(patternNoteCount(bassScore), 0)
+    await setPattern('bass-pattern', 'straight4')
+    assert.ok(patternNoteCount(bassScore) > 0)
+    await setPattern('chord-backing', 'quarters')
+    assert.ok(patternNoteCount(backingScore) > wholeCount)
+    await setPattern('bass-pattern', 'off')
+    await setPattern('chord-backing', 'whole')
+    assert.equal(patternNoteCount(bassScore), 0)
+    assert.equal(patternNoteCount(backingScore), wholeCount)
+    const nextStyle = byId('studio-style-next')
+    const previousStyle = byId('studio-style-prev')
+    assert.equal(previousStyle.disabled, true)
     const style = genres.find(item => item.group === genres[0].group && item.id !== genres[0].id)
-    byId('genre').value = style.id
-    byId('genre').dispatchEvent(new Event('change', {bubbles:true}))
+    nextStyle.click()
     await new Promise(resolve => setImmediate(resolve))
+    assert.equal(byId('studio-style-select').value, style.id)
     assert.equal(byId('drum-timbre').value, style.drum)
     assert.equal(byId('bass-pattern').value, style.bassPattern)
+    assert.equal(byId('rhythm-pattern').value, style.rhythm)
     assert.equal(bar.value, '1')
+    previousStyle.click()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(byId('studio-style-select').value, genres[0].id)
+    nextStyle.click()
+    await new Promise(resolve => setImmediate(resolve))
 
     const load = async arrangement => {
       const input = byId('song-file')
@@ -91,14 +120,14 @@ test('style changes and arrangement round trips keep score and section settings 
     assert.equal(document.querySelector('[aria-label="3小節目のキー"]').value, keys[key].name + '(0)')
     assert.equal(document.querySelectorAll('.chord-slot')[1].querySelectorAll('.beat-chord:not([hidden])').length, 6)
     const arrangement = await save()
-    assert.notDeepEqual(arrangement.slots, initialSlots)
+    assert.deepEqual(arrangement.slots, initialSlots)
     assert.deepEqual(arrangement.barSettings, {1: {bpm: 96, meter: '6/8', key}})
     const [section] = arrangement.sections
     const drum = byId('drum-timbre')
     const alternate = [...drum.options].find(option => option.value !== style.drum).value
     arrangement.sections = [
-      {...section, endBar: 8},
-      {...section, name: 'B', startBar: 8, partSettings: {...section.partSettings, 'drum-timbre': alternate}},
+      {...section, endBar: 8, barCount:16},
+      {...section, name: 'B', startBar: 8, endBar:16, barCount:16, partSettings: {...section.partSettings, 'drum-timbre': alternate}},
     ]
     arrangement.studioAccompaniment.drums = []
     delete arrangement.studioAccompaniment.drumScore
@@ -117,52 +146,14 @@ test('style changes and arrangement round trips keep score and section settings 
       roundTrip.sections.map(({startBar, endBar, partSettings}) => ({startBar, endBar, partSettings})))
     assert.deepEqual(reloaded.barSettings, arrangement.barSettings)
     assert.equal(reloaded.sections[1].partSettings['drum-timbre'], alternate)
+    document.querySelector('#studio-sheets [aria-label="シート B"]').click()
+    assert.equal(drum.value, alternate)
+    assert.equal(bar.value, '9')
+    document.querySelector('#studio-sheets [aria-label="シート A"]').click()
+    assert.equal(drum.value, style.drum)
+    assert.equal(bar.value, '1')
     assert.equal(byId('bass-pattern').value, style.bassPattern)
-    document.querySelector('.mode-back').click()
-    const flush = () => new Promise(resolve => setImmediate(resolve))
-    const choose = (root, label) => [...root.querySelectorAll('button')].find(button=>button.textContent.includes(label)).click()
-    choose(byId('mode-selection'), '曲のスケッチ')
-    await flush()
-    document.querySelector('#mode-selection .selection-start').click()
-    await flush()
-    const sketch = document.querySelector('.song-sketch')
-    assert.match(sketch.querySelector('h1').textContent,/No. 4/)
-    choose(sketch,'まっすぐ踊る')
-    await flush()
-    const bassChoices = sketch.querySelector('[aria-label="ベースパターン"]')
-    assert.equal(bassChoices.querySelectorAll('button').length,4)
-    assert.equal([...sketch.querySelectorAll('button')].find(button=>button.textContent==='次へ').disabled,true)
-    choose(bassChoices,'刻むファンク')
-    await flush()
-    assert.equal(bassChoices.querySelector('[aria-pressed="true"]').textContent,'刻むファンク')
-    choose(sketch,'次へ')
-    await flush()
-    assert.match(sketch.querySelector('h1').textContent,/No. 1/)
-    choose(sketch,'Cm9(13)')
-    await flush()
-    choose(sketch,'次へ')
-    await flush()
-    assert.match(sketch.querySelector('h1').textContent,/メロディ/)
-    choose(sketch,'ド')
-    await flush()
-    sketch.querySelector('[aria-label="メロディのリズム"] button').click()
-    await flush()
-    choose(sketch,'完成へ')
-    await flush()
-    choose(sketch,'スタジオで開く')
-    await flush()
-    if (byId('studio-song-confirm').open) byId('studio-song-confirm').close('discard')
-    await flush()
-    assert.equal(document.body.dataset.appMode,'free',sketch.textContent)
-    const sketched = await save()
-    assert.deepEqual(sketched.slots.slice(0,4),Array(4).fill('x:0:min:13:0'))
-    assert.equal(sketched.sections[0].bpm,128)
-    assert.equal(sketched.sections[0].partSettings['drum-timbre'],'sketch')
-    assert.equal(byId('drum-timbre').value,'sketch')
-    assert.ok(sketched.studioAccompaniment.drums.some(note=>note.midi===1))
-    assert.ok(sketched.studioAccompaniment.backing.some(note=>note.duration===.5))
-    assert.ok(sketched.studioAccompaniment.backing.some(note=>note.beat===16))
-    assert.ok(document.querySelector('#detail-bass .arrange-note'))
+    await new Promise(resolve => setImmediate(resolve))
   } finally {
     URL.createObjectURL = createObjectURL
     window.close()

@@ -2,7 +2,7 @@ import { barMeters } from './progression.js'
 import { keys } from './music.js'
 import { scoreKeyFifths, scoreKeySignature, scoreStaffStep } from './score-navigation.js'
 
-/** @param {{breaks:()=>number[],sectionLabel:(bar:number)=>string|undefined,setSectionLabel:(bar:number,label:string|undefined)=>void,toggle:(bar:number)=>void,show:(bar:number)=>void,bpm:(bar:number)=>number,setBpm:(bar:number,value:number)=>void,meter:(bar:number)=>number|string,setMeter:(bar:number,value:number|string,onlyOne:boolean)=>void,key:(bar:number)=>number,keyLabel:(bar:number,key:number)=>string,setKey:(bar:number,value:number,onlyOne:boolean)=>string|void,editBar?:(bar:number,operation:'insert'|'delete')=>Promise<void>,undoBarEdit?:()=>Promise<void>,canUndoBarEdit?:()=>boolean}} actions */
+/** @param {{sectionLabel:(bar:number)=>string|undefined,setSectionLabel:(bar:number,label:string|undefined)=>void,show:(bar:number)=>void,bpm:(bar:number)=>number,setBpm:(bar:number,value:number)=>void,meter:(bar:number)=>number|string,setMeter:(bar:number,value:number|string,onlyOne:boolean)=>void,key:(bar:number)=>number,keyLabel:(bar:number,key:number)=>string,setKey:(bar:number,value:number,onlyOne:boolean)=>string|void,editBar?:(bar:number,operation:'insert'|'delete')=>Promise<void>,undoBarEdit?:()=>Promise<void>,canUndoBarEdit?:()=>boolean}} actions */
 export function mountStudioPageMenu(actions){
  const dialog=document.createElement('dialog')
  dialog.className='studio-page-menu'
@@ -131,7 +131,6 @@ export function mountStudioPageMenu(actions){
  }
  saveSection.addEventListener('click',()=>{
   actions.setSectionLabel(bar,sectionName.value.trim() || undefined)
-  if (bar > 0 && !actions.breaks().includes(bar)) actions.toggle(bar)
   dialog.close()
   actions.show(bar)
  })

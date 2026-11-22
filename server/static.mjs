@@ -1,10 +1,10 @@
 import { readFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { routes } from './routes.mjs'
+import { webRoutes } from './routes.mjs'
 
 // One entry per allowlisted file. Stat on each request keeps edits visible without
 // a watcher, while unchanged reloads reuse bytes and browser ETags avoid transfers.
-export function createStaticHandler({ root = new URL('../dist/', import.meta.url), read = readFile, metadata = stat } = {}) {
+export function createStaticHandler({ root = new URL('../dist/', import.meta.url), read = readFile, metadata = stat, routes = webRoutes } = {}) {
   const cache = new Map()
   return async function serveStatic(request, response) {
     let pathname

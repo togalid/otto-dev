@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja" data-skin="milk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OttoStudio 部品カタログ</title>
+  <link rel="stylesheet" href="../dist/style.css">
+  <link rel="stylesheet" href="../dist/skins.css?v=3">
+  <link rel="stylesheet" href="./ui-catalog.css?v=3">
+</head>
+<body data-app-mode="free">
+  <main class="catalog">
+    <header class="catalog-header">
+      <h1>OttoStudio 部品カタログ</h1>
+      <fieldset class="segmented-control" aria-label="外観">
+        <legend class="sr-only">外観</legend>
+        <label><input type="radio" name="skin" value="milk" checked><span>Milk</span></label>
+        <label><input type="radio" name="skin" value="toy"><span>トイ</span></label>
+        <label><input type="radio" name="skin" value="soda"><span>ソーダ</span></label>
+      </fieldset>
+    </header>
+    <div class="catalog-layout">
+    <nav class="catalog-nav" aria-label="カタログのメニュー">
+      <h2>外観ルール</h2>
+      <a href="#colors">色</a>
+      <a href="#elevation">エレベーション</a>
+      <a href="#radius">角丸</a>
+      <a href="#typography">文字サイズ</a>
+      <h2>基本操作</h2>
+      <a href="#stepper">前後送りボタン</a>
+      <h2>機能部品</h2>
+      <a href="#score">五線譜・ナビゲーション</a>
+      <a href="#dropdowns">プルダウン・上下送り</a>
+      <a href="#midi">MIDI接続</a>
+      <a href="#voice">音色選択</a>
+      <h2>組み合わせ</h2>
+      <a href="#mock">仮組み</a>
+      <a href="#rehearsal">試奏パネル</a>
+      <a href="#tutorial-choice">チュートリアルのコース選択</a>
+    </nav>
+    <div class="catalog-content">
+    <section id="foundations" class="catalog-group">
+      <h2>外観ルール</h2>
+      <article id="colors" class="catalog-card" data-catalog-page>
+        <h3>色</h3>
+        <p>上の外観切り替えで、見本と部品に同じ配色が反映されます。</p>
+        <ul id="catalog-colors" class="catalog-samples" aria-label="テーマの色"></ul>
+
+      </article>
+      <article id="elevation" class="catalog-card" data-catalog-page>
+        <h3>エレベーション</h3>
+        <div class="catalog-samples">
+          <figure><div class="catalog-surface">フラット</div><figcaption>面・背景</figcaption></figure>
+          <figure><div class="catalog-surface catalog-raised">凸</div><figcaption>押せるキー · <code>--oto-raised</code></figcaption></figure>
+          <figure><div class="catalog-surface catalog-recess">凹</div><figcaption>選択状態 · <code>--oto-recess</code></figcaption></figure>
+        </div>
+
+      </article>
+      <article id="radius" class="catalog-card" data-catalog-page>
+        <h3>角丸</h3>
+        <div class="catalog-samples">
+          <figure><div class="catalog-surface catalog-radius-panel">筐体</div><figcaption>18px</figcaption></figure>
+          <figure><div class="catalog-surface catalog-radius-key">キー・表示部</div><figcaption>7px</figcaption></figure>
+        </div>
+
+      </article>
+      <article id="typography" class="catalog-card" data-catalog-page>
+        <h3>文字サイズ</h3>
+        <div class="catalog-samples">
+          <figure><div class="part-choice-field" data-font-sample>音色</div><figcaption>音色選択のラベル <output></output></figcaption></figure>
+          <figure><div id="studio-sheets"><button type="button" class="studio-sheet-button" disabled data-font-sample>A</button></div><figcaption>セクションキー <output></output></figcaption></figure>
+          <figure><div data-font-sample>プロジェクト名</div><figcaption>本文 <output></output></figcaption></figure>
+        </div>
+      </article>
+    </section>
+
+    <section id="controls" class="catalog-group">
+      <h2>基本操作</h2>
+      <article id="stepper" class="catalog-card" data-catalog-page>
+        <h3>前後送りボタン</h3>
+        <p>値を一つずつ送る操作。先頭と末尾では、その方向のボタンが無効になります。</p>
+        <div class="catalog-row">
+          <div id="step-demo" class="catalog-step-demo part-choice-picker"></div>
+          <output id="step-value" aria-live="polite"></output>
+        </div>
+        <p class="catalog-meta"><a href="#voice">使用例を見る · 音色選択</a> <a href="../dist/part-steppers.js">実装 · selectStepperView</a></p>
+      </article>
+    </section>
+
+    <section id="components" class="catalog-group">
+      <h2>機能部品</h2>
+      <article id="score" class="catalog-card" data-catalog-page>
+        <h3>五線譜・ナビゲーション</h3>
+        <div id="catalog-score-navigation"></div>
+        <div id="detail-melody"><div id="catalog-score-editor" class="studio-melody-editor"></div></div>
+      </article>
+      <article id="dropdowns" class="catalog-card" data-catalog-page>
+        <h3>プルダウン・上下送り</h3>
+        <div class="player-header catalog-save-preview">
+          <div class="player-transport">
+            <details id="studio-save-menu">
+              <summary id="studio-song-save" class="appearance-open studio-save-button">保存 ▾</summary>
+              <div class="settings-options">
+                <button type="button" data-save-action="overwrite">上書き保存</button>
+                <button type="button" data-save-action="copy">別名で保存</button>
+                <button type="button" data-save-action="rename">ソング名を変更</button>
+              </div>
+            </details>
+          </div>
+          <p class="studio-song-feedback" role="status"></p>
+        </div>
+        <div class="groove catalog-stepper-preview">
+          <div class="mixer-banks"><div id="track-grid">
+            <label class="select-control"><select id="rhythm-pattern" aria-label="ドラムパターン">
+              <option value="kick">キック4つ</option>
+              <option value="four">4つ打ち</option>
+              <option value="eight">8ビート</option>
+            </select></label>
+          </div></div>
+        </div>
+        <p>上下ボタンはホバーまたはフォーカスで表示します。候補一覧は長押し、または Alt＋↓ で開きます。</p>
+        <div id="catalog-drum-score" class="studio-melody-editor"></div>
+        <p>水色の帯は小節ごとのドラムパターンを選ぶ欄です。薄いピンクはコード表示に使います。</p>
+      </article>
+      <article id="midi" class="catalog-card" data-catalog-page>
+        <h3>MIDI接続</h3>
+        <div id="catalog-midi" class="catalog-row"></div>
+        <p class="catalog-meta"><a href="#mock">MIDIで試奏する</a></p>
+      </article>
+      <article id="voice" class="catalog-card" data-catalog-page>
+        <h3>音色選択</h3>
+        <fieldset class="segmented-control catalog-options">
+          <legend class="sr-only">ラベル表示</legend>
+          <label><input type="radio" name="voice-label" value="shown" checked><span>ラベルあり</span></label>
+          <label><input type="radio" name="voice-label" value="hidden"><span>ラベルなし</span></label>
+        </fieldset>
+        <div id="voice-demo" class="melody-choice-row"></div>
+        <p class="catalog-meta"><a href="#stepper">構成部品 · 前後送りボタン</a> <a href="../dist/part-steppers.js">実装 · mountMelodyVoiceChoice</a></p>
+      </article>
+    </section>
+
+    <section id="compositions" class="catalog-group">
+      <h2>組み合わせ</h2>
+      <article id="mock" class="catalog-card" data-catalog-page>
+        <h3>仮組み</h3>
+        <fieldset class="catalog-row catalog-mock-parts">
+          <legend>表示する部品</legend>
+          <label class="oto-checkbox"><input type="checkbox" data-mock-part="mock-voice" checked><span>音色選択</span></label>
+          <label class="oto-checkbox"><input type="checkbox" data-mock-part="mock-listen" checked><span>試聴</span></label>
+          <label class="oto-checkbox"><input type="checkbox" data-mock-part="mock-midi" checked><span>MIDI接続</span></label>
+          <label class="oto-checkbox"><input type="checkbox" data-mock-part="piano-scroll" checked><span>鍵盤</span></label>
+        </fieldset>
+        <fieldset class="segmented-control catalog-options">
+          <legend class="sr-only">操作部品の並び</legend>
+          <label><input type="radio" name="mock-layout" value="row" checked><span>横並び</span></label>
+          <label><input type="radio" name="mock-layout" value="column"><span>縦並び</span></label>
+        </fieldset>
+        <div class="catalog-mock-preview" aria-label="プレビュー" role="region">
+          <div class="catalog-row catalog-mock-controls">
+            <div id="mock-voice"></div>
+            <button id="mock-listen" class="reference-remove-key" type="button" disabled>試聴</button>
+            <div id="mock-midi"></div>
+          </div>
+          <div id="piano-scroll" class="piano-scroll">
+            <div id="piano-keys" role="group" aria-label="試奏用の鍵盤"></div>
+          </div>
+          <output id="mock-status" aria-live="polite"></output>
+        </div>
+      </article>
+      <article id="rehearsal" class="catalog-card" data-catalog-page>
+        <h3>試奏パネル</h3>
+        <p>音色選択、再生、カウントインの配置例です。試奏ボタンは表示状態を切り替えます。</p>
+        <div id="panel-voice"></div>
+        <div class="catalog-row player-transport">
+          <div id="transport"></div>
+          <div id="count-in-control"></div>
+        </div>
+        <p class="catalog-meta"><a href="#voice">構成部品 · 音色選択</a> <a href="../dist/transport-view.js">実装 · 再生とカウントイン</a></p>
+      </article>
+      <article id="tutorial-choice" class="catalog-card" data-catalog-page>
+        <h3>チュートリアルのコース選択</h3>
+        <div id="tutorial-choice-example" class="mode-screen tutorial-categories"></div>
+        <output id="tutorial-choice-result" aria-live="polite"></output>
+        <p class="catalog-meta"><a href="../dist/selection-stage.js">実装 · mountSelectionStage</a></p>
+      </article>
+    </section>
+    </div>
+    </div>
+  </main>
+
+  <template id="voice-options">
+    <select>
+      <option value="lead-round">まるいリード</option>
+      <option value="lead-glass">ガラスのリード</option>
+      <option value="piano">ピアノ風</option>
+    </select>
+  </template>
+  <script type="module" src="./ui-catalog.js?v=3"></script>
+</body>
+</html>

@@ -11,32 +11,11 @@
     <title>oto — 音であそぼう</title>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./skins.css" />
-    <link rel="stylesheet" href="./selection-browser.css">
     <link rel="stylesheet" href="./studio-loop.css">
     <script type="module" src="./app.js"></script>
     <script type="module" src="./skins.js"></script>
   </head>
-  <body data-app-mode="menu">
-    <section id="mode-menu" class="mode-screen" aria-labelledby="mode-menu-title">
-      <div class="mode-home-actions"><button id="mode-appearance" type="button" aria-haspopup="dialog" aria-controls="appearance-dialog">外観</button><button id="mode-midi" type="button">MIDI接続</button></div>
-      <div class="home-stage">
-        <div class="home-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <h1 id="mode-menu-title"><span class="home-logo" aria-label="Otto">          <svg class="logo-face" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <circle cx="32" cy="35" r="25" fill="currentColor"/>
-            <path d="M15 24q5-9 16-11m-7 18v7m16-7v7m-3 14q8-2 12-9" fill="none" stroke="var(--oto-key)" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="32" cy="39" r="2.8" fill="var(--oto-accent)"/>
-          </svg>tto
-</span><span class="home-tagline">音であそぼう。</span></h1>
-        <p class="home-invite">きいて、まねして、夢中になろう。</p>
-      </div>
-      <div id="mode-selection"></div>
-      <div class="home-credits">
-        <span>Otto © 2026 そそろ</span>
-        <button id="mode-about" type="button" aria-haspopup="dialog" aria-controls="about-dialog">Ottoの遊び方</button>
-      </div>
-    </section>
-    <section id="tutorial-menu" class="tutorial-screen" aria-label="チュートリアル" hidden>
-    </section>
+  <body data-app-mode="free">
     <div class="shell">
       <header class="player-header">
         <div class="player-left"><div class="player-brand">
@@ -47,7 +26,6 @@
             <circle cx="32" cy="39" r="2.8" fill="var(--oto-accent)"/>
           </svg>tto
         </a>
-        <button type="button" class="mode-back" data-open-mode="menu">← メニュー</button>
         <div class="buddy-guide"><button id="oto-buddy" type="button" aria-label="Otto（オットー）にあいさつ" title="やあ。" data-mood="idle">
           <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
             <circle class="buddy-case" cx="14" cy="14" r="11"/>
@@ -67,7 +45,14 @@
           </svg>
         </button><p id="buddy-message" class="buddy-message" role="status" aria-live="polite">ソングを開いて再生してみよう。鳴らしながら各パートの奏法を変えると、曲の表情が変わるよ。</p></div>
         </div>
-        <div class="player-transport"><div id="transport" class="transport"></div><button id="studio-song-save" class="appearance-open studio-save-button" type="button">保存</button><button id="studio-restart" class="appearance-open studio-save-button" type="button" hidden>再起動</button></div></div>
+        <div class="player-transport"><div id="transport" class="transport"></div><details id="studio-save-menu" hidden>
+          <summary id="studio-song-save" class="appearance-open studio-save-button">保存 ▾</summary>
+          <div class="settings-options">
+            <button type="button" data-save-action="overwrite">上書き保存</button>
+            <button type="button" data-save-action="copy" aria-haspopup="dialog">別名で保存</button>
+            <button type="button" data-save-action="rename" aria-haspopup="dialog">ソング名を変更</button>
+          </div>
+        </details><button id="studio-restart" class="appearance-open studio-save-button" type="button" hidden>再起動</button></div></div>
         <div id="player-display"></div>
         <p id="studio-song-status" class="studio-song-feedback" role="status"></p>
         <div class="player-actions">
@@ -87,7 +72,8 @@
           </details>
         </div>
       </header>
-      <main data-workspace-view="mixer">
+      <main data-workspace-view="mixer" data-sheets-side="top">
+        <nav id="studio-sheets" aria-label="シート"></nav>
         <div class="workspace-heading">
           <fieldset class="segmented-control workspace-switch" aria-label="編集ビュー" hidden>
             <legend class="sr-only">編集ビュー</legend>
@@ -102,6 +88,7 @@
         >
 
 
+          <button id="studio-tools-handle" type="button" aria-label="操作パネルを右へ移動" title="ドラッグで操作パネルを左右に移動">⠿</button>
           <div class="mixer-layout-tools">
             <div class="workspace-switch">
               <button id="mixer-layout-toggle" class="part-heading track-select" type="button" aria-pressed="false">
@@ -112,9 +99,19 @@
                 <span class="track-name">ミキサー</span>
               </button>
             </div>
+            <div id="studio-chord-control"></div>
             <div id="score-length-host"></div>
           </div>
           <div class="mixer-watermark" aria-hidden="true"><span>Arrange Mixer</span></div>
+          <div class="studio-style-choice part-choice-picker">
+            <div class="step-select">
+              <select id="studio-style-select" aria-label="シートのスタイル"></select>
+              <div class="style-stepper part-choice-steps" role="group" aria-label="スタイルを切り替え">
+                <button id="studio-style-prev" type="button" aria-label="前のスタイル">←</button>
+                <button id="studio-style-next" type="button" aria-label="次のスタイル">→</button>
+              </div>
+            </div>
+          </div>
           <div hidden>
             <select id="genre-group"></select>
             <select id="genre"></select>
@@ -325,29 +322,34 @@
     </dialog>
     <dialog id="studio-songs" class="appearance-dialog studio-song-dialog" aria-labelledby="studio-songs-title">
       <div class="dialog-heading">
-        <h2 id="studio-songs-title">ソング</h2>
+        <h2 id="studio-songs-title">プロジェクトを開く</h2>
         <button type="button" class="dialog-close" data-action="close" aria-label="閉じる">×</button>
       </div>
-      <p data-song-directory></p>
-      <div class="studio-song-actions">
-        <button type="button" data-action="midi">MIDI 書き出し</button>
-        <button type="button" data-action="folder" autofocus>保存フォルダを選ぶ</button>
-        <button type="button" data-action="reconnect" hidden>前回のフォルダに接続</button>
+      <div data-project-folder hidden>
+        <p data-song-directory></p>
+        <div class="studio-song-actions">
+          <button type="button" data-action="folder">保存フォルダを選ぶ</button>
+          <button type="button" data-action="reconnect" hidden>前回のフォルダに接続</button>
+        </div>
       </div>
-      <div data-song-library hidden>
-        <section class="studio-song-section">
-          <h3>新規ソング</h3>
+      <div data-song-library>
+        <div class="studio-project-choices" role="group" aria-label="開くプロジェクトの種類">
+          <button type="button" data-action="new" aria-controls="studio-project-new" aria-expanded="false" autofocus>新規作成</button>
+          <button type="button" data-action="recent" aria-controls="studio-project-recent" aria-expanded="false">既存のソングを開く</button>
+        </div>
+        <section class="studio-song-section" id="studio-project-new" hidden>
           <form class="studio-song-actions studio-song-create" data-song-save>
-            <label><span class="sr-only">ソング名</span><input type="text" maxlength="100" placeholder="ソング名" aria-label="ソング名" required></label>
+            <label><span class="sr-only">プロジェクト名</span><input type="text" maxlength="100" placeholder="プロジェクト名" aria-label="プロジェクト名" required></label>
             <button type="submit" data-action="save" hidden>作成</button>
           </form>
         </section>
-        <h3>既存ソング</h3>
-        <div class="studio-song-list" data-song-list></div>
-        <div class="studio-song-legacy">
-          <h3>ブラウザから取り込む</h3>
-          <div class="studio-song-list" data-song-legacy></div>
-        </div>
+        <section id="studio-project-recent" hidden>
+          <div class="studio-song-list" data-song-list></div>
+          <div class="studio-song-legacy">
+            <h3>ブラウザから取り込む</h3>
+            <div class="studio-song-list" data-song-legacy></div>
+          </div>
+        </section>
       </div>
       <p role="status"></p>
     </dialog>
@@ -369,34 +371,6 @@
       </form>
     </dialog>
     <dialog id="song-dialog" class="appearance-dialog" aria-labelledby="song-title"></dialog>
-    <dialog id="about-dialog" class="appearance-dialog" aria-labelledby="about-title">
-      <form method="dialog" class="dialog-heading">
-        <h2 id="about-title">Ottoについて</h2>
-        <button class="dialog-close" type="submit" aria-label="閉じる" autofocus>×</button>
-      </form>
-      <p class="about-intro">Ottoは、鍵盤やパッドで音を鳴らして遊べる音楽アプリ。チュートリアルで弾いてみたり、ライブで曲に合わせたり、スタジオでフレーズを作ったりできます。</p>
-      <h3>どの端末で遊ぶ？</h3>
-      <ul class="about-devices">
-        <li><strong>スマホでも遊べるよ！</strong> スタジオは画面が狭め。まずはチュートリアルやライブから。</li>
-        <li><strong>タブレットはオススメ！</strong> 画面が広く、鍵盤やパッドをタッチで快適に操作できます。</li>
-        <li><strong>PCは超オススメ！</strong> スタジオでショートカットキーが使えて、編集がより快適に。</li>
-        <li><strong>PC＋MIDIキーボードは激オススメ！</strong> 鍵盤を弾きながら、打ち込みもチュートリアルも快適に遊べます。</li>
-      </ul>
-      <h3>演奏を始める</h3>
-      <p>メニューから遊び方を選び、「これであそぶ」を押します。画面の鍵盤やパッドでも演奏できます。MIDI鍵盤を使う場合は端末に接続し、メニューの「MIDI接続」を押して、ブラウザーが求めた場合はアクセスを許可してください。MIDI接続の可否は端末とブラウザーによって異なります。</p>
-      <p>音が鳴らない場合は、画面の鍵盤を一度押し、端末の音量や消音設定、音の出力先を確認してください。</p>
-      <details class="about-details">
-        <summary>動作確認済みの環境・データの扱い・クレジット</summary>
-        <h3>動作確認済みの環境</h3>
-        <p>Google Chromeで、Mac、iPad、iPhone、Google Pixelの動作を確認しています。WindowsとChrome以外のブラウザーは未確認です。</p>
-        <h3>音源と設定の扱い</h3>
-        <p>読み込んだ音源の通常再生とMIDI演奏は端末内で処理します。ローカル版のステム分離では、処理対象の音声を同じ端末上のOttoのローカルサーバーに送ります。</p>
-        <p>外観など一部の設定はブラウザーに保存されます。スタジオのソングは、選んだフォルダに譜面、編成、読み込んだ原曲と一緒に保存できます。</p>
-        <h3>作者・クレジット</h3>
-        <p>制作・運営はそそろです。不具合や利用については<a href="https://github.com/togalid">作者のGitHubプロフィール</a>に掲載の連絡先へお問い合わせください。</p>
-        <p>同梱ライブラリと楽譜フォントのライセンスは、<a href="./vendor/VUE-LICENSE.txt">Vue（MIT）</a>、<a href="./vendor/TONE-LICENSE.txt">Tone.js（MIT）</a>、<a href="./vendor/BRAVURA-LICENSE.txt">Bravura（SIL OFL 1.1）</a>をご覧ください。</p>
-      </details>
-    </dialog>
     <dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title" aria-describedby="appearance-description"></dialog>
   </body>
 </html>

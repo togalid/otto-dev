@@ -1,4 +1,7 @@
+import {studioScorePages} from './studio-score-pages.js'
+
 /** @typedef {import('./progression.js').Section} Section */
+/** @typedef {import('./progression.js').BarSettings} BarSettings */
 
 /**
  * Convert legacy independent sections to a chronological whole-song score.
@@ -23,12 +26,14 @@ export function migrateSongSections(sections) {
     }
     return {...section, startBar, endBar: slots.length}
   })
-  if (slots.length % 2) {
+  const barCount = slots.length
+  const capacity = Math.max(8, barCount + barCount % 2)
+  while (slots.length < capacity) {
     slots.push(slots.at(-1) ?? 'C')
     beatSlots.push([null, null, null, null])
-    ranges[ranges.length - 1].endBar++
   }
-  return shareScore(ranges, {slots, beatSlots, modulation})
+  while (modulation.length < capacity / 2) modulation.push(0)
+  return shareScore(ranges, {slots, beatSlots, modulation, barCount})
 }
 
 /**
@@ -48,5 +53,64 @@ export function restoreSongSections(sections, fallbackParts) {
   return migrateSongSections(sections).map(section => {
     section.partSettings ??= {...fallbackParts}
     return section
+  })
+}
+
+/** @param {Iterable<string|undefined>} existing */
+export function nextStudioSheetName(existing) {
+  const used = new Set(existing)
+  for (let index = 1; ; index++) {
+    let name = ''
+    for (let digit = index; digit > 0; digit = Math.floor((digit - 1) / 26)) {
+      name = String.fromCharCode(65 + (digit - 1) % 26) + name
+    }
+    if (!used.has(name)) return name
+  }
+}
+
+/**
+ * Lift an existing score view into editable song ranges. Explicit source
+ * ranges remain boundaries so their playback settings stay attached.
+ * @param {Section[]} sections
+ * @param {NonNullable<Section['partSettings']>} fallbackParts
+ * @param {number[]} breaks
+ * @param {boolean} [authored]
+ * @param {Record<number,BarSettings>} [barSettings]
+ * @returns {Section[]}
+ */
+export function restoreStudioSheets(sections, fallbackParts, breaks, authored = false, barSettings = {}) {
+  const restored = restoreSongSections(sections, fallbackParts)
+  const count = restored.at(-1)?.endBar ?? 0
+  const boundaries = new Set(studioScorePages(count, breaks).map(range => range.start))
+  const usedNames = new Set(restored.map(section => section.name))
+  return restored.flatMap(section => {
+    const start = section.startBar ?? 0
+    const end = section.endBar ?? count
+    const points = authored ? [start] : [start, ...[...boundaries].filter(bar => bar > start && bar < end)]
+    return points.map((bar, index) => {
+      const name = (index === 0 && section.name) || nextStudioSheetName(usedNames)
+      usedNames.add(name)
+      if (bar !== start) {
+        // A new explicit range otherwise resets earlier tempo, meter and key
+        // overrides that were still in effect at this point in the old score.
+        const inherited = /** @type {BarSettings} */ ({})
+        for (const field of /** @type {const} */ (['bpm', 'meter', 'key'])) {
+          if (section[field] === undefined) continue
+          for (let previous = bar - 1; previous >= start; previous--) {
+            const value = barSettings[previous]?.[field]
+            if (value === undefined) continue
+            Object.assign(inherited, {[field]: value})
+            break
+          }
+        }
+        if (Object.keys(inherited).length) barSettings[bar] = {...inherited, ...barSettings[bar]}
+      }
+      return {
+        ...section, name, startBar: bar, endBar: points[index + 1] ?? end,
+        partSettings: {...fallbackParts, ...section.partSettings},
+        ...(section.backingExpression && {backingExpression: {...section.backingExpression}}),
+        ...(section.backingSteps && {backingSteps: section.backingSteps.map(step => ({...step}))}),
+      }
+    })
   })
 }

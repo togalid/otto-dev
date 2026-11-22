@@ -112,6 +112,8 @@ test('the desktop bridge restores its folder and round trips song audio and posi
     assert.ok(await desktop.isSameStudioDirectory(folder, restored))
     assert.deepEqual(await desktop.readStudioPosition(restored), position)
     assert.deepEqual(await desktop.listStudioSongs(restored), [{file:song, name:'試奏'}])
+    await desktop.writeStudioPosition(folder, {...position, recentFiles:[song, 'invalid', song]})
+    assert.deepEqual(await desktop.readStudioPosition(restored), {...position, recentFiles:[song]})
     const reopened = await desktop.readStudioSong(restored, song)
     assert.equal(reopened.audio.file.name, audio.file.name)
     assert.equal(reopened.audio.offset, audio.offset)

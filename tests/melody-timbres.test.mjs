@@ -4,7 +4,7 @@ import { timbres, melodyTimbres, melodyTimbreFor, timbreProfile, voiceExpression
 import { genres } from '../dist/groove.js'
 test('all existing styles resolve to a dedicated melody voice, separate from chord choices', () => {
   const ids = new Set(melodyTimbres.map(t => t.id))
-  assert.equal(ids.size, 13)
+  assert.equal(ids.size, 14)
   assert.ok(timbres.every(t => !ids.has(t.id)))
   for (const genre of genres) assert.ok(ids.has(melodyTimbreFor(genre.melody)))
   for (const t of melodyTimbres) assert.equal(melodyTimbreFor(t.id), t.id)

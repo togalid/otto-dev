@@ -247,3 +247,38 @@ export function tupletButtonNotation(length, count, rest) {
     }),
   ])
 }
+
+const omittedMelodyPatterns = new Set([
+  '0.375,0.375,0.25', '0.25,0.375,0.375', '0.375,0.25,0.375',
+  '-0.25,0.375,0.375', '-0.25,0.25,0.375,0.125', '-0.25,0.375,0.25,0.125',
+])
+
+/** @param {number} index */
+export function isOmittedMelodyPattern(index) {
+  return omittedMelodyPatterns.has(rhythmPalette.phrases[index]?.durations.join(','))
+}
+
+/** @param {number} direction @param {number} scale */
+export function rhythmPaletteChoice(direction, scale) {
+  const {phrases, pairs} = rhythmPalette
+  const baseDurations = phrases[direction].durations
+  const pairIndex = [...pairs].find(([, partner]) => partner === direction)?.[0] ?? direction
+  const pairDurations = phrases[pairIndex].durations
+  const durations = baseDurations.map(duration => duration * scale)
+  const readings = rhythmReadings(durations, scale)
+  const names = new Map([[.25 * scale, scale === .5 ? '32分' : scale === 1 ? '16分' : scale === 2 ? '8分' : '4分'], [.375 * scale, scale === .5 ? '付点32分' : scale === 1 ? '付点16分' : scale === 2 ? '付点8分' : '付点4分']])
+  const label = baseDurations.join(',') === '0.75,0.125,0.125' && scale === 2 ? '付点4分・16分・16分' : baseDurations.every(duration => duration > 0) && baseDurations.some(duration => duration === .375) ? durations.map(duration => names.get(duration)).join('・') : readings.join('')
+  const phraseLength = durations.reduce((sum, value) => sum + Math.abs(value), 0)
+  return {durations, label, phraseLength, pairIndex, group:pairDurations.length === 1 ? 4 : pairDurations.every(duration => Math.abs(duration) % .5 === 0) ? 8 : 16}
+}
+
+/** @param {ReturnType<typeof rhythmPaletteChoice>} choice @param {Record<string, unknown>} props @param {number} [spacing] */
+export function rhythmPaletteButton(choice, props, spacing) {
+  const {durations, label, phraseLength, pairIndex, group} = choice
+  return h('button', {
+    type:'button', class:'arrange-swing-step', 'aria-label':label,
+    'data-starts-with-rest':durations[0] < 0, 'data-rhythm-group':group,
+    'data-rhythm-pair':pairIndex, 'data-rhythm-length':phraseLength,
+    'data-rhythm-values':durations.join(','), ...props,
+  }, [h('span', {class:'arrange-rhythm-notation', 'aria-hidden':'true'}, rhythmButtonNotation(durations, spacing))])
+}

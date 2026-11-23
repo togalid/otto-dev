@@ -30,8 +30,9 @@ export function mountPartSteppers(root = document) {
     ['bell-pattern', 'ベルパターン'], ['pluck-pattern', 'プラックパターン'],
     ['phrase-pattern', 'フレーズパターン'], ['fx-pattern', '展開FXパターン'],
   ]) {
-    const select = root.querySelector('#' + id)
-    if (!(select instanceof HTMLSelectElement)) continue
+    const element = root.querySelector('#' + id)
+    if (!(element instanceof HTMLSelectElement)) continue
+    const select = element
     const control = select.closest('.select-control')
     if (!control) continue
     select.setAttribute('aria-keyshortcuts', 'Alt+ArrowDown')
@@ -225,18 +226,18 @@ export function selectStepperView(control, caption, change, override = {}) {
 }
 
 /** @param {HTMLSelectElement} source */
-export function mountMelodyVoiceChoice(source, partLabel = 'メロディ') {
+export function mountMelodyVoiceChoice(source, partLabel = 'メロディ', caption = '音色') {
   const element = document.createElement('div')
   element.className = 'section-style-choice part-choice-field'
   const revision = ref(0)
   const sync = () => { revision.value++ }
   const app = createApp({render:() => {
     revision.value
-    return [h('span', '音色'), h('div', {class:'part-choice-picker'}, [
-      selectStepperView(source, '音色', value => {
+    return [h('span', caption), h('div', {class:'part-choice-picker'}, [
+      selectStepperView(source, caption, value => {
         source.value = value
         source.dispatchEvent(new Event('change', {bubbles:true}))
-      }, {ariaLabel:partLabel + '画面の音色', bubbleChange:true}),
+      }, {ariaLabel:caption === '音色' ? partLabel + '画面の音色' : partLabel + 'の' + caption, bubbleChange:true}),
     ])]
   }})
   app.mount(element)

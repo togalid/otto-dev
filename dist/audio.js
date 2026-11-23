@@ -107,9 +107,10 @@ export class Instrument {
   expressiveVibrato = true
   singing = false
   polyphonic = false
-  /** @param {import('./tone-engine.js').MeterPart} [meterPart] */
-  constructor(meterPart) {
+  /** @param {import('./tone-engine.js').MeterPart} [meterPart] @param {AudioNode} [output] */
+  constructor(meterPart, output) {
     this.meterPart = meterPart
+    this.output = output
   }
 
   /** @type {AudioContext | undefined} */
@@ -246,7 +247,7 @@ export class Instrument {
       const recipe = this.colour ? {...baseRecipe, attack: Math.max(baseRecipe.attack,this.colour.attack), release: Math.max(baseRecipe.release,this.colour.release), cutoff: Math.min(baseRecipe.cutoff,this.colour.cutoff)} : baseRecipe
       this.master = this.context.createGain()
       this.master.gain.value = this.volume * 0.25 * timbreOutputGain(this.timbre)
-      this.master.connect(this.meterPart ? partMeter(this.context, this.meterPart) : this.context.destination)
+      this.master.connect(this.output ?? (this.meterPart ? partMeter(this.context, this.meterPart) : this.context.destination))
       let destination = /** @type {AudioNode} */ (this.master)
       if (this.colour) {
         const colour = this.colour
@@ -306,8 +307,11 @@ export class Instrument {
           const depth = this.vibrato.amplitude
           depth.cancelScheduledValues(time)
           depth.setValueAtTime(0,time)
-          depth.setValueAtTime(0,time+(this.singing?.22:.32))
-          depth.linearRampToValueAtTime(this.expressiveVibrato?(this.singing?1:this.timbre === 'lead-chip' ? .35 : 1):0,time+(this.singing?.55:.78))
+          const brassLead = this.timbre === 'lead-romantic-brass'
+          const vibratoDelay = brassLead ? .15 : this.singing ? .22 : .32
+          const vibratoPeak = brassLead ? .38 : this.singing ? .55 : .78
+          depth.setValueAtTime(0, time + vibratoDelay)
+          depth.linearRampToValueAtTime(this.expressiveVibrato?(this.singing?1:this.timbre === 'lead-chip' ? .35 : 1):0,time + vibratoPeak)
           if (!legato && this.toneSettings.filter.amount > 0) {
             const { attack, decay, sustain, amount } = this.toneSettings.filter
             const frequency = this.filter.frequency

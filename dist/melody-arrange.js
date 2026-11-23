@@ -1,7 +1,7 @@
 import { studioPagePresetGroups } from './presets.js'
 import { studioScorePages, studioPageForBar } from './studio-score-pages.js'
 import { desktopApi } from './desktop-platform.js'
-import { rhythmScaleChoices, rhythmPatterns, rhythmPalette, rhythmReadings, noteIcon, restIcon, rhythmDisplaySegments, rhythmPreviewGlyph, rhythmButtonNotation, tupletWrittenDuration, tupletButtonNotation } from './studio-rhythm.js'
+import { rhythmScaleChoices, rhythmPatterns, rhythmPalette, rhythmPaletteChoice, rhythmPaletteButton, isOmittedMelodyPattern, noteIcon, restIcon, rhythmDisplaySegments, rhythmPreviewGlyph, rhythmButtonNotation, tupletWrittenDuration, tupletButtonNotation } from './studio-rhythm.js'
 import { encodeScoreMidi } from './score-midi.js'
 import { studioPitchRange, defaultDrumNotes, pageTechniqueSource } from './studio-style.js'
 import * as Vue from './vendor/vue.runtime.esm-browser.prod.js'
@@ -46,7 +46,7 @@ import { scoreNavigation, scorePagination, scoreNote, scoreAccidental, scoreAcci
 
 /**
  * @param {HTMLElement} host
- * @param {{empty?:boolean, chordStrip?:{active:()=>boolean, showNumbers:()=>boolean, toggleNumbers:()=>void, backingMode:()=>boolean, setBackingMode:(active:boolean)=>void, target:()=>{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null}|null, select:(bar:number,beat:number)=>void, preview:(bar:number,beat:number)=>void, beats:(bar:number)=>number, beatLength:(bar:number)=>number, copyPage:(start:number,end:number)=>void, canPastePage:(start:number,end:number)=>boolean, pastePage:(start:number,end:number)=>void, copyBars:(bar:number)=>void, canPasteBars:(bar:number)=>boolean, pasteBars:(bar:number)=>void, applyPreset:(id:string,start:number,end:number)=>void}, pageState?:{value:number}, desktopPages?:{breaks:()=>number[],ranges?:()=>{start:number,end:number}[],skipped?:(bar:number)=>boolean,sectionLabel?:(bar:number)=>string|undefined,keyChangeLabel?:(bar:number)=>string|undefined,meter?:(bar:number)=>number|string}, patternNotes?:(bar:number)=>{beat:number,duration:number,midi:number}[], hideKeyboardControls?:boolean, rhythmPalette?:boolean, rhythmNotationSpacing?:number, defaultKeyboardOctaves?:1|2, barCount?:()=>number, previewTimbre?:()=>string, previewDrum?:(id:number)=>void, part?:'bass'|'backing'|'drums', previewBass?:{ready:()=>Promise<AudioContext|undefined>,playAt:(midi:number,time:number)=>void}, keyForBar?:(bar:number)=>number, rootForBeat?:(beat:number)=>number|null, bassChordForBeat?:(beat:number)=>number[], chordChanges?:(bar:number)=>{beat:number,position:number,label:string,number?:string}[], togglePlayback?:()=>void, selectBar?:(bar:number, pickup?:boolean, beat?:number)=>void, paginationTarget?:string, backingRhythm?:()=>import('./studio-style.js').StudioNote[], chordTechniquePages?:()=>{pages:{start:number,end:number}[],index:number}|undefined, sharedBackingPage?:()=>number|undefined, backingCursor?:()=>number|null, backingPreview?:()=>{start:number, durations:number[], tuplet:3|5|6|7|9|11|null, rest:number}|null, selectBackingBeat?:(beat:number)=>void, backingBoundaries?:()=>import('./studio-style.js').StudioNote[], resizeBacking?:(event:PointerEvent|KeyboardEvent,beat:number,laneBeats:number)=>void, moveBacking?:(event:PointerEvent,beat:number,laneBeats:number)=>void, backingDrop?:()=>{beat:number,length:number}|null, connectBacking?:()=>void, cutBacking?:(beat:number)=>void}} [options]
+ * @param {{empty?:boolean, chordStrip?:{active:()=>boolean, showNumbers:()=>boolean, toggleNumbers:()=>void, backingMode:()=>boolean, setBackingMode:(active:boolean)=>void, target:()=>{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null}|null, select:(bar:number,beat:number)=>void, openFromMelody?:(bar:number,beat:number)=>void, preview:(bar:number,beat:number)=>void, beats:(bar:number)=>number, beatLength:(bar:number)=>number, copyPage:(start:number,end:number)=>void, canPastePage:(start:number,end:number)=>boolean, pastePage:(start:number,end:number)=>void, copyBars:(bar:number)=>void, canPasteBars:(bar:number)=>boolean, pasteBars:(bar:number)=>void, applyPreset:(id:string,start:number,end:number)=>void}, pageState?:{value:number}, desktopPages?:{breaks:()=>number[],ranges?:()=>{start:number,end:number}[],skipped?:(bar:number)=>boolean,sectionLabel?:(bar:number)=>string|undefined,keyChangeLabel?:(bar:number)=>string|undefined,meter?:(bar:number)=>number|string}, patternNotes?:(bar:number)=>{beat:number,duration:number,midi:number}[], hideKeyboardControls?:boolean, rhythmPalette?:boolean, rhythmNotationSpacing?:number, defaultKeyboardOctaves?:1|2, barCount?:()=>number, previewTimbre?:()=>string, previewDrum?:(id:number)=>void, part?:'bass'|'backing'|'drums', previewBass?:{ready:()=>Promise<AudioContext|undefined>,playAt:(midi:number,time:number)=>void}, keyForBar?:(bar:number)=>number, rootForBeat?:(beat:number)=>number|null, bassChordForBeat?:(beat:number)=>number[], chordChanges?:(bar:number)=>{beat:number,position:number,label:string,number?:string}[], togglePlayback?:()=>void, selectBar?:(bar:number, pickup?:boolean, beat?:number)=>void, paginationTarget?:string, backingRhythm?:()=>import('./studio-style.js').StudioNote[], chordTechniquePages?:()=>{pages:{start:number,end:number}[],index:number}|undefined, sharedBackingPage?:()=>number|undefined, backingCursor?:()=>number|null, backingPreview?:()=>{start:number, durations:number[], tuplet:3|5|6|7|9|11|null, rest:number}|null, selectBackingBeat?:(beat:number)=>void, backingBoundaries?:()=>import('./studio-style.js').StudioNote[], resizeBacking?:(event:PointerEvent|KeyboardEvent,beat:number,laneBeats:number)=>void, moveBacking?:(event:PointerEvent,beat:number,laneBeats:number)=>void, backingDrop?:()=>{beat:number,length:number}|null, connectBacking?:()=>void, cutBacking?:(beat:number)=>void}} [options]
  */
 export function mountMelodyEditor(host, options = {}) {
 // [beat, length in beats, MIDI pitch]
@@ -170,6 +170,14 @@ function setFixedPitch(note, midi) {
   delete note.role
   delete note.unpitched
 }
+const studioMelody = !options.part && host.classList.contains('studio-melody-editor')
+/** @param {number} beat */
+function previousPitchedNote(beat) {
+  return notes.value.flatMap(soundingEvents).reduce((latest, note) =>
+    note.beat < beat && !note.unpitched && (!latest || latest.beat < note.beat) ? note : latest,
+    /** @type {ArrangeNote | undefined} */ (undefined))
+}
+
 const selected = ref(-1)
 const tupletSlot = ref(0)
 const showNoteBars = ref(!host.classList.contains('studio-melody-editor') || (!desktopApi && !!options.part))
@@ -295,7 +303,7 @@ const chordPlaybackCursor = ref(/** @type {number|null} */ (null))
 const rhythmPreview = ref(/** @type {number[]|null} */ (null))
 const rhythmScale = ref(isBacking && options.sharedBackingPage ? 4 : isBass || isBacking ? 2 : 1)
 const showTuplets = ref(false)
-const paletteBelow = ref(false)
+const paletteBelow = ref(!options.part && !!desktopPages?.ranges && !!options.rhythmPalette)
 const canDockPalette = !!desktopPages?.ranges && !!options.rhythmPalette && !isDrums
 const paletteId = `${host.id || options.part || 'melody'}-rhythm-palette`
 const showPaletteSwitch = () => canDockPalette && !options.chordStrip?.active() && options.sharedBackingPage?.() === undefined
@@ -832,12 +840,17 @@ function renderClearAllNotes() {
       pageTechniques.value = {}
       selectNote(-1)
     },
-  }, '全ノートを削除')
+  }, studioMelody ? '曲全体のノートを削除' : '全ノートを削除')
+}
+
+function canClearPage() {
+  const [start, end] = pageBounds()
+  return notes.value.some(note => note.beat < end && note.beat + note.length > start)
 }
 
 function clearPage() {
+  if (!canClearPage()) return
   const [start, end] = pageBounds()
-  if (!notes.value.some(note => note.beat < end && note.beat + note.length > start)) return
   remember()
   notes.value = notes.value.flatMap(note => {
     const noteEnd = note.beat + note.length
@@ -1162,6 +1175,11 @@ function connectTarget() {
   return second && first.role === second.role && soundingMidi(first) === soundingMidi(second) ? next : -1
 }
 
+function extendSelectedOrPrevious() {
+  if (connectTarget() >= 0) connectSelectedNote()
+  else extendPreviousNote()
+}
+
 function backingConnectTarget() {
   const first = notes.value[selected.value]
   if (!isBacking || !first || first.tuplet) return null
@@ -1332,10 +1350,18 @@ async function playRestClick() {
 function useDuration(duration, rest) {
   swingStep.value = 0
   if (rest) {
+    const note = studioMelody ? notes.value[selected.value] : undefined
+    if (note) {
+      remember()
+      notes.value = notes.value.filter((_, index) => index !== selected.value)
+      selectNote(-1)
+      stepCursor.value = note.beat + note.length
+      void playRestClick()
+      return
+    }
     if (!inputEnabled.value || stepCursor.value === null || stepCursor.value >= totalBeats()) return
     stepDuration.value = duration
-    writeStep([])
-    void playRestClick()
+    if (writeStep([])) void playRestClick()
     return
   }
   if (!canSetDuration(duration)) return
@@ -1347,7 +1373,7 @@ function useDuration(duration, rest) {
   stepDuration.value = duration
 }
 
-/** @type {{pointer:number,index:number,x:number,y:number,width:number,beats:number,beat:number,length:number,midi:number,originRow:number,priorSelection:Pick<EditSnapshot, 'cursor'|'selected'|'selection'|'tupletSlot'>,sharedEnd:number|null,group:{index:number,midi:number,beat:number,length:number}[],changed:boolean,axis:'length'|'time'|'pitch'|null,backingMove?:{score:Element,grab:number}}|null} */
+/** @type {{pointer:number,index:number,x:number,y:number,width:number,beats:number,beat:number,length:number,pitchAnchor:number,originRow:number,priorSelection:Pick<EditSnapshot, 'cursor'|'selected'|'selection'|'tupletSlot'>,sharedEnd:number|null,group:{index:number,midi:number,beat:number,length:number}[],changed:boolean,axis:'length'|'time'|'pitch'|null,backingMove?:{score:Element,grab:number}}|null} */
 let drag = null
 const backingDrop = ref(/** @type {{beat:number,length:number}|null} */ (null))
 const heldPitches = ref(/** @type {number[]} */ ([]))
@@ -1370,11 +1396,13 @@ function startDrag(event, index, axis, visibleBeats) {
   stepCursor.value = null
   const {beat, length} = notes.value[index]
   const midi = soundingMidi(notes.value[index])
+  const previous = studioMelody ? previousPitchedNote(beat) : undefined
+  const pitchAnchor = previous ? soundingMidi(previous) : midi
   const originRow = Array.from(host.querySelectorAll('.arrange-staff')).indexOf(/** @type {Element} */ (track))
   const group = !isDrums && axis === null && event.pointerType === 'mouse' && selection.value.length > 1 && selection.value.includes(index)
     ? selection.value.map(index => ({index, ...notes.value[index], midi:soundingMidi(notes.value[index])}))
     : []
-  drag = {pointer:event.pointerId, index, x:event.clientX, y:event.clientY, width, beats:visibleBeats ?? (beat < 0 || options.rhythmPalette ? 4 : 8), beat, length, midi, originRow,
+  drag = {pointer:event.pointerId, index, x:event.clientX, y:event.clientY, width, beats:visibleBeats ?? (beat < 0 || options.rhythmPalette ? 4 : 8), beat, length, pitchAnchor, originRow,
     changed:false, priorSelection, sharedEnd: axis === 'length' ? sharedBoundaryEnd(index) : null, group,
     axis:axis === 'backing-time' ? 'time' : axis,
     ...(score && rect && visibleBeats ? {backingMove:{score, grab:(event.clientX - rect.left) * visibleBeats / width - (beat - Number(track.getAttribute('data-start-beat')))}} : {}),
@@ -1413,7 +1441,7 @@ function moveBoundary(index, end, sharedEnd, originalBoundary) {
 /** @param {PointerEvent} event */
 function moveDrag(event) {
   if (!drag || drag.pointer !== event.pointerId) return
-  const {index, x, y, width, beats, beat, length, midi} = drag
+  const {index, x, y, width, beats, beat, length} = drag
   const dx = event.clientX - x
   const dy = event.clientY - y
   if (drag.backingMove) {
@@ -1469,16 +1497,19 @@ function moveDrag(event) {
     moveBoundary(index, end, null, beat + length)
     return
   }
-  if (!drag.changed) { remember(drag.priorSelection); drag.changed = true }
   if (drag.axis === 'pitch') {
-    const nextPitch = Math.max(minMidi, Math.min(maxMidi, midi - Math.round(dy / 20)))
-    if (soundingMidi(notes.value[index]) !== nextPitch) {
+    const steps = Math.sign(-dy) * Math.round(Math.abs(dy) / 20)
+    if (!drag.changed && !steps) return
+    const nextPitch = Math.max(minMidi, Math.min(maxMidi, drag.pitchAnchor + steps))
+    if (soundingMidi(notes.value[index]) !== nextPitch || notes.value[index].unpitched) {
+      if (!drag.changed) { remember(drag.priorSelection); drag.changed = true }
       dragPitch.value = nextPitch
       setFixedPitch(notes.value[index], nextPitch)
       previewPitch(nextPitch)
     }
     return
   }
+  if (!drag.changed) { remember(drag.priorSelection); drag.changed = true }
   const staffs = Array.from(host.querySelectorAll('.arrange-staff'))
   const targetRow = staffs.findIndex(staff => {
     const rect = staff.getBoundingClientRect()
@@ -1940,21 +1971,15 @@ function rhythmChoices(palette = false, scaleOverride = 0) {
   const rhythmPairs = selectedRhythmPairs()
   const editingRhythm = selection.value.length > 0
   const scale = palette ? (scaleOverride || rhythmScale.value) : 1
-  const {phrases, paletteIndices, pairs} = palette ? rhythmPalette : rhythmPatterns
+  const {paletteIndices, pairs} = palette ? rhythmPalette : rhythmPatterns
   return (palette ? paletteIndices.flatMap(index => pairs.has(index) ? [index, pairs.get(index)] : [index]) : [1, -1]).map(direction => {
               if (palette) {
-                const baseDurations = phrases[direction].durations
-                const pairIndex = [...pairs].find(([, partner]) => partner === direction)?.[0] ?? direction
-                const pairDurations = phrases[pairIndex].durations
-                const durations = baseDurations.map(duration => duration * scale)
-                const readings = rhythmReadings(durations, scale)
-                const names = new Map([[.25 * scale, scale === .5 ? '32分' : scale === 1 ? '16分' : scale === 2 ? '8分' : '4分'], [.375 * scale, scale === .5 ? '付点32分' : scale === 1 ? '付点16分' : scale === 2 ? '付点8分' : '付点4分']])
-                const label = baseDurations.join(',') === '0.75,0.125,0.125' && scale === 2 ? '付点4分・16分・16分' : baseDurations.every(duration => duration > 0) && baseDurations.some(duration => duration === .375) ? durations.map(duration => names.get(duration)).join('・') : readings.join('')
-                const phraseLength = durations.reduce((sum, value) => sum + Math.abs(value), 0)
+                const choice = rhythmPaletteChoice(direction, scale)
+                const {durations, phraseLength} = choice
                 const selectedNote = selected.value >= 0 ? notes.value[selected.value] : undefined
                 const insertionStart = selectedNote?.beat ?? stepCursor.value
-                return h('button', {
-                  key:direction, type:'button', class:'arrange-swing-step', 'aria-label':label, 'data-starts-with-rest':durations[0] < 0, 'data-rhythm-group':pairDurations.length === 1 ? 4 : pairDurations.every(duration => Math.abs(duration) % .5 === 0) ? 8 : 16, 'data-rhythm-pair':pairIndex, 'data-rhythm-length':phraseLength, 'data-rhythm-values':durations.join(','),
+                return rhythmPaletteButton(choice, {
+                  key:direction,
                   disabled:insertionStart === null || insertionStart + phraseLength > totalBeats() || liveNoteInput(),
                   onPointerenter:()=>{ rhythmPreview.value = durations },
                   onPointerleave:()=>{ rhythmPreview.value = null },
@@ -1964,7 +1989,7 @@ function rhythmChoices(palette = false, scaleOverride = 0) {
                                       if (insertionStart === null || insertionStart + phraseLength > totalBeats() || liveNoteInput()) return
                     insertRhythm(insertionStart, durations, phraseLength, selectedNote)
                   },
-                }, [h('span', {class:'arrange-rhythm-notation', 'aria-hidden':'true'}, rhythmButtonNotation(durations, options.rhythmNotationSpacing))])
+                }, options.rhythmNotationSpacing)
               }
               const label = direction === 1 ? 'タータ' : 'タカー'
               const active = Math.sign(swingStep.value) === direction
@@ -2114,6 +2139,8 @@ function renderStaff(referenceBar) {
       ? Array.from({length:laneBeats / 4}, (_, offset) => offset).flatMap(offset => options.chordChanges?.(start / 4 + offset)
         .map(change => ({...change, position: offset * 4 + change.position, bar: start / 4 + offset + 1})) ?? [])
       : null
+    const chordInput = chordStrip ?? (previewChordStrip && !options.part && options.chordStrip?.openFromMelody
+      ? options.chordStrip : null)
     const laneNotes = notation.laneNotes(start, laneBeats)
     const farthestStep = Math.max(0, ...laneNotes.map(({index}) => Math.abs(scoreStaffStep(staffMidi(index)) + clef.stepOffset - 6)))
     const lowNoteOffset = Math.max(0, ...laneNotes.map(({index}) => (3 - (scoreStaffStep(staffMidi(index)) + clef.stepOffset) / 2) * 9))
@@ -2190,11 +2217,11 @@ function renderStaff(referenceBar) {
           title:label,
           'data-chord-position':position,
           'aria-label':`${bar}小節目 ${beat + 1}拍目 ${label}`,
-        }, label)).concat(chordStrip ? Array.from({length:laneBeats / 4}, (_, offset) => {
+        }, label)).concat(chordInput ? Array.from({length:laneBeats / 4}, (_, offset) => {
           const bar = start / 4 + offset
-          const beatLength = chordStrip.beatLength(bar)
-          const target = chordStrip.target()
-          const beatCount = chordStrip.beats(bar)
+          const beatLength = chordInput.beatLength(bar)
+          const target = chordStrip?.target()
+          const beatCount = chordInput.beats(bar)
           return Array.from({length:beatCount}, (_, beat) => {
             const remaining = 4 - beat * beatLength
             const selected = !backingMode && target?.bar === bar && target.beat === beat
@@ -2203,12 +2230,21 @@ function renderStaff(referenceBar) {
               type:'button', class:['studio-chord-beat', {preview}],
               style:{left:`${(offset * 4 + beat * beatLength) * percent}%`, width:`${(beat === beatCount - 1 ? remaining : Math.min(beatLength, remaining)) * percent}%`},
               'aria-label':`${bar + 1}小節目 ${beat + 1}拍目にコードを入力`,
-              'aria-pressed':selected,
-              onContextmenu:(/** @type {MouseEvent} */ event)=>{
+              'aria-pressed':chordStrip ? selected : undefined,
+              onPointerdown:chordStrip ? undefined : (/** @type {PointerEvent} */ event)=>event.stopPropagation(),
+              onDblclick:chordStrip ? undefined : (/** @type {MouseEvent} */ event)=>{
+                event.stopPropagation()
+                chordInput.openFromMelody?.(bar,beat)
+              },
+              onContextmenu:chordStrip ?(/** @type {MouseEvent} */ event)=>{
                 event.preventDefault()
                 chordStrip.preview(bar,beat)
-              },
-              onClick:()=>{
+              } : undefined,
+              onClick:(/** @type {MouseEvent} */ event)=>{
+                if (!chordStrip) {
+                  if (event.detail === 0) chordInput.openFromMelody?.(bar,beat)
+                  return
+                }
                 chordStrip.setBackingMode(false)
                 chordStrip.select(bar,beat)
                 options.selectBar?.(bar, false, beat * beatLength)
@@ -2599,7 +2635,8 @@ const app = createApp({ render: () => [
   const gapLength = !insideNote && selected.value < 0 && cursor !== null && nextNote ? nextNote.beat - cursor : null
   const patterns = rhythmChoices(true, gapLength === null ? 0 : 1).filter(choice => {
     const values = String(choice.props?.['data-rhythm-values'] ?? '')
-    return values !== '0.75,0.125,0.125' && values !== '3,0.5,0.5'
+    return values !== '0.75,0.125,0.125' && values !== '3,0.5,0.5' &&
+      !(studioMelody && isOmittedMelodyPattern(Number(choice.key)))
   })
   const mixedTuplets = rhythmScale.value === 1 && gapLength === null ? [0, 1].map(tupletSegment => {
     const note = notes.value[selected.value]
@@ -2756,17 +2793,17 @@ const app = createApp({ render: () => [
           ]),
           h('div', {class:'arrange-step-row'}, [
             h('button', {type:'button', 'aria-label':`${label}休符`, title:isBass ? `${label}休符` : `${label}休符 (Z)`, 'aria-keyshortcuts':isBass ? undefined : 'Z',
-              disabled:!inputEnabled.value || stepCursor.value === null || stepCursor.value >= totalBeats(),
+              disabled:!(studioMelody && selected.value >= 0) && (!inputEnabled.value || stepCursor.value === null || stepCursor.value >= totalBeats()),
               onClick:()=>useDuration(Number(duration), true)}, restIcon(Number(duration))),
             isBass ? h('button', {type:'button', 'aria-label':'音を16分音符ぶん短くする', title:'音を16分音符ぶん短くする (Z)', 'aria-keyshortcuts':'Z', disabled:bassShorteningTarget().length === 0, onClick:shortenBassNote}, '←縮') : null,
-            h('button', {type:'button', 'aria-label':connectTarget() >= 0 ? '次の同じ音につなぐ' : '直前の音を伸ばす', title:connectTarget() >= 0 ? '次の同じ音につなぐ (X)' : '直前の音を選択した音価分伸ばす (X)', 'aria-keyshortcuts':'X', disabled:connectTarget() < 0 && !extensionTarget(), onClick:()=>connectTarget() >= 0 ? connectSelectedNote() : extendPreviousNote()}, connectTarget() >= 0 ? '→繋' : '→伸'),
+            h('button', {type:'button', 'aria-label':connectTarget() >= 0 ? '次の同じ音につなぐ' : '直前の音を伸ばす', title:connectTarget() >= 0 ? '次の同じ音につなぐ (X)' : '直前の音を選択した音価分伸ばす (X)', 'aria-keyshortcuts':'X', disabled:connectTarget() < 0 && !extensionTarget(), onClick:extendSelectedOrPrevious}, connectTarget() >= 0 ? '→繋' : '→伸'),
             !options.part && options.rhythmPalette ? h('button', {type:'button', class:'arrange-clear-page',
               'aria-label':'タイを解除', disabled:selected.value < 0 || !!notes.value[selected.value]?.tuplet ||
                 !(selected.value >= 0 && (validNotationSplit(notes.value[selected.value]) !== undefined ||
                   notes.value[selected.value]?.beat + notes.value[selected.value]?.length > (Math.floor(notes.value[selected.value]?.beat / 4) + 1) * 4)),
               onClick:untieSelectedNote}, 'タイを解除') : null,
             options.rhythmPalette ? null : rhythmChoices(),
-            isBacking ? null : h('button', {type:'button', class:'arrange-clear-page', 'aria-label':desktopPages?.ranges ? '表示中のシートのノートを消す' : '表示中のページのノートを消す', disabled:!notes.value.some(note => { const [start, end] = pageBounds(); return note.beat < end && note.beat + note.length > start }), onClick:clearPage}, 'シートを消す'),
+            isBacking || (studioMelody && desktopApi) ? null : h('button', {type:'button', class:'arrange-clear-page', 'aria-label':desktopPages?.ranges ? '表示中のシートのノートを消す' : '表示中のページのノートを消す', disabled:!notes.value.some(note => { const [start, end] = pageBounds(); return note.beat < end && note.beat + note.length > start }), onClick:clearPage}, 'シートを消す'),
             desktopPages?.ranges ? renderClearAllNotes() : null,
             !options.part && options.desktopPages ? h('button', {type:'button', class:'arrange-page-action', onClick:copyPage}, 'シートコピー') : null,
             !options.part && options.desktopPages ? h('button', {type:'button', class:'arrange-page-action', disabled:!copiedPage.value || pageBounds()[1] <= pageBounds()[0], onClick:pastePage}, 'ペースト') : null,
@@ -2822,12 +2859,12 @@ const app = createApp({ render: () => [
     isDrums || options.hideKeyboardControls ? null : h('button', {type:'button', class:'arrange-bar-toggle', 'aria-pressed':showNoteBars.value, onClick:()=>{ showNoteBars.value = !showNoteBars.value }}, 'バー'),
     desktopApi && desktopPages && !isAccompaniment ? h('button', {type:'button', class:'arrange-bar-toggle', 'aria-pressed':showStudioDegrees.value,
       onClick:()=>{ showStudioDegrees.value = !showStudioDegrees.value }}, '度数') : null,
-    isDrums ? null : h('div', {class:'part-mix arrange-record'}, [
+    isDrums || (studioMelody && desktopApi) ? null : h('div', {class:'part-mix arrange-record'}, [
       h('button', {type:'button', class:'mix-button', 'aria-label':partLabel + '入力', title:partLabel + '入力 (R)', 'aria-keyshortcuts':'R', 'aria-pressed':inputEnabled.value, onClick:()=>{ inputEnabled.value = !inputEnabled.value }}, [
         h('span', {'aria-hidden':'true'}, '●'), ' Rec',
       ]),
     ]),
-    isDrums ? null : h('button', {type:'button', class:'arrange-undo', disabled:history.value.length === 0, onClick:undo}, undoLabel()),
+    isDrums ? null : h('button', {type:'button', class:'arrange-undo', 'aria-keyshortcuts':'Meta+Z', disabled:history.value.length === 0, onClick:undo}, undoLabel()),
   ]),
   isBass ? h('div', {class:'arrange-bass-pads', role:'group', 'aria-label':'ベースの音を選ぶ'}, (() => {
     const beat = notes.value[selected.value]?.beat ?? stepCursor.value ?? playbackStart.value
@@ -2867,7 +2904,42 @@ const app = createApp({ render: () => [
 app.mount(host)
 
 const handleKey = (/** @type {KeyboardEvent} */ event) => {
-  if (!options.part && host.closest('[data-studio-chord-preview]')) return
+  if (!isDrums && options.empty && (event.code === 'KeyR' || event.key.toLowerCase() === 'r') &&
+      !event.defaultPrevented && !event.shiftKey && !event.repeat && !event.isComposing &&
+      !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('dialog[open]')) {
+    const target = event.target
+    const workspace = host.closest('main[data-mixer-layout="simple"]')
+    const editable = target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [contenteditable]'))
+    const activePart = !workspace || (workspace.getAttribute('data-mixer-part') ?? 'melody') === (options.part ?? 'melody')
+    const staffVisible = !host.hidden && !!host.getClientRects().length
+    const rollVisible = studioMelody && !!host.parentElement?.querySelector('.studio-piano-roll:not([hidden])')?.getClientRects().length
+    if (!editable && activePart && (staffVisible || rollVisible) && !host.closest('[data-studio-chord-preview]') &&
+        !workspace?.hasAttribute('data-studio-tone')) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      inputEnabled.value = !inputEnabled.value
+      return
+    }
+  }
+  if (!options.part && (host.hidden || host.closest('[data-studio-chord-preview]'))) return
+  if (studioMelody && event.metaKey && !event.ctrlKey && !event.altKey && !event.isComposing &&
+      (event.code === 'KeyZ' || event.code === 'KeyY') && !drag && !event.defaultPrevented &&
+      host.querySelector('.arrange-score')?.getClientRects().length && !document.querySelector('dialog[open]') &&
+      !(event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select, [contenteditable]')))) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (!event.repeat) {
+      if (event.shiftKey || event.code === 'KeyY') redo()
+      else {
+        undo()
+        void nextTick(() => {
+          const note = host.querySelector('.arrange-note[aria-pressed="true"]')
+          if (note instanceof HTMLElement) note.focus({preventScroll:true})
+        })
+      }
+    }
+    return
+  }
   if (!options.part && document.querySelector('main')?.getAttribute('data-workspace-view') === 'score') return
   const target = event.target
   const sharedBacking = options.sharedBackingPage?.() !== undefined
@@ -2891,15 +2963,6 @@ const handleKey = (/** @type {KeyboardEvent} */ event) => {
       if (event.code === 'KeyZ') undo()
       else redo()
     }
-    return
-  }
-  if (!isDrums && event.code === 'KeyR' && !event.shiftKey && options.empty && host.getClientRects().length > 0 &&
-      !event.repeat && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey &&
-      !document.querySelector('dialog[open]') &&
-      !(target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [contenteditable]')))) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-    inputEnabled.value = !inputEnabled.value
     return
   }
   if (event.metaKey && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.isComposing &&
@@ -2943,7 +3006,7 @@ const handleKey = (/** @type {KeyboardEvent} */ event) => {
   }
   const workspace = host.closest('main[data-mixer-layout="simple"]')
   const activePart = options.part ?? 'melody'
-  const recordingShortcut = inputEnabled.value && !isDrums &&
+  const recordingShortcut = (inputEnabled.value || (studioMelody && selected.value >= 0)) && !isDrums &&
     (event.code === 'KeyZ' || event.code === 'KeyX') &&
     workspace?.getAttribute('data-mixer-part') === activePart &&
     !workspace.hasAttribute('data-studio-tone') &&
@@ -2974,8 +3037,7 @@ const handleKey = (/** @type {KeyboardEvent} */ event) => {
     }
     if (!isDrums && event.code === 'KeyX') {
       event.preventDefault()
-      if (connectTarget() >= 0) connectSelectedNote()
-      else extendPreviousNote()
+      extendSelectedOrPrevious()
       return
     }
     const key = /^Key([A-Z])$/.exec(event.code)?.[1]
@@ -3033,6 +3095,7 @@ return {
     rhythmPreview.value = null
   },
   isRecordingEnabled() { return inputEnabled.value },
+  toggleRecording() { inputEnabled.value = !inputEnabled.value },
   /** @param {number} bar */
   showBar(bar) { if(isDrums) selectDrumBar(bar); else scorePage.value = pageForBeat(bar * 4) },
   visibleBar() { return pageBounds()[0] / 4 },
@@ -3250,6 +3313,46 @@ return {
     })
     return isAccompaniment ? result.sort((a,b) => a.beat - b.beat) : result
   },
+  /** @param {number|undefined} index @param {{beat:number,length:number,midi:number}|null} edit */
+  editPianoRollNote(index, edit) {
+    const note = index === undefined ? undefined : notes.value[index]
+    if (!edit && !note) return
+    if (edit && (edit.midi < minMidi || edit.midi > maxMidi || edit.beat < -4 ||
+      edit.length <= 0 || edit.beat + edit.length > totalBeats())) return
+    if (index !== undefined) selectNote(index)
+    remember()
+    if (!edit && index !== undefined) notes.value.splice(index, 1)
+    else if (edit && note) {
+      if (note.midi !== edit.midi) setFixedPitch(note, edit.midi)
+      note.beat = edit.beat
+      note.length = edit.length
+    } else if (edit) notes.value.push(edit)
+    notes.value.sort((a, b) => a.beat - b.beat)
+    selectNote(-1)
+  },
+  clearPage,
+  canClearPage,
+  undoPianoRollEdit(redoEdit = false) {
+    if (redoEdit) redo()
+    else undo()
+  },
+  /** @param {number} index @param {'z'|'x'} key */
+  editSelectedRollNote(index, key) {
+    if (!notes.value[index]) return
+    selectNote(index)
+    stepCursor.value = null
+    if (key === 'z') useDuration(notes.value[index].length, true)
+    else extendSelectedOrPrevious()
+  },
+  selectedNoteIndex() { return selected.value },
+  /** @param {number} index */
+  previousNotePitch(index) {
+    const note = notes.value[index]
+    const previous = note && previousPitchedNote(note.beat)
+    return previous ? soundingMidi(previous) : undefined
+  },
+  pitchRange() { return {min:minMidi, max:maxMidi} },
+  playbackPosition() { return position.value },
   getNotes(expandTuplets = false) {
     const result = (expandTuplets ? notes.value.flatMap(soundingEvents) : notes.value).map(note => ({beat:note.beat, duration:note.length, midi:soundingMidi(note), velocity:.8, ...(note.role ? {role:note.role} : {}), ...(note.backingTechnique ? {backingTechnique:note.backingTechnique} : {}), ...(note.unpitched ? {unpitched:true} : {}), ...(!expandTuplets && note.notationSplit !== undefined && note.notationSplit < note.length ? {notationSplit:note.notationSplit} : {}), ...(note.tuplet ? {tuplet:note.tuplet, ...(note.tupletRest !== undefined ? {tupletRest:note.tupletRest} : {}), ...(!expandTuplets && note.tupletPitches ? {tupletPitches:[...note.tupletPitches]} : {})} : {})}))
     return isAccompaniment ? result.sort((a,b) => a.beat - b.beat) : result

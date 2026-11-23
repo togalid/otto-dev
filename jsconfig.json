@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["dist/*.js", "experiments/ui-catalog.js"]
+  "include": ["dist/*.js", "experiments/ui-catalog.js", "experiments/composition-lab.js", "experiments/genre-research.js"]
 }

@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="../dist/style.css">
   <link rel="stylesheet" href="../dist/skins.css?v=3">
   <link rel="stylesheet" href="./ui-catalog.css?v=3">
+  <link rel="stylesheet" href="./rhythm-palette.css?tray=2">
+
+  <link rel="stylesheet" href="../dist/piano-roll.css">
 </head>
 <body data-app-mode="free">
   <main class="catalog">
@@ -33,12 +36,26 @@
       <a href="#dropdowns">プルダウン・上下送り</a>
       <a href="#midi">MIDI接続</a>
       <a href="#voice">音色選択</a>
+      <a href="#piano-roll">ピアノロール</a>
+      <a href="#rhythm-palette">音価パレット</a>
+
       <h2>組み合わせ</h2>
       <a href="#mock">仮組み</a>
       <a href="#rehearsal">試奏パネル</a>
       <a href="#tutorial-choice">チュートリアルのコース選択</a>
     </nav>
     <div class="catalog-content">
+    <article id="piano-roll" class="catalog-card" data-catalog-page>
+      <h3>ピアノロール</h3>
+      <div id="catalog-piano-roll"></div>
+    </article>
+    <article id="rhythm-palette" class="catalog-card" data-catalog-page>
+      <h3>音価パレット</h3>
+      <div id="catalog-motif-tray"></div>
+      <div id="catalog-rhythm-palette"></div>
+      <p id="catalog-rhythm-result" role="status"></p>
+    </article>
+
     <section id="foundations" class="catalog-group">
       <h2>外観ルール</h2>
       <article id="colors" class="catalog-card" data-catalog-page>
@@ -195,6 +212,6 @@
       <option value="piano">ピアノ風</option>
     </select>
   </template>
-  <script type="module" src="./ui-catalog.js?v=3"></script>
+  <script type="module" src="./ui-catalog.js?v=4"></script>
 </body>
 </html>

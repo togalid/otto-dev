@@ -172,13 +172,14 @@ test('moving a sheet preserves part events, timing, extensions and technique lin
  assert.deepEqual(score.barSettings[5],{bpm:126,sectionLabel:'Verse'})
 })
 
-test('adding a sheet copies the selected settings, and edge inserts resize the specified owner', async () => {
+test('adding a sheet inherits style, and edge inserts resize the specified owner', async () => {
  const {appendStudioSongSheet,editStudioSongBars}=await import('../dist/studio-bar-edit.js')
  const added=JSON.parse(appendStudioSongSheet(sheetSong(),1,'C',{bpm:110,meter:'6/8',key:2}))
  const score=JSON.parse(added.arrangement)
  const sheet=score.sections.at(-1)
  assert.deepEqual([sheet.name,sheet.startBar,sheet.endBar,sheet.bpm],['C',8,16,110])
- assert.deepEqual(sheet.partSettings,{'bass-pattern':'off'})
+ assert.equal(sheet.partSettings,undefined)
+ assert.equal(sheet.style,undefined)
  assert.equal(sheet.performance,undefined)
  assert.deepEqual(score.barSettings[8],{key:2,meter:'6/8'})
  assert.ok(score.slots.slice(8).every(chord=>chord==='C'))

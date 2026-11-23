@@ -6868,3 +6868,35 @@ body[data-app-mode='free'] main[data-mixer-layout='simple'] .groove .mixer-layou
     display:none;
   }
 }
+
+.studio-shortcut-tooltip:not([hidden]) {
+  position: fixed;
+  z-index: 200;
+  max-width: calc(100vw - 8px);
+  pointer-events: none;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--oto-display);
+  color: var(--oto-display-ink);
+  box-shadow: var(--oto-raised);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.studio-electric-bass-settings {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 7px;
+  background: var(--oto-case-low);
+}
+.studio-electric-bass-settings label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.studio-electric-bass-settings input { accent-color: var(--oto-accent); }

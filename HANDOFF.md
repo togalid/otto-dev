@@ -1,6 +1,6 @@
 # oto 開発引き継ぎ
 
-更新日 2026-11-21。このファイルは引き継ぎ時点の案内です。作業開始時には実装とGitの状態も確認し、変更したらこの内容を更新してください。
+更新日 2026-11-24。このファイルは引き継ぎ時点の案内です。作業開始時には実装とGitの状態も確認し、変更したらこの内容を更新してください。
 
 ## 最初に読むもの
 
@@ -12,25 +12,27 @@ READMEのチュートリアルの節には、現在の画面分けや交代の�
 
 ## 起動・検証
 
-Node.js 22以降。`sound-playground` で `npm run dev` を実行し、`http://localhost:4175/` を開く。サーバー停止中は接続できない。ローカル開発中の画面とレッスンはセッションストレージに保存され、リロード時に復元する。
+Node.js 22以降。Webチュートリアルは `npm run dev` で起動し、`http://localhost:4175/` を開く。この環境で監視起動が `EMFILE` になる場合は `node server.mjs` で起動できる。Studioは `npm run desktop:dev` で起動する。公開Web版は `npm run build:web` が生成する `web-dist/` を配信する。部品カタログの起動と新画面の進め方は `docs/UI_WORKFLOW.md` を参照。
 
 `dist/` は生成物ではなく編集対象のソース。影響箇所の `node --test tests/<対象>.test.mjs`、統合時は `npm run typecheck` と `npm test` を実行する。UI・音声の変更はブラウザーで実際の操作を確認し、未確認は明記する。実際のユーザーデータをテストで変更しない。
 
 ## 現在の方向性
 
-- 譜面編集はスタジオに統合済み。ライブは現在、既存の曲セッションを開く。ライブ専用画面への発展は今後の項目。
-- 更新前の `main` の HEAD は `9a265d3`「ドラム,ベースパート以外はほぼ完成」。ローカルの `origin/main` 参照と一致していた。シート導入と文書更新は作業ツリーにある。
+- 開発の基準はローカルの OttoStudio。公開Webの対象はチュートリアル。専用のWeb入口と配信ビルドがあり、旧ライブ画面の削除はコミット済み。
+- 独立リポジトリのブランチは `main`、HEADは `69758f4`「レイアウト拡張+デザインシステム作成」。未コミット差分はStudioの編集UI・演奏処理・音源、部品カタログ、作曲の実験室とジャンル研究、関連テストと文書にまたがる。旧ループ試作とFaust/STKピアノの削除も作業ツリーにある。着手時に対象の差分を確認する。
 - OttoStudio はメロディ・コード・ベース・バッキング・ドラムの譜面範囲をシートとして共有する。新規ソングは8小節のシート「A」。左端の一覧で切り替え、設定を引き継いで追加、ドラッグで並べ替え、前後の小節を増減できる。コード画面にはバッキングのリズムと編集操作が統合されている。
 - デスクトップ版の「ソング → MIDI 書き出し」は、既存の再生スケジューラーを使ってパート別のノートを取得し、範囲を切り出す。保存ダイアログとファイル書き込みはTauriが担当する。macOSの開発起動は `npm run desktop:dev`。
-- 「スタジオ → ループ試作」には2〜4小節の再生、VOICEVOX／UTAUの歌唱、PhysiGuitarのベース音色がある。Studio本体にもPhysiGuitarの音色調整があり、設定はソングJSONに入る。Faust/STKのピアノ音源も追加されている。
+- Studioのメロディ画面は五線譜とピアノロールでシート・音符・編集履歴を共有する。ピアノロールは `dist/piano-roll.js`、譜面側の連携は `dist/melody-arrange.js`。
+- 作曲の実験室は `experiments/composition-lab.html`、ジャンル研究は `experiments/genre-research.html`。ジャンルの試聴から案Dへの連携は `experiments/genre-samples.js` が担当する。確認手順は `docs/ARCHITECTURE.md` と `docs/UI_WORKFLOW.md` を参照。
+- StudioのPhysiGuitarの音色調整はソングJSONに保存される。
 - ドラム・ベースの残作業の詳細や優先順位は未確定。該当パートの編集と再生を確認し、ユーザーの次の依頼に沿って着手する。
 
 ## チュートリアルの引き継ぎ事項
 
-以下は従来の引き継ぎにある仕様と調整事項。今回の実機確認は未実施。
+コース選択の表示を確認済み。個別レッスンの記述は従来の引き継ぎに基づく。
 
 - 最初の選択画面は音楽ゲームらしい親しみやすい見た目。スマホ対応を大切にし、既存のMilk UI／スキンを維持する。
-- チュートリアル選択は「メロディ編・基礎」（No.1〜7）、「メロディ編・応用」、「アドリブ編」（従来No.8〜10）、「ドラム編」。ベース・コード編は準備中。選択画面に階層を増やさない。
+- 現行のWeb入口には「メロディ編 1」「メロディ編 2」「ビート編」「作曲編」が並ぶ。ベース編とコード編は準備中。コース定義は `dist/tutorial-course-menu.js`、入口は `dist/tutorial-web.html` と `dist/tutorial-web.js`。
 - 応用編は No.1「ちょうちょう」、No.2「歓喜の歌」、No.3「メリーさんのひつじ」、No.4「ハッピー・バースデー」、No.5「春の小川」、No.6「さくら さくら」、No.7「グリーンスリーブス」。「聖者の行進」と「ふるさと」は収録から除外。Ottoと交代で弾く8小節の練習譜で、ナビゲーションは2段（ト音記号なし）。鍵盤はスマホ縦画面で1オクターブ、横画面で2オクターブ。
 - No.5以降は2小節ずつOttoと交代する構成。No.6・7の伴奏は FM7 → G → Em7 → Am7 → Dm7 → G → C → CM7、各1小節。No.6・7はスライド、No.7の音符は4つずつの連桁。
 - アドリブ編No.8は音を自由に選ぶ練習。五線譜や音名で指定せず、タイミングと長さをバーで示す。白鍵から選べる説明を表示する。
@@ -43,7 +45,6 @@ Node.js 22以降。`sound-playground` で `npm run dev` を実行し、`http://l
 - `dist/melody-arrange.js`、`dist/app.js`、`dist/progression.js`: スタジオの譜面編集、アプリ連携、再生。対応テストは `tests/melody-arrange.test.mjs`、`tests/progression.test.mjs`。
 - `dist/score-pad.js` はコード入力、`dist/song-score.js` は旧譜面からシートへの移行、`dist/studio-bar-edit.js` は小節・シート編集を担当。小節メニューは `dist/studio-page-menu.js`。
 - `dist/studio-midi.js`、`src-tauri/src/studio.rs` はMIDI生成とネイティブ保存を担当。対応テストは `tests/studio-midi.test.mjs`。
-- `dist/studio-loop-view.js`、`dist/studio-loop-player.js`、`dist/studio-loop-singing.js` はループ試作の画面・再生・歌唱を担当。音源は `dist/physiguitar-bass.js` と `dist/faust-stk-piano.js`。
 - `dist/melody-view.js`: モード・チュートリアル選択画面と遷移。
 - `dist/tutorial.js`: レッスンデータ、演奏・伴奏スケジュール、判定。
 - `dist/tutorial-view.js`: メロディのチュートリアル画面、入力、ナビ表示。
@@ -53,5 +54,5 @@ Node.js 22以降。`sound-playground` で `npm run dev` を実行し、`http://l
 
 ## 直近の状態・注意
 
-- 2026-11-21にGitの状態と最新コミットの変更範囲、起動手順、設計文書、関連コードを照合した。
+- 2026-11-24にGitの状態、起動手順、関連コードを確認した。監視起動で `EMFILE` が発生したため、`node server.mjs` で起動し、CodexのインアプリブラウザーでWebチュートリアルのコース選択画面を確認した。型チェック、テスト、個別レッスンの操作・音声、作曲の実験室、Tauriとスマホ実機での動作確認は未実施。
 - シート導入時は型チェック、テスト、Chromeでのシート切り替え・追加・小節増減・ドラッグによる並べ替えを確認した。Tauri実機での編集・保存とスマホ実機での操作は未確認。保存操作の検証には一時データを使う。

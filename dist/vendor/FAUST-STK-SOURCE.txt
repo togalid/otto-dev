@@ -1,8 +1,0 @@
-Faust/STK WaveGuide Commuted Piano by Romain Michon, revised by David Braun.
-Source: https://github.com/grame-cncm/faust/blob/master-dev/examples/physicalModeling/faust-stk/piano1.dsp
-The original DSP text is included as faust-stk-piano.dsp.
-Compiler: @grame/faustwasm 0.21.1 (Faust 2.90.19).
-Build: faust2wasm-ts faust-stk-piano.dsp out -no-template
-Copy out/dsp-module.wasm and out/dsp-meta.json to the respective vendor files.
-Metadata lists the authors and licenses of the linked standard-library DSP.
-Compiler is build-time only.

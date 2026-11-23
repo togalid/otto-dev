@@ -265,7 +265,15 @@ export function reorderStudioSongSheets(json, from, to, keys, baseKey = 0, timin
   if (!Number.isInteger(from) || !Number.isInteger(to) || !sections[from] || !sections[to]) throw new Error('シートが見つかりません。')
   if (from === to) return json
   const count = sections[0].barCount
+  const primary = sections[0]
   sections.splice(to, 0, sections.splice(from, 1)[0])
+  const first = sections[0]
+  if (!first.style && primary.style) {
+    first.style = primary.style
+    first.partSettings = {...primary.partSettings, ...first.partSettings}
+    first.useStylePatterns ??= primary.useStylePatterns
+    first.bpm ??= primary.bpm
+  }
   /** @type {number[]} */
   const oldBarAt = []
   for (const section of sections) {
@@ -299,7 +307,7 @@ export function reorderStudioSongSheets(json, from, to, keys, baseKey = 0, timin
   return JSON.stringify(song)
 }
 
-/** Append an eight-bar sheet with the selected sheet's musical settings.
+/** Append an eight-bar sheet that inherits the first sheet’s style.
  * @param {string} json @param {number} sourceIndex @param {string} name
  * @param {{bpm?:number,meter?:number|string,key?:number}} [settings]
  */
@@ -312,8 +320,8 @@ export function appendStudioSongSheet(json, sourceIndex, name, settings = {}) {
   if (!source) throw new Error('シートが見つかりません。')
   const assignments = score.studioAccompaniment?.drumAssignments
   if (score.slots.length + 8 > 1024 || assignments?.length > start && assignments.length + 8 > 1000) throw new Error('これ以上シートを追加できません。')
-  const {performance: _performance, ...copy} = source
-  const {bpm = copy.bpm ?? 120, meter = copy.meter ?? score.beatsPerBar ?? 4, key = copy.key ?? 0} = settings
+  const {performance: _performance, style: _style, partSettings: _parts, useStylePatterns: _patterns, bpm: _bpm, ...copy} = source
+  const {bpm, meter = copy.meter ?? score.beatsPerBar ?? 4, key = copy.key ?? 0} = settings
   const addedSlots = Array(8).fill('C')
   score.slots.splice(start, 0, ...addedSlots)
   score.beatSlots.splice(start, 0, ...addedSlots.map(() => Array(4).fill(null)))
@@ -329,7 +337,7 @@ export function appendStudioSongSheet(json, sourceIndex, name, settings = {}) {
   }))
   const sectionMeter = [3,4,5].includes(Number(meter)) && typeof meter === 'number' ? meter : 4
   score.barSettings[start] = {key, ...(meter === sectionMeter ? {} : {meter})}
-  score.sections.push({...copy, name, startBar:start, endBar:count, advance:false, key, bpm, meter:sectionMeter})
+  score.sections.push({...copy, name, startBar:start, endBar:count, advance:false, key, ...(bpm === undefined ? {} : {bpm}), meter:sectionMeter})
   for (const [owner, field] of [[song, 'melody'], [song, 'bass'], [score.studioAccompaniment, 'backing'], [score.studioAccompaniment, 'drums']]) {
     if (owner?.[field]) owner[field] = editBarNotes(owner[field], start, 'insert').map(note =>
       note.beat >= (start + 1) * 4 ? {...note, beat:note.beat + 28} : note)

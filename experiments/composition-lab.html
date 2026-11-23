@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja" data-skin="milk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otto 作曲の実験室</title>
+  <link rel="stylesheet" href="../dist/style.css">
+  <link rel="stylesheet" href="../dist/skins.css">
+  <link rel="stylesheet" href="./ui-catalog.css">
+  <link rel="stylesheet" href="./composition-lab.css">
+  <link rel="stylesheet" href="./rhythm-palette.css?tray=2">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "../dist/audio.js": "../dist/audio.js?labVoices=1",
+        "../dist/timbres.js": "../dist/timbres.js?labVoices=1",
+        "./lab-style-sample.js": "./lab-style-sample.js?score=5"
+      }
+    }
+  </script>
+  <script type="module" src="./composition-lab.js?style=14"></script>
+  <link rel="stylesheet" href="../dist/piano-roll.css">
+</head>
+<body data-app-mode="free">
+  <main class="catalog">
+    <header class="catalog-header">
+      <h1>Otto 作曲の実験室</h1>
+      <nav class="catalog-row" aria-label="実験室の関連ページ">
+        <a href="./genre-research.html">ジャンル研究</a>
+        <a href="./ui-catalog.html#mock">部品カタログ</a>
+      </nav>
+    </header>
+    <fieldset class="segmented-control lab-ideas">
+      <legend class="sr-only">試すアイデア</legend>
+      <label><input type="radio" name="idea" value="idea-a" checked><span>案 A</span></label>
+      <label><input type="radio" name="idea" value="idea-b"><span>案 B</span></label>
+      <label><input type="radio" name="idea" value="idea-c"><span>案 C</span></label>
+      <label><input type="radio" name="idea" value="idea-d"><span>案 D</span></label>
+    </fieldset>
+    <section id="idea-a" class="catalog-card lab-workspace" aria-label="案 A"></section>
+    <section id="idea-b" class="catalog-card lab-workspace" aria-label="案 B" hidden></section>
+    <section id="idea-c" class="catalog-card lab-workspace" aria-label="案 C" hidden></section>
+    <section id="idea-d" class="catalog-card lab-workspace" aria-label="案 D" hidden></section>
+  </main>
+</body>
+</html>

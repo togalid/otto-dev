@@ -450,7 +450,7 @@ export function mountQuickMixer({
         h('polyline',{points:lfoPoints,class:'synth-filter-line'}),
         bass.lfo.depth > 0 ? h('line',{x1:lfoPhase.value*120,x2:lfoPhase.value*120,y1:8,y2:117,class:'synth-amp-playhead','aria-hidden':'true'}) : null
       ])
-      const electricPanel = electric ? h('div',{class:'studio-loop-detail'},[
+      const electricPanel = electric ? h('div',{class:'studio-electric-bass-settings'},[
         h('label',{},['明るさ',h('input',{type:'range',min:0,max:1,step:.01,value:electric.brightness,
           onInput:(/** @type {Event} */ event)=>{
             electric.brightness = (/** @type {HTMLInputElement} */ (event.target)).valueAsNumber

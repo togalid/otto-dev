@@ -4,7 +4,7 @@ import { customChord, scaleIntervals } from './chord-harmony.js'
 
 /** Pad dock bridges the standalone audition surface and the score editor.
  * @param {{key:(bar:number)=>number, notation:()=>string, section:()=>number, bars:()=>number, beats:(bar?:number)=>number,
- * keyboardEnabled?:()=>boolean, beatLength?:(bar:number)=>number, sidebar?:boolean, label?:(bar:number,id:string)=>string, reveal?:(bar:number)=>void, play:(bar:number)=>void, preview:(bar:number,beat:number,id:string)=>void, read:(bar:number,beat:number)=>string|null, write:(bar:number,beat:number,id:string|null)=>void, onRestore?:(bar:number,beat:number)=>void, onChordChange?:(before:(string|null)[][],after:(string|null)[][])=>unknown, undoChordChange?:(token:unknown)=>void, pages?:()=>{start:number,end:number}[], onTarget?:(target:{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null}|null)=>void}} actions */
+ * frameUrl?:string, keyboardMoveAcrossBars?:boolean, beforeKeyboardMove?:()=>void, onKeyboardMove?:(bar:number,beat:number)=>void, keyboardEnabled?:()=>boolean, beatLength?:(bar:number)=>number, sidebar?:boolean, label?:(bar:number,id:string)=>string, reveal?:(bar:number)=>void, play:(bar:number)=>void, preview:(bar:number,beat:number,id:string)=>void, read:(bar:number,beat:number)=>string|null, write:(bar:number,beat:number,id:string|null)=>void, onRestore?:(bar:number,beat:number)=>void, onChordChange?:(before:(string|null)[][],after:(string|null)[][])=>unknown, undoChordChange?:(token:unknown)=>void, pages?:()=>{start:number,end:number}[], onTarget?:(target:{bar:number,beat:number,cells:{bar:number,beat:number}[],label:string|null}|null)=>void}} actions */
 export function mountScorePad(actions) {
  const dock=document.createElement('section')
  dock.className='score-pad-dock';dock.hidden=true;dock.setAttribute('aria-label','コードPad入力')
@@ -12,7 +12,7 @@ export function mountScorePad(actions) {
  const tools=sidebar
   ? `<fieldset class="segmented-control arrange-rhythm-scale" aria-label="コード入力の長さ">${rhythmScaleChoices.map(([value,label])=>`<label><input type="radio" name="pad-interval" value="${value}"${value===4?' checked':''}><span>${label}</span></label>`).join('')}</fieldset><button type="button" class="pad-notation" aria-label="コードの表示形式を切り替え"></button>`
   : '<div class="style-stepper pad-navigation" role="group" aria-label="入力位置を移動"><button type="button" class="prev" aria-label="前の入力位置">←</button><button type="button" class="next" aria-label="次の入力位置">→</button></div><label class="oto-checkbox"><input type="checkbox" checked> <span>順に入力</span></label><fieldset class="segmented-control pad-interval" aria-label="Pad入力の間隔"><label><input type="radio" name="pad-interval" value="2" checked><span>2拍</span></label><label><input type="radio" name="pad-interval" value="1"><span>1拍</span></label></fieldset><button type="button" class="close">閉じる</button>'
- dock.innerHTML=`<div class="score-pad-tools">${tools}</div><span class="score-pad-announcement" role="status" aria-live="polite"></span><iframe title="コード入力Pad" src="./chord-pad.html?embedded=1${sidebar?'&palette=1':''}"></iframe>`
+ dock.innerHTML=`<div class="score-pad-tools">${tools}</div><span class="score-pad-announcement" role="status" aria-live="polite"></span><iframe title="コード入力Pad" src="${actions.frameUrl ?? './chord-pad.html'}?embedded=1${sidebar?'&palette=1':''}${actions.frameUrl?'&lab=1':''}"></iframe>`
  if(sidebar){
   const layout=document.createElement('div')
   layout.className='studio-chord-layout'
@@ -184,7 +184,7 @@ export function mountScorePad(actions) {
  }
  deleteButton.addEventListener('click', deleteChord)
  document.addEventListener('keydown', event => {
-  if (!document.querySelector('[data-studio-chord-preview]')) return
+  if (!document.querySelector('[data-studio-chord-preview]') || (actions.frameUrl && dock.hidden)) return
   if (!event.defaultPrevented && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.code === 'KeyZ') {event.preventDefault(); undoChord(); return}
   if (event.key !== 'Delete' && event.key !== 'Backspace') return
   if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input, textarea, select'))) return
@@ -290,6 +290,7 @@ export function mountScorePad(actions) {
    return
   }
   if (event.key === 'Tab' || (event.key === ',' && !event.shiftKey)) {
+   actions.beforeKeyboardMove?.()
    if (event.key === 'Tab') flushKeyboardPreview()
    else cancelKeyboardPreview()
    event.preventDefault()
@@ -302,10 +303,11 @@ export function mountScorePad(actions) {
    while (remaining > 0 && (direction < 0 ? barStart(bar)+beat > 0 : barStart(bar)+beat < totalBeats()-1)) {
     if (direction > 0) remaining -= actions.beatLength?.(bar) ?? 1
     seek(barStart(bar)+beat+direction)
-    if (direction > 0 && bar !== startingBar) break
+    if (direction > 0 && bar !== startingBar && !actions.keyboardMoveAcrossBars) break
     if (direction < 0) remaining -= actions.beatLength?.(bar) ?? 1
    }
    revealTarget()
+   actions.onKeyboardMove?.(bar, beat)
    return
   }
   if (event.key === 'Enter' && !event.shiftKey) {
@@ -509,6 +511,24 @@ export function mountScorePad(actions) {
   if(!sidebar)cell.scrollIntoView({block:'center',behavior:'smooth'})
  },true)
  return {
+  close() { if (!dock.hidden) close() },
+  position() { return `${section}:${bar}:${beat}` },
+  acceptsMidiChord() {
+   return !!actions.keyboardEnabled?.() && keyboardActive && !dock.hidden &&
+     section === actions.section() && bar < actions.bars() && beat < actions.beats(bar)
+  },
+  /** @param {string} id */
+  applyMidiChord(id) {
+   if (!this.acceptsMidiChord()) return false
+   cancelKeyboardPreview()
+   flushHistory()
+   typedChord = ''
+   recordChange(()=>actions.write(bar,beat,id))
+   keyboardHistoryStart = history.length
+   revealTarget()
+   actions.preview(bar,beat,id)
+   return true
+  },
   historyToken() { return history.at(-1) ?? null },
   /** @param {ReturnType<typeof snapshot>} state */
   matchesSnapshot(state) { return JSON.stringify(snapshot()) === JSON.stringify(state) },

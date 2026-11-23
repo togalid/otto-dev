@@ -324,13 +324,25 @@ export class Progression {
   nextTime = 0
   scheduledTempo = { bpm: 0, time: 0 }
 
+  /** @param {number} section */
+  styleForSection(section) {
+    return this.sections[section].style ?? (this.songMode ? this.sections[0].style : undefined)
+  }
+
+  /** @param {number} section */
+  stylePatternsForSection(section) {
+    const score = this.sections[section]
+    return score.useStylePatterns ?? (this.songMode && !score.style && this.sections[0].useStylePatterns === true)
+  }
+
   /** @param {number} bar */
   bpmForBar(bar) {
     const override = this.songMode ? this.inheritedBarSetting(bar, 'bpm') : undefined
     if (override !== undefined) return override
     if (this.referenceBpm !== null) return this.referenceBpm
     if (!this.songMode) return this.bpm
-    return this.sections[this.songSectionAt(bar)].bpm ?? (this.running ? this.songBpm : this.bpm)
+    const section = this.sections[this.songSectionAt(bar)]
+    return section.bpm ?? (!section.style && this.sections[0].style ? this.sections[0].bpm : undefined) ?? (this.running ? this.songBpm : this.bpm)
   }
   /** @type {ReturnType<typeof setInterval> | undefined} */
   timer
@@ -663,7 +675,7 @@ export class Progression {
       const hasWrittenBacking = backingScore?.some(note =>
         note.beat < gridEnd && note.beat + note.duration > this.nextStep * 4
       )
-      const recordedBacking = (score.useStylePatterns || (score.partSettings?.['chord-backing'] && this.backing !== 'whole')) && !hasWrittenBacking ? undefined : backingScore
+      const recordedBacking = (this.stylePatternsForSection(section) || (score.partSettings?.['chord-backing'] && this.backing !== 'whole')) && !hasWrittenBacking ? undefined : backingScore
       if (recordedBacking && hasWrittenBacking) {
         if (chordMode !== 'manual') this.scheduleStudioAccompaniment(gridLength === 2 ? recordedBacking.map(note => ({...note, duration:Math.min(note.duration, Math.max(0, gridEnd - note.beat))})) : recordedBacking, gridStart, gridEnd, duration / gridLength, false, beat => chordAt((beat - this.nextStep * 4) * this.beatsPerBar / gridLength).notes)
       } else if (recordedBacking !== undefined) {
@@ -694,7 +706,7 @@ export class Progression {
             if (this.songMode && this.barSettings[bar]?.skip) break
             if (recordedBacking.some(note => note.beat < (bar + 1) * 4 && note.beat + note.duration > bar * 4)) break
             const followingSection = this.songMode ? this.songSectionAt(bar) : section
-            if (followingSection !== section && this.sections[followingSection].useStylePatterns) break
+            if (followingSection !== section && this.stylePatternsForSection(followingSection)) break
             const following = this.sections[followingSection].slots[bar]
             if (this.notesForBar(following, bar, 0, followingSection).join(',') !== signature) break
             position = 0
@@ -715,7 +727,7 @@ export class Progression {
             chordWeights(event.notes, event.chord, barKey), event.chord)
         }
       }
-      this.scheduleStudioMelody(score.style ?? this.genre, startBeat, duration)
+      this.scheduleStudioMelody(this.styleForSection(section) ?? this.genre, startBeat, duration)
       if (this.melody && this.melodyPattern) {
         for (const change of changes) {
           const end = nextChange(change.beat)
@@ -738,10 +750,10 @@ export class Progression {
       }
       const drumScore = this.studioDrums()
       const barStart = this.nextStep * 4
-      const drumNotes = score.useStylePatterns ? drumScore?.filter(note=>note.beat >= barStart && note.beat < barStart + 4) : undefined
+      const drumNotes = this.stylePatternsForSection(section) ? drumScore?.filter(note=>note.beat >= barStart && note.beat < barStart + 4) : undefined
       const defaultDrums = drumNotes?.length === 4 && drumNotes.every((note,index)=>
         note.midi === 0 && note.beat === barStart + index && note.duration === .25)
-      const recordedDrums = score.useStylePatterns && (!drumNotes?.length || defaultDrums) ? undefined : drumScore
+      const recordedDrums = this.stylePatternsForSection(section) && (!drumNotes?.length || defaultDrums) ? undefined : drumScore
       if (recordedDrums !== undefined) {
         if (drums) {
           const shortBar = this.meterSignatureForBar(this.nextStep) === 2
@@ -785,7 +797,7 @@ export class Progression {
         }
       }
       const bassScore = this.studioBass()
-      const editedBass = (score.useStylePatterns || (score.partSettings?.['bass-pattern'] && bassPattern !== 'off')) && !bassScore?.some(note=>note.beat < barStart + 4 && note.beat + note.duration > barStart)
+      const editedBass = (this.stylePatternsForSection(section) || (score.partSettings?.['bass-pattern'] && bassPattern !== 'off')) && !bassScore?.some(note=>note.beat < barStart + 4 && note.beat + note.duration > barStart)
         ? undefined : bassScore
       if (editedBass !== undefined) {
         this.scheduleStudioBass(editedBass, startBeat, duration)

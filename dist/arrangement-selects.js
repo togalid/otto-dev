@@ -20,6 +20,16 @@ function mountArrows(prefix, index, length, step, label = 'コード進行') {
   }).mount(host)
 }
 
+/** @param {HTMLSelectElement} host @param {() => string} selected */
+export function mountStudioStyleOptions(host, selected) {
+  const groups = [...new Set(genres.map(item => item.group))]
+  createApp({render: () => groups.map(name => h('optgroup', {key:name, label:name},
+    genres.filter(item => item.group === name).map(item =>
+      h('option', {key:item.id, value:item.id, selected:item.id === selected()}, item.label),
+    ),
+  ))}).mount(host)
+}
+
 export function mountStyleChoices() {
   const group = select('genre-group')
   const style = select('genre')
@@ -34,11 +44,7 @@ export function mountStyleChoices() {
     h('option', {key: item.id, value: item.id, selected: item.id === selected.value}, item.label),
   )}).mount(style)
   if (studioStyle) {
-    createApp({render: () => groups.map(name => h('optgroup', {key:name, label:name},
-      ordered.filter(item => item.group === name).map(item =>
-        h('option', {key:item.id, value:item.id, selected:item.id === selected.value}, item.label),
-      ),
-    ))}).mount(studioStyle)
+    mountStudioStyleOptions(studioStyle, () => selected.value)
     studioStyle.addEventListener('change', () => { void choose(studioStyle.value) })
     const index = () => ordered.findIndex(item => item.id === selected.value)
     mountArrows('studio-style', index, ordered.length, direction => {

@@ -58,7 +58,10 @@ assign('pop', `vocal_piano pop magic_prism scene_paper scene_prism novel_keys id
 // Each style keeps its rhythmic family but gets its own sequence of pickups.
 // The catalogue index supplies seven independent, stable rhythmic choices.
 const stableStyleOrder = Object.keys(assignments).filter(id => id !== 'otto-live').sort()
-stableStyleOrder.push('otto-live')
+// Append starter profiles so existing styles keep their rhythmic variations.
+assign('guitar', 'studio_indie')
+assign('groove', 'studio_soul')
+stableStyleOrder.push('otto-live', 'studio_indie', 'studio_soul')
 stableStyleOrder.forEach((id, index) => {
   const base = assignments[id]
   const notes = base.invitation.map((note, i) => {

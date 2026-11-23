@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja" data-skin="milk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ジャンル研究 · Otto 作曲の実験室</title>
+  <link rel="stylesheet" href="../dist/style.css">
+  <link rel="stylesheet" href="../dist/skins.css">
+  <link rel="stylesheet" href="./ui-catalog.css">
+  <link rel="stylesheet" href="./genre-research.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "../dist/audio.js": "../dist/audio.js?labVoices=1",
+        "../dist/timbres.js": "../dist/timbres.js?labVoices=1",
+        "./genre-samples.js": "./genre-samples.js?score=7",
+        "./research-styles.js": "./research-styles.js?references=1",
+        "./idol-kayo.js": "./idol-kayo.js?references=1",
+        "./mixture-rock.js": "./mixture-rock.js?references=1",
+        "./neo-shibuya.js": "./neo-shibuya.js?references=1",
+        "./dance-genres.js": "./dance-genres.js?references=3",
+        "./scene-genres.js": "./scene-genres.js?references=4",
+        "./media-genres.js": "./media-genres.js?references=2",
+        "./touhou-column.js": "./touhou-column.js?column=4",
+        "./lab-style-sample.js": "./lab-style-sample.js?score=5"
+      }
+    }
+  </script>
+  <script type="module" src="./genre-research.js?views=10"></script>
+</head>
+<body data-app-mode="free">
+  <main class="catalog">
+    <header class="catalog-header"><h1>ジャンル研究</h1><a href="./composition-lab.html#idea-d">作曲の実験室へ</a></header>
+    <div class="catalog-layout research-layout">
+      <nav class="catalog-nav" aria-label="ジャンル一覧"></nav>
+      <article class="catalog-card research-report" aria-labelledby="report-title">
+        <div class="report-intro">
+          <h2 id="report-title">読み込み中…</h2>
+          <div class="catalog-row sample-controls" hidden>
+            <button type="button" id="preview" class="appearance-open">サンプルを再生</button>
+            <button type="button" id="switch-sample" class="appearance-open" hidden>このジャンルを再生</button>
+            <span id="sample-info"></span>
+            <a id="edit-sample">このサンプルを実験室で編集</a>
+          </div>
+          <output id="preview-status" aria-live="polite"></output>
+        </div>
+        <fieldset class="segmented-control catalog-options" hidden>
+          <legend class="sr-only">研究の表示</legend>
+          <label><input type="radio" name="view" value="column" checked><span>コラム</span></label>
+          <label><input type="radio" name="view" value="otto"><span>Ottoの材料</span></label>
+        </fieldset>
+        <div id="research-content"></div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { notes, frequency, keyFromDegree } from '../dist/music.js'
+import { chordFromMidi, chordLabel, chordNotes, notes, frequency, keyFromDegree } from '../dist/music.js'
+import { recordedChord } from '../dist/chord-harmony.js'
 import { Instrument } from '../dist/audio.js'
 test('pads use unique keys and ascending pentatonic notes', () => {
   assert.equal(notes.length, 8)
@@ -100,4 +101,29 @@ test('chord changes keep five unique recent qualities, newest first', async () =
     if (previous) Object.defineProperty(globalThis,'localStorage',previous)
     else delete globalThis.localStorage
   }
+})
+
+test('MIDI chord capture identifies a major seventh and preserves octave doublings', () => {
+  const id = chordFromMidi([64, 59, 52, 63, 56, 64], 4)
+  assert.ok(id)
+  assert.equal(chordLabel(id, 4, false), 'E△7')
+  assert.deepEqual(recordedChord(id)?.notes, [52, 56, 59, 63, 64])
+})
+
+test('MIDI chord capture recognizes an inversion and leaves incomplete input untouched', () => {
+  const id = chordFromMidi([56, 59, 63, 64], 0)
+  assert.ok(id)
+  assert.equal(chordLabel(id, 0, false), 'E△7/A♭')
+  assert.equal(chordFromMidi([52, 64, 67], 0), null)
+  assert.equal(chordFromMidi([60, 61, 62], 0), null)
+})
+
+test('MIDI voicing capture optionally keeps unnamed pitch sets verbatim', () => {
+  for (const pitches of [[36, 60, 61, 62], [48, 72]]) {
+    const id = chordFromMidi(pitches, 0, true)
+    assert.ok(id)
+    assert.equal(chordLabel(id, 0, false), 'MIDI和音')
+    assert.deepEqual(chordNotes(id, 0), pitches)
+  }
+  assert.equal(chordFromMidi([60], 0, true), null)
 })

@@ -279,6 +279,48 @@ export function defaultChord(pitch) {
   })
 }
 
+const midiChordShapes = /** @type {const} */ ([
+  ['maj', 'none'], ['min', 'none'], ['maj', 'maj7'], ['min', '7'], ['maj', '7'],
+  ['dim', '7'], ['dim', 'dim7'], ['maj', '6'], ['min', '6'],
+  ['maj', 'maj9'], ['min', '9'], ['maj', '9'], ['maj', 'add9'], ['min', 'add9'],
+  ['dim', 'none'], ['aug', 'none'], ['aug', '7'], ['sus4', '7'], ['sus4', 'none'], ['sus2', 'none'],
+])
+
+/** Match pitch classes independently of octave doublings and retain the played voicing.
+ * @param {readonly number[]} midi @param {number} key
+ * @param {boolean} [keepUnnamed] Keep voicings with at least two notes even when no chord name matches. */
+export function chordFromMidi(midi, key, keepUnnamed = false) {
+  if (!keys[key] || midi.some(note => !Number.isInteger(note) || note < 0 || note > 127)) return null
+  const notes = [...new Set(midi)].sort((a, b) => a - b)
+  const pitches = [...new Set(notes.map(note => note % 12))]
+  const candidates = pitches.length >= 3 ? pitches : []
+
+  for (const pitch of candidates) {
+    const relative = (pitch - key + 12) % 12
+    let root = scaleIntervals.findIndex(interval => interval === relative)
+    const alter = root < 0 ? 1 : 0
+    if (root < 0) root = scaleIntervals.indexOf(relative - 1)
+    for (const [quality, extension] of midiChordShapes) {
+      const base = customChord({root, alter, quality, extension})
+      const expected = new Set(bassHarmonyNotes(base, key).map(note => note % 12))
+      if (expected.size !== pitches.length || pitches.some(note => !expected.has(note))) continue
+      const label = displayChordParts(base, key, 'chord')
+      const inversion = pitch === pitches[0] ? '' : '/' + chromaticNames[pitches[0]]
+      return 'v:' + JSON.stringify([base, label.main + label.suffix + inversion, notes])
+    }
+  }
+  if (keepUnnamed && notes.length >= 2) {
+    const relative = (notes[0] - key + 120) % 12
+    const natural = scaleIntervals.indexOf(relative)
+    const base = customChord({
+      root:natural >= 0 ? natural : scaleIntervals.indexOf(relative - 1),
+      alter:natural >= 0 ? 0 : 1, quality:'maj', extension:'none',
+    })
+    return 'v:' + JSON.stringify([base, 'MIDI和音', notes])
+  }
+  return null
+}
+
 /** @param {string} id @param {number} key @param {'number'|'roman'|'chord'} notation */
 export function displayChordParts(id, key, notation) {
   const recorded = recordedChord(id)

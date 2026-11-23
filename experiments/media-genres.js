@@ -1,0 +1,227 @@
+// Chords are voiced above the bass. Bass positions use eighth notes; the
+// melody and backing use quarter-note beats, as in lab-style-sample.js.
+/** @type {Record<string, [number,number[]]>} */
+const harmony = {
+  C:[36,[60,64,67]], Dm:[38,[57,62,65]], Em:[40,[59,64,67]],
+  F:[41,[57,60,65]], G:[43,[55,59,62]], Am:[45,[57,60,64]],
+  E7:[40,[56,59,62,64]], G7:[43,[55,59,62,65]],
+}
+
+/** A zero pitch is an explicit rest. @param {number[][][]} score */
+function sing(score) {
+  return score.map(bar => {
+    let beat = 0
+    /** @type {import('./lab-phrase-arrange.js').Note[]} */
+    const notes = []
+    for (const [pitch, duration, velocity = .82] of bar) {
+      if (pitch) notes.push([beat,pitch,duration,false,velocity])
+      beat += duration
+    }
+    return notes
+  })
+}
+
+/** @param {string} label @param {string} url @param {string} description */
+const link = (label,url,description) => ({label,url,description})
+/** @param {string[]} body @param {ReturnType<typeof link>[]} tracks
+ * @param {ReturnType<typeof link>[]} origins @param {ReturnType<typeof link>[]} developments
+ * @param {ReturnType<typeof link>[]} artists */
+function column(body,tracks,origins,developments,artists) {
+  const titles = ['生まれた時代背景','このジャンルの特徴','その後の発展']
+  return {sections:body.map((text,i)=>({title:titles[i],body:text})), tracks, origins, developments, artists, sources:[...origins,...artists]}
+}
+/** @param {string} label @param {string} symbols */
+const variation = (label,symbols) => ({label,chords:symbols.split(' ')})
+/** @param {string} id @param {string} title @param {number} bpm @param {string} symbols
+ * @param {ReturnType<typeof variation>[]} alternatives @param {string[]} instruments
+ * @param {import('./lab-improv.js').ImprovSettings} improv @param {[string,number[]][]} cells
+ * @param {number[][][]} tune @param {number[][][]} backing @param {number[][][]} bass
+ * @param {number[][]} kicks @param {number[][]} snares @param {ReturnType<typeof column>} article */
+function study(id,title,bpm,symbols,alternatives,instruments,improv,cells,tune,backing,bass,kicks,snares,article) {
+  const chords = symbols.split(' ')
+  const [voice,keys,low,drums] = instruments
+  return {
+    id,title,column:article,chords,improv,
+    voices:{voice,backing:keys,bass:low,drums,drumFeel:'straight',backingFeel:'straight',bassFeel:'straight'},
+    variants:alternatives.map((variant,i)=>({...variant,id:'variation-'+(i+1)})),
+    motifs:cells.map(([label,durations])=>({label,durations,tieBefore:false})),
+    pattern:{
+      label:title,bpm,chords:chords.map(c=>harmony[c][1]),roots:chords.map(c=>harmony[c][0]),
+      melody:sing(tune),backing:backing[0],bass:bass[0],kicks:kicks[0],snares:snares[0],
+      backingByBar:chords.map((_,i)=>backing[i%backing.length]),
+      bassByBar:chords.map((_,i)=>bass[i%bass.length]),
+      kicksByBar:chords.map((_,i)=>kicks[i%kicks.length]),snaresByBar:chords.map((_,i)=>snares[i%snares.length]),
+    }
+  }
+}
+
+const mosaicLive = 'https://www.mosaicwav.com/archives/1017530714.html'
+const tera = 'https://www.mosaicwav.com/archives/1017531003.html'
+const cherry = 'https://www.kotoko.asia/posts/pages/vvtjhn'
+const face = 'https://www.kotoko.asia/posts/pages/atxnvm'
+const bible = 'https://www.youtube.com/watch?v=EkSPlkCXDtU'
+const haruhi = 'https://www.haruhi.tv/fanclub/goods_cd.html'
+const keion = 'https://www.tbs.co.jp/anime/k-on/k-on_tv/disc/cd_1.html'
+const live = 'https://www.tbs.co.jp/tbs-ch/item/a0373/'
+const yuuhei = 'https://www.yuuhei-satellite.jp/wp/310'
+const iosys = 'https://www.iosysos.com/movie.html'
+const synchronica = 'https://bandainamco-am.co.jp/am/vg/Synchronica/playList/'
+const supercell = 'https://www.sonymusic.co.jp/Music/Info/supercell/biography.html'
+const repackage = 'https://www.jvcmusic.co.jp/-/Discography/A021844/VICL-62928.html'
+
+const denpa = study('akiba-denpa','秋葉系・電波ソング',166,'C G Am G F Em Dm G7',[
+  variation('コールを長く','C C F G Am F G C'),variation('短調に寄り道','Am G F E7 F G Am E7'),
+],['lead-chip','electric','electric','chip'],{scale:'c-major',count:6,timing:'anticipate'},[
+  ['8分音符2つ・4分音符',[.5,.5,1]],['8分休符・8分音符3つ',[-.5,.5,.5,.5]],
+],[
+  [[76,.25],[76,.25],[79,.5],[81,1],[0,.5],[79,.5],[76,.5],[72,.5]],
+  [[74,.25],[74,.25],[77,.5],[74,1],[0,.5],[83,.25],[81,.25],[79,1]],
+  [[76,.25],[76,.25],[81,.5],[84,1],[0,.5],[83,.5],[81,.5],[79,.5]],
+  [[74,.5],[71,.5],[74,.5],[79,.5],[0,1],[79,.25],[79,.25],[81,.5]],
+  [[81,.5],[81,.5],[84,1],[81,.25],[79,.25],[77,.5],[0,1]],
+  [[79,.5],[79,.5],[83,1],[79,.25],[77,.25],[76,.5],[0,1]],
+  [[77,.25],[77,.25],[81,.5],[84,.5],[81,.5],[79,.5],[77,.5],[74,1]],
+  [[74,.5],[79,.5],[83,.5],[81,.5],[79,1],[0,.5],[74,.5]],
+],[
+  [[0,.14,.76],[1,.14,.68],[2.5,.14,.90],[3,.16,.84],[3.5,.15,.80]],
+  [[0,.13,.78],[1,.17,.64],[2,.22,.85],[2.5,.16,.84],[3.75,.15,.64]],
+],[
+  [[0,0,.35],[2,12,.18],[3,7,.17],[4,0,.39],[6,7,.24]],
+  [[0,0,.38],[2,7,.28],[4,12,.20],[5,7,.19],[7,0,.17]],
+],[[0,3,4,7],[0,2.5,4,6]],[[2,6],[2,6,7.5]],column([
+  "2000年代のPCゲームでは、作品のキャラクターや設定を、主題歌の台詞や掛け声でも伝える曲があった。KOTOKOの「さくらんぼキッス！」は2003年のゲームOP。MOSAIC.WAVは2005年にパソコン用語を題材にした「キミは何テラバイト？」を発表し、こうした歌をAKIBA-POPと呼んだ。ゲームの主題歌と、秋葉原の文化を題材にした自主制作曲の双方から広がった音楽だ。",
+  "歌詞を音程に乗せるだけでなく、台詞、声色の切り替え、掛け声をリズムに組み込む。「ガチャガチャきゅ～と・ふぃぎゅ@メイト」では題名を呼ぶ言葉の刻みを、「さくらんぼキッス！」では台詞に近い節とサビの歌い方の違いを聴く。言葉を速く詰めるところと、語尾を伸ばしたり間を取ったりするところの差が、掛け合いを作る。",
+  "MOSAIC.WAVはライブでもゲーム曲とパソコンを題材にした曲を同じ公演で演奏した。KOTOKOは2022年にも電波ソングのアルバムを発表し、新曲にはAiobahnやD.wattらも参加した。ゲームに付いていた歌が、ライブや新しい作家との制作でも聴かれるようになった。",
+],[
+  link('MOSAIC.WAV — ガチャガチャきゅ～と・ふぃぎゅ@メイト','https://www.youtube.com/watch?v=CSq9z9qUxgQ','公式配信。タイトルを呼ぶ箇所で、誰が返事を受け持つかを追う。'),
+  link('KOTOKO — さくらんぼキッス！～爆発だも～ん～',cherry,'2003年のゲームOP。説明口調とサビの声量の落差を比べる。'),
+  link('MOSAIC.WAV — キミは何テラバイト？',tera,'シングル1曲目と4曲目の歌なし版で言葉のリズムを比較。'),
+  link('MOSAIC.WAV — マスターアップ！グレィトアキバトラー',tera,'同盤2曲目。合いの手を入れられる位置を探す。'),
+  ...['電気の恋人','洗脳・搾取・虎の巻','ぱんちゅありー','SPACE! WAVE! AKIBA-POP!!'].map(name=>link('MOSAIC.WAV — '+name,mosaicLive,'秋葉原イベントの公式演目。ゲームの外でも演奏された楽曲。')),
+],[link('PCゲームのオープニング',cherry,'作品名、発売日、作編曲クレジット。')],[link('インターネット発の電子ポップとの交差','https://www.kotoko.asia/posts/news/hsnnrm','電波ソング新作の参加作家にAiobahn、D.watt。')],[link('MOSAIC.WAV',tera,'AKIBA-POPを掲げるユニットの自主レーベル作品。'),link('KOTOKO / C.G mix',cherry,'歌い手、作編曲の組み合わせ。')]))
+
+const ive = study('ive-game-song',"美少女ゲーム主題歌（I've系）",138,'Am F G Em F Dm E7 Am',[
+ variation('Amを2小節保つ','Am Am F G Dm F E7 Am'),variation('Fから始める','F G Em Am F Dm G E7'),
+],['lead-saw','pulse-stack','akwf-sub','electronic'],{scale:'a-minor',timing:'straight',count:4},[
+ ['付点4分音符・8分音符',[1.5,.5]],['8分音符2つ・4分音符',[.5,.5,1]],
+],[
+ [[0,.5],[69,1.5],[71,.5],[72,1],[76,.5]],[[77,2],[76,.5],[74,.5],[72,1]],
+ [[71,1.5],[74,.5],[79,1.5],[77,.5]],[[76,2.5],[74,.5],[71,.5],[0,.5]],
+ [[0,.5],[72,1.5],[74,.5],[76,.5],[81,1]],[[77,1.5],[76,.5],[74,1],[77,1]],
+ [[76,1],[74,.5],[71,.5],[68,2]],[[69,2],[72,.5],[71,.5],[69,.5],[0,.5]],
+],[
+ [[0,.22,.74,0],[.25,.16,.47,1],[.5,.32,.73,2],[1,.23,.67,1],[1.5,.3,.70,2],[2,.22,.70,0],[2.25,.16,.48,1],[2.5,.31,.73,2],[3,.22,.64,1],[3.5,.34,.74,2]],
+ [[0,.46,.68,0],[.5,.24,.55,1],[.75,.19,.50,2],[1,.41,.66,1],[1.5,.34,.70,2],[2,.46,.68,0],[2.5,.24,.55,1],[2.75,.19,.50,2],[3,.41,.66,1],[3.5,.34,.70,2]],
+],[
+ [[1,0,.36],[3,0,.38],[5,0,.38],[7,7,.32]],[[1,0,.36],[3,7,.36],[5,0,.38],[7,0,.33]],
+],[[0,2,4,6]],[[2,6]],column([
+  '1990年代末から2000年代前半にかけて、PC向けの美少女ゲームでは、オープニングに流れる歌が、物語の雰囲気を最初に伝える役割を担った。札幌の音楽制作チームI’veは、複数のゲームに曲を提供し、それらを作品の枠を越えてコンピレーションにまとめた。2002年の『BALDR FORCE』を開くKOTOKOの「Face of Fact」も、翌年の『LAMENT』に収録され、島みやえい子や川田まみ、MELLらの歌と一枚のアルバムに並んだ。',
+  'ここで取り上げるのは、「Face of Fact」のように、トランスやダンス音楽の刻みに、切なさのある歌を重ねたタイプ。キックが四分音符を刻み、その合間に短いベースが入る。シンセは和音を一音ずつ刻み、歌はその上で音を長く伸ばす。歌が音を伸ばす間も、キックは一定の間隔を保ち、ベースとシンセがその間を埋める。川田まみの「IMMORAL」でも、まず歌の下でシンセや低音がどう動くかに耳を向けると、「Face of Fact」と聴き比べやすい。「Leaf ticket」や島みやえい子の「SNOW」まで聴くと、I’veの主題歌には幅があることがわかる。',
+  'ゲームと並行して、KOTOKOは2002年にTVアニメ『おねがい☆ティーチャー』のOP「Shooting Star」も歌った。ゲーム以外でも歌声が聴かれるようになり、2020年の「The Bible」ツアーではゲーム主題歌がまとまって披露された。「Face of Fact」は横浜公演の本編最後を飾った。',
+],[
+ link('KOTOKO — Face of Fact',face,'『BALDR FORCE』OP。歌い出しと伴奏の刻みを比較。'),
+ link('KOTOKO — jihad','https://www.kotoko.asia/posts/pages/xlrpjp','終盤へ引っ張る歌と機械的な低音を比べたい曲。'),
+ link('KOTOKO — 原罪のレクイエム','https://www.kotoko.asia/posts/pages/tpsgvq','別のゲームOP。フレーズを長く伸ばす場面の比較用。'),
+ link('KOTOKO — Leaf ticket','https://www.kotoko.asia/posts/pages/pvlcum','ゲーム曲の明るい側の比較例。'),
+ link("川田まみ — IMMORAL","https://ive-sound.jp/media/?id=94","『COLLECTIVE』3曲目。作詞KOTOKO、作編曲は中沢伴行。歌が伸びる間のシンセと低音の動きを「Face of Fact」と比べる。"),
+ link("川田まみ — eclipse","https://ive-sound.jp/media/?id=94","『COLLECTIVE』12曲目の川田まみ歌唱版。「IMMORAL」と歌い出しからサビへの運びを比べる。"),
+ link("島みやえい子 — SNOW -Album Mix-","https://ive-sound.jp/media/?id=90","『LAMENT』2曲目のアルバム版。作編曲は高瀬一矢。同じ盤の「Face of Fact」と歌と伴奏のバランスを比べる。"),
+ link("SHIHO — birthday eve","https://ive-sound.jp/media/?id=44","『Disintegration』11曲目。作詞は元長柾木、作編曲は高瀬一矢。歌の区切りで伴奏がどう動くかを聴く。"),
+ link("MELL — 美しく生きたい","https://ive-sound.jp/media/?id=51","『regret』6曲目。初期のI’veで、歌と電子音がどう重なるかを聴く。"),
+ link("彩菜 — Last regrets","https://ive-sound.jp/media/?id=51","『regret』2曲目。『Kanon』の主題歌で、作曲はKey、編曲は高瀬一矢。メロディと伴奏の密度を比べる。"),
+],[link('I’ve GIRL’s COMPILATION vol.4 LAMENT','https://ive-sound.jp/media/?id=90','I’ve公式の収録曲案内。「Face of Fact」を収録。')],[link('テレビアニメの電子ポップOP','https://www.kotoko.asia/posts/discography/vxqvpc','「Shooting Star」「Re-sublimity」を辿る。')],[link('KOTOKO、C.G mix、FISH TONE',face,'ゲーム版の役割がわかる公式クレジット。'),link('川田まみ','https://ive-sound.jp/biography/?artist_id=7','I’ve公式プロフィール。デビュー曲と「IMMORAL」「eclipse」に言及。'),link('KOTOKO ゲーム曲集ダイジェスト',bible,'多数のゲーム曲を横断する公式映像。')]))
+
+const anime = study('late-night-anime','深夜アニメ主題歌・キャラクターソング',154,'F G Em Am Dm G C G',[
+ variation('バンドの明るい循環','C G Am Em F C Dm G'),variation('短調の劇中ステージ','Am F G Em Dm Am E7 Am'),
+],['lead-reed','green','big-little','black-pearl'],{scale:'c-major',timing:'anticipate',count:5},[
+ ['8分休符・8分音符・4分音符',[-.5,.5,1]],['8分音符2つ・4分音符',[.5,.5,1]],
+],[
+ [[0,.5],[72,.5],[77,1],[76,.5],[77,.5],[79,1]],[[79,.5],[81,.5],[83,2],[81,.5],[79,.5]],
+ [[76,1],[74,.5],[76,.5],[79,1],[83,.5],[81,.5]],[[81,2.5],[76,.5],[0,.5],[79,.5]],
+ [[81,.5],[77,.5],[74,1],[77,.5],[79,.5],[81,1]],[[83,1.5],[81,.5],[79,1],[74,1]],
+ [[76,1],[79,.5],[81,.5],[84,1.5],[83,.5]],[[79,2],[74,1],[0,.5],[71,.5]],
+],[
+ [[0,.36,.86],[.5,.18,.58],[1,.31,.74],[1.5,.18,.56],[2,.37,.8],[3,.21,.65],[3.5,.36,.80]],
+ [[0,.39,.86],[1,.26,.72],[1.5,.19,.57],[2.5,.27,.72],[3,.2,.59],[3.5,.27,.78]],
+ [[0,.68,.83],[1,.21,.60],[1.5,.25,.70],[2,.38,.78],[3,.21,.62],[3.5,.22,.75]],
+ [[0,.71,.88],[1.5,.19,.66],[2,.38,.80],[2.5,.25,.64]],
+],[
+ [[0,0,.43],[1,0,.32],[2,7,.36],[3,7,.3],[4,0,.40],[5,12,.27],[6,7,.30],[7,0,.33]],
+ [[0,0,.80],[2,7,.37],[3,0,.33],[4,12,.7],[6,7,.31],[7,0,.28]],
+],[[0,3,4,7],[0,1,4,5]],[[2,6],[2,6],[2,6],[2,6,6.5,7,7.5]],column([
+  '2000年代後半の深夜アニメでは、放送で流れた歌をCDで聴き直し、登場人物ごとの歌も楽しめる作品があった。2006年の『涼宮ハルヒの憂鬱』では、OP・EDのほか、学園祭の回で流れた「God knows...」と「Lost my music」がシングルになり、登場人物別のCDも出た。制作陣によると、学園祭の回では演奏シーンの直後のCM枠で、そのシングルを告知したという。',
+  'OPやEDは番組の入口や締めくくりを担う。登場人物別のシングルでは、たとえば「パラレル Days」の涼宮ハルヒと「雪、無音、窓辺にて。」の長門有希で、同じ作品の中でも歌が表す人物像が違う。劇中歌では、誰がどんな場面で演奏しているかも曲の一部になる。「God knows...」ではハルヒの歌とエレキギターが学園祭の演奏を引っ張る。『けいおん！』の「ふわふわ時間」は、作中の軽音部が作った曲として登場し、CDでは楽器を一つずつ抜いた版で、歌を支える各パートの役割を聴き比べられる。',
+  '2009年放送の『けいおん！』では、キャラクターを演じる声優たちがライブにも出演し、劇中の曲を自分たちで演奏した。作中のバンドを見て覚えた曲を、観客が会場で一緒に楽しめるようになった。',
+],[
+ link('平野綾 — 冒険でしょでしょ？','https://www.youtube.com/watch?v=i9mi-v4SAPo','オープニング。最初に主人公の世界をどう示すか。'),
+ link('平野綾・茅原実里・後藤邑子 — ハレ晴レユカイ','https://www.youtube.com/watch?v=C3S3YJW9-CA','三人が歌うエンディング。同じ作品のソロ歌唱との比較。'),
+ link('涼宮ハルヒ — God knows...','https://www.youtube.com/watch?v=YvIsU9kgZz4','劇中歌シングル。ギターと独唱の関係を追う。'),
+ link('涼宮ハルヒ — パラレル Days','https://www.youtube.com/watch?v=ZfsQb7qb2WM','キャラクターソングVol.1の1曲目。'),
+ link('長門有希 — 雪、無音、窓辺にて。','https://www.youtube.com/watch?v=BZvTSwwyowY','同シリーズで歌い手の人物像が変わる例。'),
+ link('桜高軽音部 — Cagayake!GIRLS','https://www.youtube.com/watch?v=ua02dloykJ4','オープニング。歌の下のバンドの動きを追う。'),
+ link('桜高軽音部 — ふわふわ時間','https://www.youtube.com/watch?v=ykTShTGnUWU','楽器を一つずつ抜いた公式インスト版も収録。'),
+ link('放課後ティータイム — わたしの恋はホッチキス','https://www.youtube.com/watch?v=nq5xZfYm0oo','唯と澪の歌割りがある劇中歌。'),
+],[link('「God knows...」の録音と発売','https://www.lantis.jp/haruhi_comp/talk.html','制作陣の対談。学園祭の演奏場面とシングルの告知について。')],[link('声優によるバンドライブ',live,'キャストの生演奏を含む公演記録。')],[link('SOS団の歌い手',haruhi,'役名と声優名、収録曲。'),link('放課後ティータイム',keion,'編成別の演奏と役の歌唱。')]))
+
+const doujin = study('touhou-doujin-arrange','東方同人アレンジ',134,'Am G F Em Dm F E7 Am',[
+ variation('サビの上昇','F G Am Am Dm F G Am'),variation('歌の陰りを保つ','Am Em F G Dm Am E7 Am'),
+],['lead-glass','electric','electric','electronic'],{scale:'a-minor',timing:'offbeat',count:5},[
+ ['4分音符・8分音符2つ',[1,.5,.5]],['付点4分音符・8分音符',[1.5,.5]],
+],[
+ [[76,1],[77,.5],[79,.5],[81,1.5],[79,.5]],[[79,1],[77,.5],[76,.5],[74,1],[71,1]],
+ [[72,1],[74,.5],[76,.5],[77,1.5],[76,.5]],[[76,1],[74,.5],[71,.5],[67,1],[0,1]],
+ [[77,1],[79,.5],[81,.5],[84,1.5],[83,.5]],[[81,1],[79,.5],[77,.5],[76,1],[72,1]],
+ [[71,.5],[74,.5],[76,1],[80,1],[83,.5],[80,.5]],[[81,2.5],[76,.5],[72,.5],[0,.5]],
+],[
+ [[.5,.29,.79],[1.5,.29,.70],[2.5,.29,.80],[3.5,.25,.72]],
+ [[.5,.26,.77],[1.5,.26,.69],[2.5,.26,.77],[3.25,.12,.60,1],[3.5,.28,.75,2]],
+],[
+ [[0,0,.16],[1,0,.34],[3,0,.34],[5,12,.30],[7,7,.27]],
+ [[1,0,.33],[3,0,.33],[5,7,.29],[6.5,12,.13],[7,7,.25]],
+],[[0,2,4,6]],[[2,6],[2,6],[2,6],[2,6,7]],column([
+  "2000年代、東方Projectのゲーム音楽を題材にした同人CDが、即売会などで頒布された。Alstroemeria Recordsは「Bad Apple!!」に歌詞とnomicoの歌を加え、幽閉サテライトは2010年の初アルバムに原曲名と歌唱・作詞・編曲の担当を記した。ゲームで知った旋律を手掛かりに、サークルごとの編曲を追えるようになった。",
+  "原曲のどの旋律を残し、何を新しく加えるかが聴きどころ。「色は匂へど 散りぬるを」では「神々が恋した幻想郷」の旋律が歌詞を持つ歌になり、「チルノのパーフェクトさんすう教室」では台詞や掛け声も曲のリズムを作る。原作の一部で聴けるトランペット系の「ZUNペット」のように音色で原作を思い出させる手もある。今回の試奏は、歌に見立てた旋律とダンス伴奏の関係を扱う。",
+  "同人CDの外でも、動画やアーケードの音楽ゲームで聴ける曲が増えた。IOSYSの「チルノのパーフェクトさんすう教室」は、⑨周年版が「SOUND VOLTEX」や「maimai」などに収録された。原作、同人アレンジ、音楽ゲーム版と、同じ旋律に別の場で出会えるようになった。",
+],[
+ link('Alstroemeria Records / nomico — Bad Apple!!','https://www.youtube.com/watch?v=zHbvww287jk','Lovelight版の公式配信。歌の輪郭とリズム隊を比較。'),
+ link('幽閉サテライト — 色は匂へど 散りぬるを','https://www.youtube.com/watch?v=NpgaGhAW9So','初アルバム1曲目。原曲「神々が恋した幻想郷」と歌の関係。'),
+ link('幽閉サテライト — 感情ケミストリー','https://www.youtube.com/watch?v=I16srl2yhw0','同盤2曲目。原曲は「感情の摩天楼」。'),
+ link('幽閉サテライト — 零れ桜','https://www.youtube.com/watch?v=-YfnMEJSnEk','同盤4曲目。同じサークル内の別の原曲と歌を比較。'),
+ link('幽閉サテライト — 孤独月','https://www.youtube.com/watch?v=BObhC4qT8IY','同盤6曲目。原曲・歌・編曲を曲ごとに追える。'),
+ link('ビートまりお — ナイト・オブ・ナイツ',synchronica,'歌詞を持たない高速アレンジの比較対象。'),
+ link('IOSYS — チルノのパーフェクトさんすう教室','https://www.youtube.com/watch?v=5ETmrso3Dt8','公式MV。掛け声を主役にする方向。'),
+ link('IOSYS — 魔理沙は大変なものを盗んでいきました','https://www.youtube.com/watch?v=XyymOq1ZEJg','公式MV。言葉の刻みが器楽的に聞こえる例。'),
+],[link('上海アリス幻樂団の原曲',yuuhei,'初アルバム全曲に原曲名を併記。')],[link('アーケード音楽ゲームへのオリジナル曲提供','https://www.iosysos.com/works.html','編曲者の活動先を追う。')],[link('Alstroemeria Records','https://alst.net/licensing/','原作曲・編曲・歌詞と音源に関するサークルの案内。'),link('幽閉サテライト','https://www.yuuhei-satellite.jp/yuuhei-satellite/about','歌ものを中心とするサークルの自己紹介。')]))
+
+const vocal = study('early-niconico-vocaloid','ボカロ曲（初期ニコニコ動画系）',146,'C Em F G Am Em F G7',[
+ variation('少し翳る歌い出し','Am F C G Am Dm F G'),variation('上昇するサビ','F G Em Am Dm G C C'),
+],['lead-pulse','salamander','electric','acoustic'],{scale:'c-major',timing:'anticipate',count:6},[
+ ['8分音符・8分休符の反復',[.5,-.5,.5,-.5]],['8分音符・4分音符・8分音符',[.5,1,.5]],
+],[
+ [[72,.5],[74,.5],[76,.5],[0,.5],[76,.5],[79,1],[76,.5]],[[74,.5],[76,.5],[79,.5],[0,.5],[79,.5],[83,1],[81,.5]],
+ [[81,.5],[79,.5],[77,.5],[76,.5],[72,1],[74,.5],[77,.5]],[[79,1.5],[74,.5],[71,1],[0,.5],[74,.5]],
+ [[76,.5],[79,.5],[81,.5],[0,.5],[81,.5],[84,1],[83,.5]],[[79,.5],[77,.5],[76,1],[74,.5],[71,1],[74,.5]],
+ [[77,.5],[79,.5],[81,1],[84,.5],[81,1],[79,.5]],[[79,1],[77,.5],[74,.5],[71,1.5],[0,.5]],
+],[
+ [[0,.5,.74,0],[.5,.33,.59,2],[1,.40,.67,1],[1.5,.26,.58,2],[2,.62,.77],[3,.25,.61,1],[3.5,.38,.70,2]],
+ [[0,.79,.76],[1.5,.31,.69,1],[2,.40,.75,2],[2.5,.31,.61,1],[3,.73,.71]],
+],[
+ [[0,0,.70],[2,7,.32],[3,12,.28],[4,0,.72],[6,7,.60]],
+ [[0,0,.74],[2,7,.70],[4,0,.40],[5,7,.29],[6,12,.38],[7,7,.32]],
+],[[0,3,4],[0,3,4,7]],[[2,6],[2,6],[2,6],[2,6,7.5]],column([
+  "2007年に初音ミクが発売されると、自宅で作った曲に合成歌声を入れ、ニコニコ動画などに投稿する作り手が増えた。ryoの「メルト」は同年の投稿。作曲に加え、イラストや動画を制作する人も関われる場が育った。2008年には、ネットで聴かれた「Packaged」を収録したlivetuneの『Re:Package』がCDで発売された。",
+  "同じ初音ミクの声でも、伴奏と歌わせ方で曲の印象は変わる。「メルト」はピアノやバンドの上で歌が高い音へ向かうところ、「恋は戦争」はギターの強い音と声が重なるところが聴きどころ。「Packaged」では、歌声と電子音が同じビートの中でどう重なるかを聴ける。初期の投稿曲には、バンドを土台にした歌ものと電子ダンス音楽の双方があった。",
+  "ネットで発表した曲は、CDやアニメにもつながった。livetuneは「初音ミク」を歌い手として掲げた作品を発表し、supercellはnagiが歌う「君の知らない物語」でテレビアニメの主題歌を手掛けた。投稿をきっかけに、作り手が別の歌い手や発表の場に出会った例だ。",
+],[
+ link('ryo — メルト','https://www.nicovideo.jp/watch/sm1715919','2007年の作者投稿。歌の高点と伴奏の動きを比較。'),
+ link('supercell — 恋は戦争','https://www.youtube.com/watch?v=jDop41Bxq2A','supercellの投稿。初音ミクの声とギターの対比を聴く。'),
+ link('supercell — ワールドイズマイン','https://www.youtube.com/watch?v=jhl5afLEKdo','初音ミク公式チャンネル。歌の言葉と拍の関係に注目。'),
+ link('supercell — ブラック★ロックシューター','https://www.nicovideo.jp/watch/sm3645817','ニコニコ動画の原投稿。歌と絵の組み合わせにも注目。'),
+ link('supercell — 初めての恋が終わる時','https://www.nicovideo.jp/watch/sm5524166','ニコニコ動画の原投稿。歌の長さと伴奏の密度を比べる。'),
+ link('livetune — 02 Packaged','https://www.youtube.com/watch?v=od-UmuK01vs','2008年盤2曲目。声とビートの距離を聴く。'),
+ link('livetune — 07 Light Song','https://www.youtube.com/watch?v=cTQqqXmeN40','同7曲目。長い旋律を支える拍に注目。'),
+ link('livetune — 10 ファインダー','https://www.youtube.com/watch?v=w5K6HGO5Ob8','同10曲目。歌とシンセの重なりを聴く。'),
+ link('livetune — 13 Last Night, Good Night','https://www.youtube.com/watch?v=DS1UvDjX-qo','同13曲目。伸びる声と余韻を聴く。'),
+],[link('初音ミクの発売とネット投稿','https://www.crypton.co.jp/cfm/?media_dl=95','発売元による2007年の発売と投稿の広がりの説明。'),link('DTMと投稿サイトでの共同制作',supercell,'曲ごとにイラストや動画の担当者を記録。')],[link('投稿作家からテレビアニメの主題歌へ',supercell,'nagiがボーカルを担当した「君の知らない物語」。')],[link('supercell / ryo',supercell,'歌と絵を組み合わせた制作チーム。'),link('livetune feat. 初音ミク',repackage,'ハウス、テクノ、エレクトロ側の作品。')]))
+
+export const styles = [denpa,ive,anime,doujin,vocal]

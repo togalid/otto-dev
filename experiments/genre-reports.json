@@ -1,0 +1,1548 @@
+[
+  {
+    "id": "funk-1970s",
+    "title": "70年代ファンク",
+    "summary": "1拍目を共有し、ベースと短いコードの休符をかみ合わせる。小編成のリフ主体を初期値に、鍵盤主体や厚いコーラスの枝も試す。",
+    "sections": [
+      {
+        "title": "研究の範囲",
+        "body": "米国のバンド録音を対象に、James Brown、The Meters、Parliament、Stevie Wonderを比較対象に選んだ。配信元・制作者の記録を確認。Wonder本人は「Superstition」の制作でドラム、クラビネット、Moogベースを挙げている。以下のテンポ、ゲート、打点はOtto用の新規案で、録音から測定した値ではない。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "4/4、初期100 BPM、試聴範囲92〜112。最初の4小節は D9 | D9 | D9 | D9。動きが欲しい版は D9 | D9 | G9 | D9。和音はギターで全構成音を弾かず、F♯・C・Eの中高域を鳴らし、Dの低音をベースに任せる。"
+      },
+      {
+        "title": "ベースとキック",
+        "body": "初期音色は指弾きエレキ。16分の格子を1〜16と数え、ベースは1・4・7・11・15、キックは1・7・11。ベースの1は根音を8分ぶん保持し、4と15は短い弱音。2小節目だけ15を次の根音へ向かう半音下の経過音に変える。グルーヴ量はまず打点と強弱で作り、頭を遅らせない。"
+      },
+      {
+        "title": "ドラムとバッキング",
+        "body": "短い胴鳴りのキック、乾いたスネア、クローズハット。スネアは2・4拍、ハットは8分。4拍目直前に小さなゴーストを1打。ギターはベースの空けた16分位置6・10・14でカッティング。弱打は実音の半分ほどの強さ、実音のゲートは16分の45〜65%、リリース30〜60 msから試す。クラビネットを足すときはギターの中間の打点を一つ引く。"
+      },
+      {
+        "title": "リードと編成差",
+        "body": "Dマイナーペンタを短い応答に使い、D9の長3度F♯へ着地する版と聴き比べる。ブルーノートは裏拍の短い通過音に限定。ホーンは2小節に一度の短いユニゾン。Parliament側へ寄せる案は歌える反復とシンセベースを前に出し、ホーンと鍵盤の密度を交互に上げる。"
+      },
+      {
+        "title": "試聴合格条件",
+        "body": "ドラムとベースだけで2周し、1拍目を迷わず取れること。ギターを足したときに休符の位置が分かること。D9を4小節保っても成立するか確認。単調なら第4小節末だけハットを開き、頭の強さやBPMは維持する。"
+      }
+    ],
+    "references": [
+      {
+        "title": "James Brown「The Payback」",
+        "url": "https://www.youtube.com/watch?v=D7ks03zsg1o",
+        "note": "1973年録音盤の公式配信。反復が続く間に声やギターが入る隙間を比較する。"
+      },
+      {
+        "title": "The Meters「Just Kissed My Baby」",
+        "url": "https://www.youtube.com/watch?v=c9Op903LR4Q",
+        "note": "Rhino/Warner配信。リズム隊とギターの短い応答を比較する。"
+      },
+      {
+        "title": "Parliament「Give Up the Funk」",
+        "url": "https://www.youtube.com/watch?v=3HU-KdHmYeA",
+        "note": "1975年の公式音源。集団の声を支える反復を小編成版と聴き比べる。"
+      },
+      {
+        "title": "Stevie Wonder「Superstition」制作インタビュー",
+        "url": "https://rockcellarmagazine.com/stevie-wonder-behind-the-curtain-stories/",
+        "note": "本人による録音時の楽器と重ね方の説明。"
+      }
+    ]
+  },
+  {
+    "id": "touhou-early-windows",
+    "title": "東方原作・初期Windows作品",
+    "summary": "紅魔郷・妖々夢の原作BGMを参照し、短調の長い旋律と、動き続ける伴奏が両立するゲーム音楽を設計する。",
+    "sections": [
+      {
+        "title": "資料から確認できること",
+        "body": "配信企画の曲目表で作品と原曲を確認。旋律研究の譜例106・107は「亡き王女の為のセプテット」と「幽雅に咲かせ、墨染の桜」を下行する音使いの例として扱う。ここでは原作2作品に対象を絞る。以下は新しいフレーズの作曲案で、原曲の採譜や音源の実測値ではない。"
+      },
+      {
+        "title": "コードと旋律",
+        "body": "4/4、試作は158 BPM。A短調で F | G | Am | Am、応答句は Dm | F | E7 | Am。前半を♭VI→♭VII→iの開けた響き、終止をV7→iの引力で区別する。旋律はA自然短音階を軸に同じリズムの動機を2回置く。E7でG♯を短く挟んでAに解決。強拍をコードの3度か5度へ滑らかにつなぐ。"
+      },
+      {
+        "title": "音色とフレーズ",
+        "body": "この試作の主旋律にはOttoの「ロマンティック・ブラス（ZUNペット風）」を使う。短い音ではアタックが立ち、伸ばした音では明るい芯が残るようにする。跳躍の後は2〜3音の順次下行で応答する。F上のC5を付点4分で提示し、D5を経てF5へ跳ぶ。小節末でC5に戻り、Gの頭でもう一度C5を鳴らしてからB4へ解決する。Gの末尾はD・E・Fと上がり、次のAmのEへ半音下がる。全体はA自然短音階を軸にし、E7上ではG♯を使う。同音反復を除き、ループ境界を含む37回の移動のうち26回を順次進行、11回を跳躍とする。5小節目で動機を回収し、6小節目のC6を全曲で一度だけ鳴る頂点にする。リリース80〜140 msを出発点に、速い装飾で前音が濁れば短くする。"
+      },
+      {
+        "title": "バッキングとベース",
+        "body": "ピアノは中央域に8分の分散和音。主旋律が伸びる箇所でのみ短い16分の折り返しを置く。ベースは輪郭が立つ電気ベース系、1・3拍目を根音、裏を5度かオクターブへ。ゲートは8分の70〜85%、フレーズ末だけ次の根音への順次進行。"
+      },
+      {
+        "title": "ドラムと展開",
+        "body": "輪郭の明瞭なキックとスネア、細いハットで直線的な8分を作る。刻みの強弱は表裏で変え、発音はテンポ格子に置く。試奏では後半のハットを長めに開き、第4小節末はスネアで短く折り返す。メロディの弱起と重なる場合はフィルを一打削る。"
+      },
+      {
+        "title": "試聴合格条件",
+        "body": "最初はピアノとベースのみで終止が聞き取れるか確認。リードを足し、8小節目の着地から1小節目へ無理なく周回できること。移調や音色変更後も、自作の動機と応答の違いが分かれば採用する。"
+      }
+    ],
+    "references": [
+      {
+        "title": "上海紅茶館 ～ Chinese Tea",
+        "url": "https://www.youtube.com/watch?v=YIy2S8MB8c8",
+        "note": "『東方紅魔郷』第6曲。道中の旋律と伴奏の動きを比較する。"
+      },
+      {
+        "title": "亡き王女の為のセプテット",
+        "url": "https://www.youtube.com/watch?v=Kg0sXrz-zWQ",
+        "note": "『東方紅魔郷』第13曲。旋律の下行と着地点を聴く。"
+      },
+      {
+        "title": "幽雅に咲かせ、墨染の桜 ～ Border of Life",
+        "url": "https://www.youtube.com/watch?v=DAmMad9b7Ek",
+        "note": "『東方妖々夢』第13曲。伸ばす音とその直前のフレーズを比較する。"
+      },
+      {
+        "title": "ネクロファンタジア",
+        "url": "https://www.youtube.com/watch?v=UPLMawYBxsM",
+        "note": "『東方妖々夢』第18曲。主旋律が長く続く区間で他パートの密度を比較する。"
+      },
+      {
+        "title": "東方Projectの楽曲と音楽理論の考察Ⅰ 旋律編・初版正誤表",
+        "url": "https://harimusic.net/pdf/THOmel_note.pdf",
+        "note": "研究者本人の分析。譜例106・107で原曲の旋律に対する解釈を確認できる。"
+      }
+    ]
+  },
+  {
+    "id": "chicago-acid-house",
+    "title": "初期シカゴ・アシッドハウス",
+    "summary": "四つ打ちと単音シーケンス。短い反復の中で、アクセント、滑音、フィルターの明暗を動かす。1980年代のシカゴを対象としたOtto向けの設計案。",
+    "sections": [
+      {
+        "title": "資料から確かめられること",
+        "body": "RolandによるDJ Pierreの取材と本人制作のパターン解説は、PhutureのTB-303の操作、アクセントとスライド、ドラムのチューニングや音量差を扱う。以下の音列・テンポ・ゲート長はOtto用の創作例。参考音源の採譜値や測定値ではない。録音リンクは版を明記し、現代の再制作は音の比較用とする。"
+      },
+      {
+        "title": "コードとスケール",
+        "body": "基本案は4/4で4小節すべてDm。Dをペダルにして、低音をD、F、G、A、Cから組む。和音を鳴らすならDm7の上3声を中域で短く1回。変化案はDm｜Dm｜Dm｜C/D。低いDを残せば、コード追加で反復の軸が動きにくい。ユーザーが移調したら度数を保つ。"
+      },
+      {
+        "title": "ベースと奏法",
+        "body": "単音の鋸歯波、モノ、共鳴の強いローパス。16分を1〜16と数え、打点を1、4、6、8、10、13、15に配置する。対応する音はD2、D3、A2、C3、D2、F2、G2。1と10を強くし、15から次の頭へつなぐ。普通の音はゲート55%、休符には完全に隙間を作る。スライド対応音源なら15を次の頭まで保持し、ポルタメントを使う。未対応なら音を少し伸ばしてレガートに寄せる。"
+      },
+      {
+        "title": "グルーブ・ドラム",
+        "body": "初期値122 BPM、ストレート16分。キックは全拍、クラップは2・4拍、オープンハットは8分裏。ハットの余韻を次のキック直前で切る。2小節目の4拍目だけ弱いクローズハットを挿入。まずベースのアクセントと休符でノリを作り、キックの発音時刻を基準にする。"
+      },
+      {
+        "title": "音色の変化とパート構成",
+        "body": "ベースのアンプは速い立ち上がり、リリース20〜60 msを出発点にする。4小節の前半でカットオフを徐々に開き、終わりで閉じる。アクセント音では明るさと音量をともに上げる。音色変化が使えない場合は同じノート列で暗い設定と明るい設定を交互に試聴する。メロディ、ブラス、ストリングスを休ませ、電子キックと低音だけで成立するか確認する。"
+      },
+      {
+        "title": "Ottoへの実装依頼・合格条件",
+        "body": "まずキック・ベース・ハットの4小節を生成し、同じMIDIでアクセントあり／なしを試聴可能にする。2周目に音色だけが開く版と、4小節末にハットを抜く版を比較する。ループ頭で低音が二重に鳴らず、キックがベースに埋もれず、発音の強弱を消すと明らかに平板になること。DAWへ渡す際はノートとベロシティ、フィルター操作の対応可否を分けて記録する。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Phuture — Acid Tracks",
+        "url": "https://afroacid.bandcamp.com/track/phuture-acid-tracks",
+        "note": "Afro Acid配信。ベースの音程の反復と、同じ音が明るく変わる区間を聴き分ける基準曲。"
+      },
+      {
+        "title": "Armando — Land Of Confusion (Confusion Track 1)",
+        "url": "https://www.youtube.com/watch?v=Ck_VI2LyrzI",
+        "note": "Westbrook Records音源の公式配信。キックと反復ベースの距離感を比較する。"
+      },
+      {
+        "title": "Marshall Jefferson / Sleezy D — I’ve Lost Control (Re Vision)",
+        "url": "https://marshalljefferson.bandcamp.com/album/defected-presents-house-masters-marshall-jefferson",
+        "note": "公式コンピレーション収録の再制作版。声が入る場合の空間の使い方を比較する。"
+      },
+      {
+        "title": "Roland — This is Acid: Exploring DJ Pierre’s Phuture Collection",
+        "url": "https://articles.roland.com/this-is-acid-exploring-dj-pierres-phuture-collection/",
+        "note": "本人制作の機材パターンをメーカーが解説。スライドとアクセントの操作の根拠。"
+      }
+    ]
+  },
+  {
+    "id": "idol-kayo",
+    "style": "idol-kayo",
+    "title": "アイドル歌謡",
+    "summary": "1980年代前半の女性ソロ歌謡のうち、短調の下降ベースが八分で駆け抜け、その上で歌が高い音を張り続ける8小節。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「少女A」の短い語尾と、「セカンド・ラブ」の長い旋律を聴き比べる。試奏では、歌に見立てた旋律が伸びている間もベースが8分音符を刻む。前半は小節の頭の低音がラ・ソ・ファ・ミと下がり、5・6小節目では高いファが2拍続く。伴奏の刻みと旋律の長さの違いに耳を向ける。"
+      },
+      {
+        "title": "対象と作り分け",
+        "body": "1980年代前半の女性ソロ歌謡から、中森明菜の初期3作を中心に歌い方と伴奏を比べる。試奏は短調でベースが細かく動くロック寄りの編曲例。110 BPMや打点は試奏用の設定。"
+      },
+      {
+        "title": "旋律の入り方と音域",
+        "body": "1小節目は半拍休んでラ・ド・ミと上がる。5小節目ではラからレへ跳び、その先の高いファを2拍伸ばす。7小節目ではレ・ド・シ♭と下がり、最後のソ♯の後、ループ頭の旋律がラから入り直す。"
+      },
+      {
+        "title": "テンポ・スケール・進行",
+        "body": "試奏は4/4、110 BPM、ストレート。Am｜G｜F｜E7｜Dm｜F｜B♭｜E7(♭9)。Aナチュラルマイナーを軸に、E7でG♯を使い、終盤はB♭とE7の♭9で緊張を強める。以前の長調主体の進行は「明るい歌謡ポップ」で比較できる。"
+      },
+      {
+        "title": "歌い手役の音色・奏法",
+        "body": "歌い手役に内蔵の「歌うストリング」を単音で使う。G♯4〜F5。5・6小節目のF5を強く長く鳴らし、前後の短い音を軽く切る。"
+      },
+      {
+        "title": "ベースとドラム",
+        "body": "ベースは毎拍を八分に割り、0.25〜0.42拍で切る。2拍裏でオクターブ、4拍目で5度、4拍裏で根音。キックは1拍目・2拍裏・3拍目・4拍裏に重ねる。2・4拍のスネアで重心を保ち、ハットは表を少し強く刻む。"
+      },
+      {
+        "title": "伴奏と試聴",
+        "body": "エレピは中域の和音を拍頭で支え、裏拍では短く応答する。伴奏だけで前半の下降と最後のB♭→E7(♭9)を聴き、メロディを戻して後半の高いファが前に出るか比べる。"
+      }
+    ],
+    "references": [
+      {
+        "title": "松田聖子公式作品目録",
+        "url": "https://www.seikomatsuda.co.jp/discography/detail/21",
+        "note": "『Seiko・index』収録曲。初期シングルの表情を聴き比べる入口。"
+      },
+      {
+        "title": "ワーナーミュージック・ジャパン",
+        "url": "https://wmg.jp/akina/news/89381",
+        "note": "「はじめまして」収録映像と各曲の公式公開先。"
+      },
+      {
+        "title": "フジテレビの番組制作記録",
+        "url": "https://www.fujitv.co.jp/otogumi/kikchyfactory/sanspo125.html",
+        "note": "制作スタッフによる松田聖子・松任谷正隆の収録記。"
+      },
+      {
+        "title": "松田聖子「青い珊瑚礁」",
+        "url": "https://sp.universal-music.co.jp/matsuda-seiko/40th/",
+        "note": "まずサビを口ずさみ、息を取る隙間で伴奏を聴く。リンク先の映像は2021年の本人による再録。"
+      },
+      {
+        "title": "中森明菜「スローモーション」",
+        "url": "https://youtu.be/HAh_Z4Uq0UM",
+        "note": "言葉の密度が下がる場所に注目。声を伸ばすと、後ろで動く和音が聞こえてくる。"
+      },
+      {
+        "title": "中森明菜「少女A」",
+        "url": "https://youtu.be/pNNn0izjwDI",
+        "note": "歌の出足と短い語尾を追う。同じ歌手の「スローモーション」と拍の押し方を比べる。"
+      },
+      {
+        "title": "中森明菜「セカンド・ラブ」",
+        "url": "https://youtu.be/i5U93W19Ays",
+        "note": "旋律の長い弧と息継ぎを聴く。伴奏が拍を示している間、歌がどこまで待てるか。"
+      }
+    ]
+  },
+  {
+    "id": "mixture-rock",
+    "title": "ミクスチャーロック",
+    "summary": "1990年代後半の日本。短く区切るラップと伸びるフックを、低いギターリフとキックの噛み合わせでつなぐ。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "山嵐「BOXER’S ROAD」は二人の声と低いリフを、Dragon Ash「陽はまたのぼりくりかえす」は語りから歌への切り替わりを聴く。試奏では前半のギター・ベース・キックに共通のアクセントを置き、4小節目の4拍目を全員で休む。5小節目から旋律とギターの音を伸ばす。"
+      },
+      {
+        "title": "対象と聴き分け方",
+        "body": "1990年代後半の山嵐・Dragon Ashと、2000年にデビューしたRIZEを参照する。日本語ラップとバンドの演奏を組み合わせた例を扱う。以下のテンポ・音高・打点はオリジナル試奏の設定。"
+      },
+      {
+        "title": "テンポ・コード・音域",
+        "body": "100 BPM、4/4。Am｜Am｜G｜Am で語り、F｜G｜Am｜Am で歌に移る。ギターは根音・完全5度・オクターブの三音。歪ませる時も低域に3度を重ねず、短調の色はメロディのドに任せる。別進行はAを長く保持する版と、後半にF→Cを置いて開く版。"
+      },
+      {
+        "title": "リードの音色と旋律",
+        "body": "試奏は声の代理に木管リードを一声使う。最初の二小節はラからド、レまでの狭い音域で、同音連打の強弱を変えて語尾を切る。四小節目末は空け、五小節目で一段高いドを1拍半近く保つ。アドリブはAマイナーブルースを材料に、ブルーノートのミ♭は弱拍の通過音としてミへ解決する。"
+      },
+      {
+        "title": "ベースとキック",
+        "body": "前半はギター、ベース、キックを1拍目・2拍裏・3拍目で合わせる。1拍目の裏にはギターとベースだけの短い打点を置き、3拍目のあとにはキックとベースで五度を打つ小節を作る。後半は根音を1拍以上支え、ギターの余韻の下で5度やオクターブを返す。"
+      },
+      {
+        "title": "ギターとドラムの処理",
+        "body": "サンプルギターにオーバードライブを掛ける。前半は短いゲートでリフの隙間を作り、4小節目は4拍目をバンド全体で空ける。5小節目からギターのゲートを1拍以上に伸ばし、ハットを開く打点を加える。キックとベースを拍のグリッドで揃え、ギターは弦間を3msに詰めてBlack音源の立ち上がりを18ms詰める。裏拍が後ろにもたれないようにする。"
+      },
+      {
+        "title": "実験室での聴きどころ",
+        "body": "メロディをミュートして、2拍裏の食い込み、4小節目の休止、5小節目の広がりだけで区切りが伝わるか確かめる。次にメロディを戻し、案Dでオーバードライブだけを切り替えて、音色が担う重さと奏法が担う押し引きを聴き比べる。"
+      }
+    ],
+    "references": [
+      {
+        "title": "山嵐「BOXER’S ROAD」",
+        "url": "https://yamaarashi.asia/video/",
+        "note": "公式動画一覧の同名MVへ。二人の声が受け渡すところで、低音リフを口ずさみ続けられるか聴いてみよう。"
+      },
+      {
+        "title": "Dragon Ash「陽はまたのぼりくりかえす」",
+        "url": "https://www.youtube.com/watch?v=5ok06tb3NGU",
+        "note": "1998年のシングル。公式MVで、語る声から歌う声へ移ると、一息で届く音の長さがどう変わるかを聴く。"
+      },
+      {
+        "title": "RIZE「カミナリ」",
+        "url": "https://www.sonymusic.co.jp/artist/RIZE/discography/ESCB-2165",
+        "note": "2000年発売のデビュー盤。歌、ベース、ドラムのアクセントが同時に着地する箇所を探す。"
+      }
+    ]
+  },
+  {
+    "id": "neo-shibuya",
+    "title": "ネオ渋谷系",
+    "summary": "2000年代前半の電子ラウンジと歌もの。半拍空けた短い木琴のフックに、裏で切るエレピと歌うベースを重ねる。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「Super Scooter Happy」では歌の反復と伴奏の切れ目を、「Let Me Be With You」では歌とベースの音の長さを聴き比べる。試奏の1小節目はキックとベースが先に鳴り、半拍後からマリンバが入る。4小節目の終わりではマリンバが休み、エレピの短い音が残る。"
+      },
+      {
+        "title": "研究の範囲",
+        "body": "初期capsuleの電子ラウンジを軸に、ROUND TABLE featuring Ninoの歌とリズム隊を比較する。以下のテンポ、打点、音高はオリジナル試奏の設定。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "4/4、124 BPM。Cmaj7｜A7｜Dm7｜G7｜Em7｜A7｜Dm7｜G7。2・6小節目のA7では和音と旋律にド♯が入り、次のDm7へ進む。「ダイアトニックの循環」ではA7をAm7に替え、「IVから始めるラウンジ」ではFmaj7から始める。"
+      },
+      {
+        "title": "マリンバの旋律",
+        "body": "マリンバで歌に見立てた短いフレーズを鳴らす。1小節目は半拍休み、ミ・ソ・ラと上がってソを伸ばす。2小節目の終わりはド♯、3小節目の頭はレ。5小節目は冒頭と同じリズムをソから始める。"
+      },
+      {
+        "title": "バッキングとリリース",
+        "body": "エレピは4小節で一組。短い打点は和音の上2音、伸ばす打点は上3音。1小節目は頭を休み、2小節目は頭から0.70拍支える。4小節目の4拍裏に短い16分を二つ置いて木琴の余白に答える。案Dで「裏拍のカッティング」に替え、同じ音色のまま返事の位置を比較できる。"
+      },
+      {
+        "title": "ベースとドラム",
+        "body": "頭の根音を0.85拍保ち、2拍目の途中で5度からオクターブへ跳ぶ。3拍目のキックのあとに根音で返し、偶数小節の4拍裏には次の根音の半音下を置く。軽い電子ドラムで2・4拍にスネア、ハットは8分、裏を弱くする。スイングは0、拍を後ろにずらさず長さと休符で弾ませる。"
+      },
+      {
+        "title": "実験室での聴き比べ",
+        "body": "メロディを消して、エレピとベースだけでコードの移り変わりを聴く。メロディを戻し、1小節目の入りと4小節目の休符で、伴奏の聞こえ方がどう変わるか確かめる。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Super Scooter Happy",
+        "url": "https://www.youtube.com/watch?v=wRGo0B33WKY",
+        "note": "capsule（2004）。歌の短いひとかたまりを覚えたら、同じ言葉が戻る直前の伴奏に耳を移してみよう。"
+      },
+      {
+        "title": "Let Me Be With You",
+        "url": "https://www.youtube.com/watch?v=IoPsb0pfKDE",
+        "note": "ROUND TABLE featuring Nino（2002）。繰り返す歌のフックと、その下を別の長さで進む低音を追う。"
+      },
+      {
+        "title": "Groovin’ Magic",
+        "url": "https://www.youtube.com/watch?v=xrZeY6CAvMY",
+        "note": "ROUND TABLE featuring Nino（2005）。同じ歌い手のまま、リズム隊の押し出しがどう変わるかを聴き比べる。"
+      },
+      {
+        "title": "ポータブル空港",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/112",
+        "note": "capsule（2004）。作品リストの3曲目。空港という舞台を音の切り替わりから想像してみよう。"
+      },
+      {
+        "title": "空飛ぶ都市計画",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/109",
+        "note": "capsule（2005）。百瀬義行との短編映像シリーズに結びついた作品。"
+      },
+      {
+        "title": "jelly（album-edit）",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/106",
+        "note": "capsule（2006）。後続作品の比較用。歌の反復とダンスビートに注目。"
+      },
+      {
+        "title": "ヤマハ『S.F. sound furniture』",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/112",
+        "note": "発売年、参加者、音楽的背景と素材。"
+      },
+      {
+        "title": "フライングドッグ『Let Me Be With You』",
+        "url": "https://www.jvcmusic.co.jp/flyingdog/-/Discography/A016988/VICL-35372.html",
+        "note": "アニメ、ユニットとリリースの関係。"
+      },
+      {
+        "title": "ヤマハ『L.D.K. Lounge Designers Killer』",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/108",
+        "note": "高速ラウンジ、カットアップ、ハウスという当時の作品紹介。"
+      },
+      {
+        "title": "南波志帆インタビュー",
+        "url": "https://e.usen.com/archive/sub-archive/21434.html",
+        "note": "呼び名が歌い手にどう届いたかを本人が語る。"
+      }
+    ]
+  },
+  {
+    "id": "techno-pop-revival",
+    "title": "テクノポップ・リバイバル（中田ヤスタカ系）",
+    "summary": "加工した声の短い反復と四つ打ち。2000年代後半のPerfumeとcapsuleを手掛かりに、声と電子音の組み合わせを扱う。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「ポリリズム」の歌入りとインスト版［1］を比べ、声がない間もどの音が拍を示すか聴く。試奏の1・2小節目ではリードが同じ音を3回鳴らして半拍休む。1小節目はその連打の最後とエレピの最初の打点が重なる。"
+      },
+      {
+        "title": "和声と進行",
+        "body": "Cメジャーを中心に、1小節1コードで F → G → Em → Am → F → G → C → C。5小節目は冒頭と同じリズムを、ミより半音高いファから始める。"
+      },
+      {
+        "title": "主旋律の音色とフレーズ",
+        "body": "「チョコレイト・ディスコ」［2］のような短い歌の反復を手掛かりにする。試奏ではパルス波のリードで、同じ音を8分音符・16分音符・16分音符の順に鳴らす。半拍の休符のあと、一つ上の音に進む。"
+      },
+      {
+        "title": "バッキング・ベース・ドラム",
+        "body": "エレピは和音を短く切る。ベースは1・3拍目に根音を置き、その間にオクターブや5度を挟む。キックは4分音符、スネアは2・4拍。ハイハットは8分音符。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "1小節目の同音3連打と休符を聴き、次にリードを消して、その間もキックが同じ間隔で鳴り続けるところを確かめる。"
+      },
+      {
+        "title": "調査範囲と試奏条件",
+        "body": "テンポ・音価・コードはOttoのオリジナル8小節の設定。4/4、128 BPM。"
+      }
+    ],
+    "references": [
+      {
+        "title": "ポリリズム／Original Instrumental",
+        "url": "https://www.perfume-web.jp/discography/detail.php?cid=1&id=15",
+        "note": "2007年シングルの1曲目と4曲目。声の入る場所を同じ伴奏で比較できる。"
+      },
+      {
+        "title": "チョコレイト・ディスコ",
+        "url": "https://www.perfume-web.jp/discography/detail.php?cid=2&id=19",
+        "note": "『GAME』5曲目。題名を歌う短句の反復が手掛かり。"
+      },
+      {
+        "title": "GAME",
+        "url": "https://www.perfume-web.jp/discography/detail.php?cid=2&id=19",
+        "note": "3曲目。歌とシンセの前後関係を比較。"
+      },
+      {
+        "title": "マカロニ",
+        "url": "https://www.perfume-web.jp/discography/detail.php?cid=2&id=19",
+        "note": "6曲目。歌の長さと伴奏の空き方を比べる対照例。"
+      },
+      {
+        "title": "capsule — jelly (album-edit)",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/106?ima=0000&link=ROBO004",
+        "note": "2006年の『FRUITS CLiPPER』3曲目。レーベルはフィルター・ディスコ・ハウスとして紹介。"
+      },
+      {
+        "title": "Perfume",
+        "url": "https://www.perfume-web.jp/profile/",
+        "note": "歌とダンスを一体化した3人組。"
+      },
+      {
+        "title": "capsule",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/106",
+        "note": "中田ヤスタカとこしじまとしこの制作。"
+      },
+      {
+        "title": "capsuleのクラブ・ポップ",
+        "url": "https://www.yamahamusic.co.jp/s/ymc/discography/106",
+        "note": "ヤマハの『FRUITS CLiPPER』作品資料。"
+      },
+      {
+        "title": "フェスでのステージ表現",
+        "url": "https://www.perfume-web.jp/profile/",
+        "note": "Perfumeの活動歴。"
+      }
+    ]
+  },
+  {
+    "id": "japanese-piano-house",
+    "title": "ジャパニーズ・ハウス（ピアノハウス）",
+    "summary": "DAISHI DANCEの作品を中心に、四つ打ちの上でピアノが旋律とリズムを担うハウスを扱う。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「LOVE, TRUST, BELIEVE」［1］は、歌が伸びる間の鍵盤に注目する。試奏の1小節目はキックが四つ打ちを保ち、ピアノは1拍目の頭、その拍の最後の16分音符、2拍目の裏で和音を打つ。2小節目になると打点が減り、和音が長く残る。"
+      },
+      {
+        "title": "和声と進行",
+        "body": "Cメジャー。Fmaj7 → Em7 → Am7 → Am7の和音には共通してミが入る。後半は Dm7 → G7 → Cmaj7 → Cmaj7。短調から始まる版や、Dm7 → G7 → Cmaj7を最初に聴かせる版もある。"
+      },
+      {
+        "title": "主旋律の音色とフレーズ",
+        "body": "歌に見立てたリードは、1小節目の1拍裏にミで入り、その次のソを1拍半伸ばす。7小節目の頭では高いドを2拍伸ばし、その下でピアノが短い打鍵を続ける。"
+      },
+      {
+        "title": "バッキング・ベース・ドラム",
+        "body": "キックは毎拍の頭、ハイハットは裏拍。ベースは根音・5度・オクターブを行き来する。ピアノは短い打鍵を約0.2拍、長いところを最大1.4拍鳴らし、小節ごとに刻み方を変える。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "ピアノを聴きながらキックの四拍を数えると、1・2小節目で和音の入る位置と長さが変わるのが分かる。次に7小節目で、高いドの下にある短い打鍵を追う。"
+      },
+      {
+        "title": "調査範囲と試奏条件",
+        "body": "テンポ・音価・コードはOttoのオリジナル8小節の設定。4/4、126 BPM。"
+      }
+    ],
+    "references": [
+      {
+        "title": "LOVE, TRUST, BELIEVE",
+        "url": "https://www.youtube.com/watch?v=QBALXIVaUlc",
+        "note": "公式配信。Lori Fineの声が伸びる所の伴奏に注目。"
+      },
+      {
+        "title": "LET LIFE LOOSE (Re-Edit)",
+        "url": "https://www.youtube.com/watch?v=oAtKXC898fs",
+        "note": "公式配信。歌と鍵盤のフレーズの長さを比べる。"
+      },
+      {
+        "title": "MOON GARDEN",
+        "url": "https://www.youtube.com/watch?v=y8N9b2lVfV8",
+        "note": "公式配信。インストで旋律を担う音色を追う。"
+      },
+      {
+        "title": "DAISHI DANCE",
+        "url": "https://www.universal-music.co.jp/daishidance/biography/",
+        "note": "ピアノやストリングスを中心に置くDJ・作り手。"
+      },
+      {
+        "title": "札幌のハウス・パーティー",
+        "url": "https://www.universal-music.co.jp/daishidance/biography/",
+        "note": "活動拠点とロングセットの記録。"
+      },
+      {
+        "title": "PIANO project. とビートレス作品",
+        "url": "https://www.universal-music.co.jp/daishidance/biography/",
+        "note": "2010年以降の共同制作と作品歴。"
+      },
+      {
+        "title": "DAISHI DANCE — P.I.A.N.O.",
+        "url": "https://www.youtube.com/watch?v=Wjs-RKFo18Y",
+        "note": "公式配信。ピアノの旋律と四つ打ちの役割を聴き比べる。"
+      },
+      {
+        "title": "STUDIO APARTMENT feat. Monique Bingham — Flight",
+        "url": "https://www.studioapartment.jp/posts/487001/",
+        "note": "2004年の『WORLD LINE』収録。歌を前に出した同時期の国内ハウスの比較例。"
+      }
+    ]
+  },
+  {
+    "id": "psychedelic-trance",
+    "title": "サイケデリックトランス",
+    "summary": "90年代のゴアトランスを手掛かりに、キックと短いベースが拍を分け合うサイケデリックトランスの一系統を扱う。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「Geomantik」［1］では反復する音型と低音、「Noises from the Darkness」［2］では背景の音の出入りに耳を向ける。試奏は拍の頭にキック、その後の16分音符3つに短いベースを置く。同じ音を刻み続ける低音の上で、リードの音型が少しずつ変わる。"
+      },
+      {
+        "title": "和声と進行",
+        "body": "初めの4小節はAm。後半は F → Am → E → Am と進む。7小節目の最後にリードがソ♯を鳴らし、8小節目の頭でラに戻る。「主音のペダル」ではAmを6小節保つ。"
+      },
+      {
+        "title": "主旋律の音色とフレーズ",
+        "body": "鋸歯状波のリードがラ・シ♭・ラと動き、半音上のシ♭から主音に戻る。1〜3小節目ではこの出だしを繰り返し、途中で跳ぶ高さと、その後の下がり方を変える。"
+      },
+      {
+        "title": "バッキング・ベース・ドラム",
+        "body": "伴奏のシンセは和音の中から一音ずつ拾って短く鳴らす。ベースは1音を0.17拍で切り、次の打点との間を空ける。ハイハットは主に8分の裏拍で、偶数小節の後半は16分の打点も加える。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "1〜3小節目はベースが1小節に12回鳴る。4小節目は最後の2音を抜き、キックの間に余白ができる。低音が途切れる箇所と次の小節の頭を聴き比べる。"
+      },
+      {
+        "title": "調査範囲と試奏条件",
+        "body": "テンポ・音価・コードはOttoのオリジナル8小節の設定。4/4、144 BPM。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Prana — Geomantik",
+        "url": "https://matsuridigital.bandcamp.com/album/goa-trance-forever-vol-1-compiled-by-tsuyoshi-suzuki",
+        "note": "1曲目。短い音型が続く間の低域を追う。"
+      },
+      {
+        "title": "The Infinity Project — Noises from the Darkness",
+        "url": "https://matsuridigital.bandcamp.com/album/goa-trance-forever-vol-1-compiled-by-tsuyoshi-suzuki",
+        "note": "2曲目。空間を使う音とリズムの役割を比べる。"
+      },
+      {
+        "title": "Prana — Scarab",
+        "url": "https://matsuridigital.bandcamp.com/album/goa-trance-forever-vol-1-compiled-by-tsuyoshi-suzuki",
+        "note": "6曲目。上声の入り替わりを聴く。"
+      },
+      {
+        "title": "Total Eclipse — Aliens",
+        "url": "https://matsuridigital.bandcamp.com/album/goa-trance-forever-vol-1-compiled-by-tsuyoshi-suzuki",
+        "note": "7曲目。別の制作陣による対照例。"
+      },
+      {
+        "title": "Tsuyoshi Suzuki / Prana",
+        "url": "https://matsuridigital.bandcamp.com/album/goa-trance-forever-vol-1-compiled-by-tsuyoshi-suzuki",
+        "note": "選曲者で、Prana名義でも参加。"
+      },
+      {
+        "title": "Skizologic",
+        "url": "https://matsuridigital.bandcamp.com/track/samsara",
+        "note": "後年の共作を通じて音作りの変化を辿る。"
+      },
+      {
+        "title": "90年代のゴア・トランス",
+        "url": "https://matsuridigital.bandcamp.com/album/goa-trance-forever-vol-1-compiled-by-tsuyoshi-suzuki",
+        "note": "Tsuyoshi Suzuki選曲の8曲。"
+      },
+      {
+        "title": "ゴアと現行プロダクションの接点",
+        "url": "https://matsuridigital.bandcamp.com/track/samsara",
+        "note": "PranaとSkizologicによる共作。"
+      }
+    ]
+  },
+  {
+    "id": "cyber-trance",
+    "title": "サイバートランス",
+    "summary": "2001〜02年の国内Cyber TRANCEの歌ものとフロア用展開を題材に、長い上声と分散和音の対比を作る。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「Depend on you」［1］と「kanariya」［2］で、歌が伸びる間のシンセとキックを聴く。試奏は4小節目の後半でキック、ベース、分散和音を止め、5小節目の頭で高いドと四つ打ちを戻す。"
+      },
+      {
+        "title": "和声と進行",
+        "body": "Cm → A♭ → E♭ → B♭ → Cm → A♭ → Fm → G。最後のGの上でリードがシを鳴らす。ループ頭ではリードはミ♭に入り、低音がドに戻る。"
+      },
+      {
+        "title": "主旋律の音色とフレーズ",
+        "body": "厚みのあるスーパーソーで歌に見立てた旋律を鳴らす。4小節目の頭ではファを2拍半伸ばし、次の小節の頭で高いドに跳ぶ。"
+      },
+      {
+        "title": "バッキング・ベース・ドラム",
+        "body": "シンセは和音の下・中・上・中の順に8分音符で鳴らす。キックは毎拍の頭、ベースは各拍の裏。4小節目の後半ではこの3パートが止まり、スネアとハイハットが残る。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "3小節目の分散和音と低音を覚えてから、4小節目の後半で何が止まるかを聴く。5小節目の頭では、キックと高いドが同時に入る。"
+      },
+      {
+        "title": "調査範囲と試奏条件",
+        "body": "リンク先の録音版・作品情報を照合。上の打点・音価・コードはOtto用のオリジナル設計。4/4、138 BPM、8小節。数値は試奏設定で、参考曲の実測・採譜ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Depend on you (Svenson & Gielen Mix)",
+        "url": "https://avex.jp/ayu/discography/detail.php?id=1003345",
+        "note": "1曲目。旋律とキックが重なる瞬間を聴く。"
+      },
+      {
+        "title": "kanariya (system F remix)",
+        "url": "https://avex.jp/ayu/discography/detail.php?id=1003345",
+        "note": "10曲目。シンセの持続と歌の間を比較。"
+      },
+      {
+        "title": "fragile (Airwave remix)",
+        "url": "https://avex.jp/elt/discography/detail.php?id=1002330",
+        "note": "3曲目。別の作家による空間の取り方。"
+      },
+      {
+        "title": "For the moment (system F remix)",
+        "url": "https://avex.jp/elt/discography/detail.php?id=1002330",
+        "note": "10曲目。作り手が同じで原曲の歌手が異なる比較例。"
+      },
+      {
+        "title": "浜崎あゆみ / Ferry Corsten",
+        "url": "https://www.avex.jp/ayu/news/detail.php?id=1095214",
+        "note": "歌手とSystem F名義でも活動する制作者。"
+      },
+      {
+        "title": "Every Little Thing",
+        "url": "https://avex.jp/elt/discography/detail.php?id=1002330",
+        "note": "2002年のCyber TRANCE盤。"
+      },
+      {
+        "title": "欧州トランスと国内歌もの",
+        "url": "https://avex.jp/ayu/discography/detail.php?id=1003345",
+        "note": "2001年盤の原曲と制作陣。"
+      },
+      {
+        "title": "共同制作曲 Connected",
+        "url": "https://www.avex.jp/ayu/news/detail.php?id=1095214",
+        "note": "avexによる制作クレジットと作品の由来。"
+      }
+    ]
+  },
+  {
+    "id": "hime-trance",
+    "title": "姫トラ（ギャルトランス）",
+    "summary": "2000年代中盤の姫トランス・コンピにある女性ボーカルのダンス曲を題材に、歌の呼び掛けと二音の返事を置く。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "TSUKASA「In My Heart」［1］の伸びる歌と、Smile.dk「Butterfly」［2］の繰り返すサビを聴き比べる。試奏の1小節目はファ・ソを8分音符で鳴らし、ラを1拍半伸ばす。半拍休んでソ・ファと短く返す。"
+      },
+      {
+        "title": "和声と進行",
+        "body": "Cメジャー。F → G → Em → Am → F → G → C → C。7小節目の頭で高いドを伸ばしてから下がり、8小節目は1オクターブ下のドから始める。"
+      },
+      {
+        "title": "主旋律の音色とフレーズ",
+        "body": "歌の代わりにパルス波のリードを使う。4小節目はラを2拍伸ばし、1拍休んでミ・ソの2音で句を閉じる。5小節目は冒頭のリズムをラから始め、より高いドに届く。"
+      },
+      {
+        "title": "バッキング・ベース・ドラム",
+        "body": "キックは四つ打ち、ベースは裏拍、スネアは2・4拍。4・8小節目でベースは後半に5度からオクターブへ上がり、スネアは小節末で打点を増やす。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "1小節目はラが伸びたあとの半拍の休符と、ソ・ファの返しを聴く。4小節目は旋律が休む3拍目にシンセの和音が入り、次の短い二音へつながる。"
+      },
+      {
+        "title": "調査範囲と試奏条件",
+        "body": "リンク先の録音版・作品情報を照合。上の打点・音価・コードはOtto用のオリジナル設計。4/4、148 BPM、8小節。数値は試奏設定で、参考曲の実測・採譜ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "TSUKASA — In My Heart (HEAVENS WiRE Remix)",
+        "url": "https://www.dancemania-ex.com/dancemania/tocp64288.html",
+        "note": "歌の長音の前後で伴奏が空ける隙間を聴く。"
+      },
+      {
+        "title": "Smile.dk — Butterfly (Delaction Remix)",
+        "url": "https://www.dancemania-ex.com/dancemania/tocp64288.html",
+        "note": "フックの反復を比べる対照曲。"
+      },
+      {
+        "title": "TSUKASA — Prologue (SPACEY vs. garamonn Remix)",
+        "url": "https://www.dancemania-ex.com/dancemania/tocp64350.html",
+        "note": "シリーズ3。歌の呼吸とキックの関係を比較。"
+      },
+      {
+        "title": "TSUKASA / HEAVENS WiRE",
+        "url": "https://www.dancemania-ex.com/dancemania/tocp64288.html",
+        "note": "初期盤に参加した歌い手と制作者。"
+      },
+      {
+        "title": "4 SKIPS",
+        "url": "https://www.dancemania-ex.com/dancemania/tocp64350.html",
+        "note": "姫トランス3の収録アーティスト。"
+      },
+      {
+        "title": "90年代ダンスポップと国内トランス",
+        "url": "https://www.dancemania-ex.com/dancemania/tocp64288.html",
+        "note": "初期の姫トランスの収録曲と参加者。"
+      },
+      {
+        "title": "同人クラブ音楽での新作",
+        "url": "https://linkco.re/xSMPMptq?lang=ja",
+        "note": "DJ Genkiの2018年コンピレーション。"
+      },
+      {
+        "title": "国立国会図書館『姫トランス』",
+        "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000008133195",
+        "note": "東芝EMIの2006年盤（TOCP-64288）の書誌と収録曲。"
+      }
+    ]
+  },
+  {
+    "id": "j-core",
+    "title": "J-CORE",
+    "summary": "高速の四つ打ちに裏打ちのサブを噛み合わせ、旋律の連打とキックを抜く一瞬で、次の頭を大きくする。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「BLUE SKY」では歌の下にある拍を、「DOCUMENTAL」ではシンセとドラムで展開がどう区切られるかを聴く。試奏の1〜3小節目はキックの間に短いベースを置く。4小節目の後半はキックとベースを休み、スネアの打点を詰めて5小節目へつなぐ。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "試奏は4/4、176 BPM、各コード1小節。基本は Am → F → C → G → Am → F → G → E7。別案は長調に抜ける（C → G → Am → F → C → G → F → G）、短調の足踏み（Am → Am → F → G → Am → Am → G → E7）。"
+      },
+      {
+        "title": "メロディとバッキング",
+        "body": "スーパーソーのリードで、冒頭はミを繰り返してソ・ラへ上がる。5小節目は同じリズムをラから始め、ドに届く。8小節目ではE7の上でソ♯を鳴らし、さらにシを経て冒頭に戻る。"
+      },
+      {
+        "title": "低音とドラムの噛み合わせ",
+        "body": "キックは毎拍の頭、スネアは基本的に2・4拍。サブベースと短いシンセの和音は、主にキックの間に入る。4小節目は3拍目からスネアを8分音符、4拍目から16分音符で刻む。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "4小節目の後半から5小節目の頭に注目する。テンポは一定のまま、スネアの刻みが細かくなる箇所と、キック・旋律が戻り、低音が続く箇所で勢いがどう変わるかを聴く。"
+      },
+      {
+        "title": "資料と実装値の範囲",
+        "body": "リンク先の作品情報・公式紹介を照合した。打点、ゲート、BPM、音色と和声はOttoのオリジナル試奏の設定値。原盤の採譜・測定値ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "源屋 feat. 野宮あゆみ — BLUE SKY",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome",
+        "note": "2007年盤2曲目。歌のフックを支える推進力の比較用。"
+      },
+      {
+        "title": "DJ SHIMAMURA — DOCUMENTAL",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome",
+        "note": "同3曲目、DIGITAL REMASTER MIX。声がなくても拍を追えるか。"
+      },
+      {
+        "title": "DJ CHAMP vs REDALiCE — Warp Attacker",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome",
+        "note": "同4曲目。キックに注目する一周と上声に注目する一周を分ける。"
+      },
+      {
+        "title": "Joshka — Cascading Emotions",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome",
+        "note": "同1曲目。旋律の長いまとまりを追う。"
+      },
+      {
+        "title": "umbrella — Optical Force",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome",
+        "note": "同10曲目。低音を基準に上の音の密度を比べる。"
+      },
+      {
+        "title": "Alabaster — Forgotten Ancient",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome",
+        "note": "同12曲目。曲の展開と反復の境目に注目。"
+      },
+      {
+        "title": "REDALiCE — Remm",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome-3",
+        "note": "2009年盤。初期盤と音の輪郭を比べる。"
+      },
+      {
+        "title": "t+pazolite — tsugihagi Construction",
+        "url": "https://tanoc.bandcamp.com/album/hardcore-syndrome-3",
+        "note": "同盤。短い単位での場面転換の比較対象。"
+      },
+      {
+        "title": "HARDCORE SYNDROME",
+        "url": "https://www.tano-c.net/release/tanocd-0008/",
+        "note": "制作元の発売日、収録作家、曲順。"
+      },
+      {
+        "title": "HARDCORE TANO*Cの活動と制作実績",
+        "url": "https://www.tano-c.net/about/",
+        "note": "イベント開催と音楽ゲームへの提供・制作協力。"
+      }
+    ]
+  },
+  {
+    "id": "chiptune",
+    "title": "チップチューン",
+    "summary": "単音の高速な分散和音と、長く保てるパルスの主旋律で、限られた声部に和声と歌を同居させる。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "YMCK「Magical 8bit Tour」を手掛かりに、歌と細かく動く電子音を聴き分ける。試奏の1小節目では、旋律が2拍目で高いドを伸ばす間も、伴奏が和音の構成音を16分音符で鳴らし続ける。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "試奏は4/4、148 BPM、各コード1小節。基本は C → Am → Dm → G7 → F → Em → Dm → G7。別案は冒険のマイナー（Am → F → Dm → E7 → Am → F → Dm → E7）、跳ねるターン（C → A7 → Dm → G7 → F → Em → Dm → G7）。"
+      },
+      {
+        "title": "メロディとバッキング",
+        "body": "旋律はミ・ファ・ソから高いドに跳ぶ。伴奏は和音の低い音・真ん中の音・高い音・真ん中の音を16分音符で繰り返す。4小節目は4拍目、8小節目は3拍目から、この伴奏が止まる。"
+      },
+      {
+        "title": "低音とドラムの噛み合わせ",
+        "body": "ベースは根音、オクターブ上の根音、5度を8分音符で行き来する。キックは1・3拍目、スネアは2・4拍目。偶数小節ではハイハットの打点を減らす。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "1小節目は、高いドの下で動く分散和音に耳を向ける。4・8小節目では分散和音が途中で止まり、旋律と低音が聞き取りやすくなる。"
+      },
+      {
+        "title": "資料と実装値の範囲",
+        "body": "リンク先の作品情報・公式紹介を照合した。打点、ゲート、BPM、音色と和声はOttoのオリジナル試奏の設定値。原盤の採譜・測定値ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Magical 8bit Tour",
+        "url": "https://ymck.net/archives/album/family-music",
+        "note": "2004年盤2曲目、公式MV付き。歌と電子音の役割を比べる。"
+      },
+      {
+        "title": "パステル・キャンディーは悪魔のささやき",
+        "url": "https://ymck.net/archives/album/family-music",
+        "note": "同3曲目。歌の柔らかさと伴奏の輪郭に注目。"
+      },
+      {
+        "title": "Synchronicity",
+        "url": "https://ymck.net/archives/album/family-music",
+        "note": "同8曲目。フレーズを受け渡す場所を探す。"
+      },
+      {
+        "title": "Your Quest is Over",
+        "url": "https://ymck.net/archives/album/family-music",
+        "note": "同12曲目。歌の長音と電子音の関係を追う。"
+      },
+      {
+        "title": "パニックレーサー005",
+        "url": "https://ymck.net/archives/album/family-racing",
+        "note": "2005年盤2曲目。進行感の強い例。"
+      },
+      {
+        "title": "Go YMCK, Go！",
+        "url": "https://ymck.net/archives/album/family-racing",
+        "note": "同3曲目。公式MVで音と絵の同期を確認できる。"
+      },
+      {
+        "title": "カモン！ スウィングオールスターズ",
+        "url": "https://ymck.net/archives/album/family-racing",
+        "note": "同4曲目。一定グリッドに収まらない枝の比較用。"
+      },
+      {
+        "title": "ロッケンロールランデブー featuring 高橋名人",
+        "url": "https://ymck.net/archives/album/family-racing",
+        "note": "同5曲目。8bitという音色とロックンロールの共存。"
+      },
+      {
+        "title": "YMCKによる初作の作品紹介",
+        "url": "https://ymck.net/archives/album/family-music",
+        "note": "発売年、ウィスパーボイスとレトロゲームサウンド。"
+      },
+      {
+        "title": "Magical 8bit Plug",
+        "url": "https://ymck.net/app/magical-8bit-plug-en/",
+        "note": "パルス、ノイズ、アルペジエーターの仕様。"
+      }
+    ]
+  },
+  {
+    "id": "jazzy-hip-hop",
+    "title": "ジャジー・ヒップホップ",
+    "summary": "伸びるエレピに短い返事を挟み、キックとスネアを残したところへ、裏のハットだけ少し遅く置く。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「aruarian dance」と「battlecry」を比べ、器楽のフレーズだけで曲が進む場合と、ラップが伴奏の上に乗る場合を聴く。試奏の1小節目はエレピが先に鳴り、半拍後にフルートが重なる。2小節目はフルートが先に入り、その直後にエレピが鳴る。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "試奏は4/4、88 BPM、各コード1小節。基本は Dm7 → G7 → Cmaj7 → Am7 → Dm7 → G7 → Em7 → A7。別案は短調のサイクル（Am7 → Dm7 → G7 → Cmaj7 → Fmaj7 → Dm7 → E7 → Am7）、二和音の反復（Dm7 → Em7 → Dm7 → Em7 → Dm7 → Em7 → Dm7 → A7）。"
+      },
+      {
+        "title": "メロディとバッキング",
+        "body": "エレピは4音の和音を伸ばしたり、短く鳴らし直したりする。フルートはラ・ド・レと上がり、次の小節でレからド・シへ下りる。5小節目は冒頭のリズムで、高いファまで上がる。"
+      },
+      {
+        "title": "低音とドラムの噛み合わせ",
+        "body": "ベースは1・3拍目に根音を置き、合間に5度を鳴らす。スネアは2・4拍目。ハイハットは裏拍だけ基準の8分音符より0.08拍後ろに置く。表拍を動かさず、裏拍の入り方に差をつける。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "スネアを目印に、ハイハットの表と裏の間隔を聴く。次に1・2小節目を続けて聴き、エレピとフルートのどちらが先に入るかを確かめる。"
+      },
+      {
+        "title": "資料と実装値の範囲",
+        "body": "リンク先の作品情報・公式紹介を照合した。打点、ゲート、BPM、音色と和声はOttoのオリジナル試奏の設定値。原盤の採譜・測定値ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Nujabes — aruarian dance",
+        "url": "https://www.youtube.com/watch?v=XnFOucmKlXA",
+        "note": "FlyingDog公式音源。器楽ループの余白を聴く。"
+      },
+      {
+        "title": "Nujabes feat. Shing02 — battlecry",
+        "url": "https://www.youtube.com/watch?v=fE3tc9-OWA0",
+        "note": "同じ作品のラップ入り。声のための空間を比較。"
+      },
+      {
+        "title": "Nujabes — reflection eternal",
+        "url": "https://open.spotify.com/album/6b08FpNaFFTjc1dJ9DSWfn",
+        "note": "2005年盤3曲目。鍵盤が歌のように聴こえる区切りを追う。"
+      },
+      {
+        "title": "Nujabes feat. Shing02 — Luv (sic.) pt3",
+        "url": "https://open.spotify.com/album/6b08FpNaFFTjc1dJ9DSWfn",
+        "note": "同4曲目。ラップと循環する伴奏を聴く。"
+      },
+      {
+        "title": "Nujabes feat. Cise Starr, Akin — Feather",
+        "url": "https://open.spotify.com/album/6b08FpNaFFTjc1dJ9DSWfn",
+        "note": "同1曲目。MCが替わっても続く拍に注目。"
+      },
+      {
+        "title": "Nujabes — Flowers",
+        "url": "https://open.spotify.com/album/6b08FpNaFFTjc1dJ9DSWfn",
+        "note": "同11曲目。短い反復の中の強弱の比較用。"
+      },
+      {
+        "title": "fat jon — ole",
+        "url": "https://www.jvcmusic.co.jp/flyingdog/-/Discography/A010090/VTCL-60638.html",
+        "note": "同サウンドトラックの別制作者。リードと低域の距離を比較。"
+      },
+      {
+        "title": "Uyama Hiroto — Waltz For Real World",
+        "url": "https://rophrecordings.bandcamp.com/track/waltz-for-real-world",
+        "note": "後続例。反復と演奏の関係を比較する。"
+      },
+      {
+        "title": "FlyingDog・departure",
+        "url": "https://www.jvcmusic.co.jp/flyingdog/-/Discography/A010090/VTCL-60638.html",
+        "note": "参加作家と収録作品。"
+      },
+      {
+        "title": "Hydeout配信・Modal Soul",
+        "url": "https://open.spotify.com/album/6b08FpNaFFTjc1dJ9DSWfn",
+        "note": "発売年、収録曲、参加MC。"
+      },
+      {
+        "title": "MINMI — 四季ノ唄",
+        "url": "https://www.jvcmusic.co.jp/flyingdog/-/Discography/A010090/VTCL-60638.html",
+        "note": "「departure」17曲目。ラップ曲と歌の乗り方を比べる。"
+      }
+    ]
+  },
+  {
+    "id": "seishun-punk",
+    "title": "青春パンク",
+    "summary": "短いギターと走るルートベースで言葉を運び、全員で歌う場面ではギターの一打が広がる。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「あなたに」の繰り返しやすい旋律と、「卒業」で語尾が伸びる箇所を聴き比べる。試奏の前半はギターとベースが8分音符を刻む。4小節目は4拍目で両方が休み、5小節目の頭ではギターと旋律がそろって音を伸ばす。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "試奏は4/4、184 BPM、各コード1小節。基本は C → G → Am → F → C → F → G → C。別案は切ない歌頭（Am → F → C → G → Am → F → G → C）、サブドミナントで応答（F → G → C → Am → F → G → G → C）。"
+      },
+      {
+        "title": "メロディとバッキング",
+        "body": "ギターは根音・5度・オクターブを重ね、前半は短く刻む。歌に見立てたリードは冒頭でソを2回鳴らしてから上がる。5小節目ではドを長く鳴らし、ギターも最初の和音を約1.4拍伸ばす。"
+      },
+      {
+        "title": "低音とドラムの噛み合わせ",
+        "body": "ベースは主に各コードの根音を8分音符で弾く。スネアは2・4拍目、キックは1・3拍目と2・4拍目の裏。4小節目の終わりでギターとベースが止まる間も、ドラムが次の小節へつなぐ。"
+      },
+      {
+        "title": "試奏で聴くところ",
+        "body": "4小節目の終わりで、ギターとベースが止まった後のドラムを聴く。5小節目の頭では、テンポを保ったままギターと旋律の音が長くなる。"
+      },
+      {
+        "title": "資料と実装値の範囲",
+        "body": "リンク先の作品情報・公式紹介を照合した。打点、ゲート、BPM、音色と和声はOttoのオリジナル試奏の設定値。原盤の採譜・測定値ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "MONGOL800 — あなたに",
+        "url": "https://www.mongol800.jp/biography",
+        "note": "2001年盤。短い言葉の反復と伴奏の進み方を比べる。"
+      },
+      {
+        "title": "MONGOL800 — 小さな恋のうた",
+        "url": "https://www.mongol800.jp/25th/",
+        "note": "公式掲載の2013年ライブ版。声が重なる箇所の比較用。"
+      },
+      {
+        "title": "MONGOL800 — ヨロコビノウタ",
+        "url": "https://www.mongol800.jp/biography",
+        "note": "2003年のシングル。語尾を伸ばす間のバンドに注目。"
+      },
+      {
+        "title": "ガガガSP — 卒業",
+        "url": "https://www.sonymusic.co.jp/artist/gagagasp/discography/SRCL-6551",
+        "note": "公式ベスト収録。言葉数の多い箇所と伸ばす箇所を比較。"
+      },
+      {
+        "title": "ガガガSP — 線香花火",
+        "url": "https://www.sonymusic.co.jp/artist/gagagasp/discography/SRCL-6551",
+        "note": "同盤。メロディが動く間のコードの反復を追う。"
+      },
+      {
+        "title": "ガガガSP — 晩秋",
+        "url": "https://www.sonymusic.co.jp/artist/gagagasp/discography/SRCL-6551",
+        "note": "同盤。歌が拍をまたぐ場所に注目。"
+      },
+      {
+        "title": "ガガガSP — 国道二号線",
+        "url": "https://www.sonymusic.co.jp/artist/gagagasp/discography/SRCL-6551",
+        "note": "同盤。語りに近い節から長音へ入る流れを比較。"
+      },
+      {
+        "title": "ガガガSP — はじめて君としゃべった",
+        "url": "https://www.sonymusic.co.jp/artist/gagagasp/discography/SRCL-6551",
+        "note": "同盤。歌い出しの音域と伴奏の速さの対比。"
+      },
+      {
+        "title": "MONGOL800公式年譜",
+        "url": "https://www.mongol800.jp/biography",
+        "note": "MESSAGE発売と自主ツアー、テレビCM。"
+      },
+      {
+        "title": "ガガガSPベストアルバム",
+        "url": "https://www.sonymusic.co.jp/artist/gagagasp/discography/SRCL-6551",
+        "note": "初期シングルを含む作品案内。"
+      }
+    ]
+  },
+  {
+    "id": "chakuuta-jpop",
+    "title": "着うた系J-POP",
+    "summary": "同音を二度呼んでから語尾を長く歌い、ピアノが歌の切れ目を短い高音で埋めるミドルバラード。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "西野カナのサビとFUNKY MONKEY BABYSの歌への切り替わりを聴き比べる。試奏では1・5小節目ともドを8分音符で2回鳴らしてから上がる。1小節目はミ、5小節目はラまで上がって、同じリズムに変化をつける。"
+      },
+      {
+        "title": "テンポと和声",
+        "body": "試奏は4/4、84 BPM、各コード1小節。基本は F → G → Em → Am → F → G → C → C。別案は短調のサビ（Am → F → G → C → Dm → Am → E7 → Am）、ベースが巡るサビ（C → G → Am → Em → F → C → Dm → G）。"
+      },
+      {
+        "title": "メロディとバッキング",
+        "body": "歌を弦楽器風のリードで示す。ピアノは1〜3小節目で和音の音を順に鳴らし、4小節目以降は拍の頭に和音を置いてから単音を返す。"
+      },
+      {
+        "title": "低音とドラムの噛み合わせ",
+        "body": "電子ドラムのスネアは2・4拍、キックは3拍目の直前にも置く。低音は1拍目から1.68拍、3拍目から1.24拍保持し、4拍裏に5度だけを短く置く。歌詞の間合いに合わせた84 BPMの試作値。"
+      },
+      {
+        "title": "試奏の採用条件",
+        "body": "1小節目と5小節目の頭を比べ、二つの短いドの後にどこまで上がるかを聴く。8小節目では旋律のドとピアノの和音が長く残る。"
+      },
+      {
+        "title": "資料と実装値の範囲",
+        "body": "リンク先の作品情報・公式紹介を照合した。打点、ゲート、BPM、音色と和声はOttoのオリジナル試奏の設定値。原盤の採譜・測定値ではない。"
+      }
+    ],
+    "references": [
+      {
+        "title": "西野カナ — Best Friend",
+        "url": "https://www.sonymusic.co.jp/Music/Info/kananishino/5thyear/sp/2010.html",
+        "note": "2010年2月シングル。跳ね上がる歌の一音と語尾を比較。"
+      },
+      {
+        "title": "西野カナ — 会いたくて 会いたくて",
+        "url": "https://www.sonymusic.co.jp/Music/Info/kananishino/5thyear/sp/2010.html",
+        "note": "同年5月。タイトルの言葉を反復するサビに注目。"
+      },
+      {
+        "title": "西野カナ — if",
+        "url": "https://www.sonymusic.co.jp/Music/Info/kananishino/5thyear/sp/2010.html",
+        "note": "同年8月。クワイアを含む広がりの比較。"
+      },
+      {
+        "title": "西野カナ — 君って",
+        "url": "https://www.sonymusic.co.jp/Music/Info/kananishino/5thyear/sp/2010.html",
+        "note": "同年11月。長く歌えるテンポの比較対象。"
+      },
+      {
+        "title": "FUNKY MONKEY BABYS — 告白",
+        "url": "https://dreamusic.co.jp/artist/funky-monkey-babys/2486.html",
+        "note": "2008年シングル。複数の声とサビのまとまり。"
+      },
+      {
+        "title": "FUNKY MONKEY BABYS — 桜",
+        "url": "https://20062013.funkymonkeybabys.com/discography/album.html",
+        "note": "公式作品集。メロディの反復を男性グループの曲で比較。"
+      },
+      {
+        "title": "FUNKY MONKEY BABYS — Lovin’ Life",
+        "url": "https://20062013.funkymonkeybabys.com/discography/album.html",
+        "note": "同作品集。ラップと歌の切り替わりに注目。"
+      },
+      {
+        "title": "FUNKY MONKEY BABYS — もう君がいない",
+        "url": "https://20062013.funkymonkeybabys.com/discography/album.html",
+        "note": "同作品集。恋歌メドレーにも採られた曲。"
+      },
+      {
+        "title": "レーベルゲート・2010年6月発表",
+        "url": "https://labelgate.com/information/pdf/LAG_Info_100609.pdf",
+        "note": "携帯電話での再生に基づく調査。"
+      },
+      {
+        "title": "西野カナ2010年の作品",
+        "url": "https://www.sonymusic.co.jp/Music/Info/kananishino/5thyear/sp/2010.html",
+        "note": "発売日、制作陣、映像作品との関係。"
+      }
+    ]
+  },
+  {
+    "id": "akiba-denpa",
+    "title": "秋葉系・電波ソング",
+    "summary": "歌い手の早口に、機械音が短く返事する秋葉系の掛け合い。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「ガチャガチャきゅ～と・ふぃぎゅ@メイト」［1］の題名を歌う部分と、「さくらんぼキッス！」［2］の掛け声を比べる。試奏の1小節目は同じ音を16分音符で2回鳴らしてから上へ跳び、途中に半拍の休符を挟む。"
+      },
+      {
+        "title": "テンポ・和声",
+        "body": "166 BPM、4/4、ストレート。初期進行は C → G → Am → G → F → Em → Dm → G7。コールを長くは C → C → F → G → Am → F → G → C。短調に寄り道は Am → G → F → E7 → F → G → Am → E7。"
+      },
+      {
+        "title": "歌とリードの音域・スケール",
+        "body": "チップ音のリードを掛け声に見立てる。5・6小節目は同じ音を8分音符で2回鳴らし、高い音を1拍伸ばす。短い音で下がってから、最後の1拍を休む。"
+      },
+      {
+        "title": "バッキング・ベース・ドラムの噛み合わせ",
+        "body": "エレピは短く和音を打つ。2小節目は4拍目の最後の16分音符で和音を鳴らし、次の拍より少し先に入る。ベースは根音、5度、オクターブを行き来する。"
+      },
+      {
+        "title": "試奏で確かめること",
+        "body": "5・6小節目の最後の1拍ではリードが止まり、その間も伴奏が鳴る。声に見立てた音と伴奏のリズムを別々に追う。"
+      },
+      {
+        "title": "資料と試奏の範囲",
+        "body": "下記の公式録音・作品目録・制作者資料で参加者と曲を照合。BPM・音高・打点・ゲートは今回の8小節の設計値。参考録音の実測・採譜値は未確認。"
+      }
+    ],
+    "references": [
+      {
+        "title": "MOSAIC.WAV — ガチャガチャきゅ～と・ふぃぎゅ@メイト",
+        "url": "https://www.youtube.com/watch?v=CSq9z9qUxgQ",
+        "note": "公式配信。タイトルを呼ぶ箇所で、誰が返事を受け持つかを追う。"
+      },
+      {
+        "title": "KOTOKO — さくらんぼキッス！～爆発だも～ん～",
+        "url": "https://www.kotoko.asia/posts/pages/vvtjhn",
+        "note": "2003年のゲームOP。説明口調とサビの声量の落差を比べる。"
+      },
+      {
+        "title": "MOSAIC.WAV — キミは何テラバイト？",
+        "url": "https://www.mosaicwav.com/archives/1017531003.html",
+        "note": "シングル1曲目と4曲目の歌なし版で言葉のリズムを比較。"
+      },
+      {
+        "title": "MOSAIC.WAV — マスターアップ！グレィトアキバトラー",
+        "url": "https://www.mosaicwav.com/archives/1017531003.html",
+        "note": "同盤2曲目。合いの手を入れられる位置を探す。"
+      },
+      {
+        "title": "MOSAIC.WAV — 電気の恋人",
+        "url": "https://www.mosaicwav.com/archives/1017530714.html",
+        "note": "秋葉原イベントの公式演目。ゲームの外でも演奏された楽曲。"
+      },
+      {
+        "title": "MOSAIC.WAV — 洗脳・搾取・虎の巻",
+        "url": "https://www.mosaicwav.com/archives/1017530714.html",
+        "note": "秋葉原イベントの公式演目。ゲームの外でも演奏された楽曲。"
+      },
+      {
+        "title": "MOSAIC.WAV — ぱんちゅありー",
+        "url": "https://www.mosaicwav.com/archives/1017530714.html",
+        "note": "秋葉原イベントの公式演目。ゲームの外でも演奏された楽曲。"
+      },
+      {
+        "title": "MOSAIC.WAV — SPACE! WAVE! AKIBA-POP!!",
+        "url": "https://www.mosaicwav.com/archives/1017530714.html",
+        "note": "秋葉原イベントの公式演目。ゲームの外でも演奏された楽曲。"
+      }
+    ]
+  },
+  {
+    "id": "ive-game-song",
+    "title": "美少女ゲーム主題歌（I've系）",
+    "summary": "四つ打ちと細かなシンセの上で、短調のメロディが長く伸びる。2000年代のI’veによるPCゲーム主題歌の一系統。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「Face of Fact」［1］と川田まみの「IMMORAL」［5］を入口に、歌の長い音を電子音の伴奏がどう支えるかに注目する。試奏の2小節目ではファを2拍伸ばす間も、四つ打ち、裏拍のベース、シンセの分散和音が続く。「Leaf ticket」［4］や、島みやえい子の「SNOW -Album Mix-」［7］も並べて、曲ごとに歌と伴奏の重なり方を比べたい。"
+      },
+      {
+        "title": "テンポ・和声",
+        "body": "試奏は138 BPM、4/4、ストレート。初期進行は1小節1コードで Am → F → G → Em → F → Dm → E7 → Am。「Amを2小節保つ」は Am → Am → F → G → Dm → F → E7 → Am。「Fから始める」は F → G → Em → Am → F → Dm → G → E7。"
+      },
+      {
+        "title": "歌とリードの音域・スケール",
+        "body": "歌の旋律を鋸歯状波のシンセで鳴らす。1小節目は半拍休んでラから入り、5小節目は同じリズムの出だしをドから始め、高いラまで上がる。基本はAナチュラルマイナー。初期進行では7小節目のE7でソ♯を2拍伸ばし、8小節目の頭で半音上のラに進む。"
+      },
+      {
+        "title": "バッキング・ベース・ドラムの噛み合わせ",
+        "body": "キックは毎拍の頭、ベースは各拍の裏。スネアは2・4拍目、ハイハットは8分音符。伴奏のシンセは和音を一音ずつ鳴らし、ときどき16分音符を挟む。2小節目では、ファを伸ばす旋律と、キックの間を動くベースと鍵盤を聴き分けられる。"
+      },
+      {
+        "title": "試奏で確かめること",
+        "body": "2小節目はリードのファを追いながら、キックとベースが交互に鳴る位置を聴く。5小節目で冒頭のリズムが戻り、より高い音に向かうこと、7〜8小節目でソ♯からラに解決することを確かめる。"
+      },
+      {
+        "title": "資料と試奏の範囲",
+        "body": "下のリンクは作品情報・収録曲・公演記録。試奏は短調の歌と四つ打ちの組み合わせを確かめるためのオリジナル8小節。テンポ、音色、打点は試奏の設定値。"
+      }
+    ],
+    "references": [
+      {
+        "title": "KOTOKO — Face of Fact",
+        "url": "https://www.kotoko.asia/posts/pages/atxnvm",
+        "note": "2002年『BALDR FORCE』OP。作詞KOTOKO、作曲C.G mix、編曲C.G mix・FISH TONE。"
+      },
+      {
+        "title": "KOTOKO — jihad",
+        "url": "https://www.kotoko.asia/posts/pages/xlrpjp",
+        "note": "公式の作品情報・クレジット。"
+      },
+      {
+        "title": "KOTOKO — 原罪のレクイエム",
+        "url": "https://www.kotoko.asia/posts/pages/tpsgvq",
+        "note": "公式の作品情報・クレジット。"
+      },
+      {
+        "title": "KOTOKO — Leaf ticket",
+        "url": "https://www.kotoko.asia/posts/pages/pvlcum",
+        "note": "2005年『パルフェ ～chocolat second brew～』OP。作詞KOTOKO、作曲・編曲C.G mix。"
+      },
+      {
+        "title": "川田まみ — IMMORAL",
+        "url": "https://ive-sound.jp/media/?id=94",
+        "note": "『COLLECTIVE』3曲目。作詞KOTOKO、作編曲は中沢伴行。歌が伸びる間のシンセと低音の動きを「Face of Fact」と比べる。"
+      },
+      {
+        "title": "川田まみ — eclipse",
+        "url": "https://ive-sound.jp/media/?id=94",
+        "note": "『COLLECTIVE』12曲目の川田まみ歌唱版。「IMMORAL」と歌い出しからサビへの運びを比べる。"
+      },
+      {
+        "title": "島みやえい子 — SNOW -Album Mix-",
+        "url": "https://ive-sound.jp/media/?id=90",
+        "note": "『LAMENT』2曲目のアルバム版。作編曲は高瀬一矢。同じ盤の「Face of Fact」と歌と伴奏のバランスを比べる。"
+      },
+      {
+        "title": "SHIHO — birthday eve",
+        "url": "https://ive-sound.jp/media/?id=44",
+        "note": "『Disintegration』11曲目。作詞は元長柾木、作編曲は高瀬一矢。歌の区切りで伴奏がどう動くかを聴く。"
+      },
+      {
+        "title": "MELL — 美しく生きたい",
+        "url": "https://ive-sound.jp/media/?id=51",
+        "note": "『regret』6曲目。初期のI’veで、歌と電子音がどう重なるかを聴く。"
+      },
+      {
+        "title": "彩菜 — Last regrets",
+        "url": "https://ive-sound.jp/media/?id=51",
+        "note": "『regret』2曲目。『Kanon』の主題歌で、作曲はKey、編曲は高瀬一矢。メロディと伴奏の密度を比べる。"
+      }
+    ]
+  },
+  {
+    "id": "late-night-anime",
+    "title": "深夜アニメ主題歌・キャラクターソング",
+    "summary": "2000年代後半の深夜アニメから、登場人物が作中で演奏する学園バンドの曲に注目する。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「God knows...」［3］では歌とギターの分担を、「ふわふわ時間」［7］では楽器を一つずつ抜いた音源で各パートの役割を聴く。試奏の4小節目はギターが4拍目に入る前に止まり、ベースとスネアが残る。5小節目の頭でギターと旋律が戻る。"
+      },
+      {
+        "title": "テンポ・和声",
+        "body": "154 BPM、4/4、ストレート。初期進行は F → G → Em → Am → Dm → G → C → G。バンドの明るい循環は C → G → Am → Em → F → C → Dm → G。短調の劇中ステージは Am → F → G → Em → Dm → Am → E7 → Am。"
+      },
+      {
+        "title": "歌とリードの音域・スケール",
+        "body": "歌の旋律をリード音色で鳴らす。冒頭は8分休符の後、ドからファへ4度上がる。2小節目は高いシを2拍伸ばし、7小節目はさらに上のドに届く。初期進行はCメジャー。"
+      },
+      {
+        "title": "バッキング・ベース・ドラムの噛み合わせ",
+        "body": "ギターは短い和音を刻む。ベースは奇数小節で8分音符を並べ、根音・5度・オクターブを行き来する。偶数小節は拍の頭で伸ばす音も入る。スネアは2拍目と4拍目を軸に、4・8小節目の終わりで打点を増やす。"
+      },
+      {
+        "title": "試奏で確かめること",
+        "body": "2小節目は、シが伸びている間にギターとベースがどこで動くかを聴く。4小節目の終わりはギターが止まった後のスネアを、次の小節の頭では歌とギターが同時に戻るところを聴く。"
+      },
+      {
+        "title": "資料と試奏の範囲",
+        "body": "参考曲は作品・レーベルの公式資料で収録内容を確認した。試奏は学園バンドの歌と伴奏の関係を確かめるためのオリジナル8小節。テンポ・音高・打点は試奏の設定値。"
+      }
+    ],
+    "references": [
+      {
+        "title": "平野綾 — 冒険でしょでしょ？",
+        "url": "https://www.haruhi.tv/fanclub/goods_cd.html",
+        "note": "オープニング。最初に主人公の世界をどう示すか。"
+      },
+      {
+        "title": "平野綾・茅原実里・後藤邑子 — ハレ晴レユカイ",
+        "url": "https://www.haruhi.tv/fanclub/goods_cd.html",
+        "note": "三人が歌うエンディング。同じ作品のソロ歌唱との比較。"
+      },
+      {
+        "title": "涼宮ハルヒ — God knows...",
+        "url": "https://www.lantis.jp/haruhi_comp/",
+        "note": "学園祭の劇中歌。『涼宮ハルヒの完奏』Disc 5の3曲目。歌が伸びる間のギターの動きを聴く。"
+      },
+      {
+        "title": "涼宮ハルヒ — パラレル Days",
+        "url": "https://www.haruhi.tv/fanclub/goods_cd.html",
+        "note": "キャラクターソングVol.1の1曲目。"
+      },
+      {
+        "title": "長門有希 — 雪、無音、窓辺にて。",
+        "url": "https://www.haruhi.tv/fanclub/goods_cd.html",
+        "note": "同シリーズで歌い手の人物像が変わる例。"
+      },
+      {
+        "title": "桜高軽音部 — Cagayake!GIRLS",
+        "url": "https://www.tbs.co.jp/anime/k-on/k-on_tv/disc/cd_1.html",
+        "note": "オープニング。歌の下のバンドの動きを追う。"
+      },
+      {
+        "title": "桜高軽音部 — ふわふわ時間",
+        "url": "https://www.tbs.co.jp/anime/k-on/k-on_tv/disc/cd_1.html",
+        "note": "楽器を一つずつ抜いた公式インスト版も収録。"
+      },
+      {
+        "title": "放課後ティータイム — わたしの恋はホッチキス",
+        "url": "https://www.tbs.co.jp/anime/k-on/k-on_tv/disc/cd_1.html",
+        "note": "唯と澪の歌割りがある劇中歌。"
+      }
+    ]
+  },
+  {
+    "id": "touhou-doujin-arrange",
+    "title": "東方同人アレンジ",
+    "summary": "原作の旋律を歌える形へ組み直す東方ダンスボーカルの系統。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「Bad Apple!! feat. nomico」［1］の歌と、「ナイト・オブ・ナイツ」［6］の高速な器楽旋律を並べ、原曲の旋律が何の音で前に出るかを比べる。試奏では1・3・5小節目に同じリズムを置き、5小節目に高いドへ跳ぶ。"
+      },
+      {
+        "title": "テンポ・和声",
+        "body": "134 BPM、4/4、ストレート。初期進行は Am → G → F → Em → Dm → F → E7 → Am。サビの上昇は F → G → Am → Am → Dm → F → G → Am。歌の陰りを保つは Am → Em → F → G → Dm → Am → E7 → Am。"
+      },
+      {
+        "title": "歌とリードの音域・スケール",
+        "body": "ガラス系のリードを歌に見立て、1・3・5小節目で句の途中を1拍半伸ばす。7小節目はE7の上でソ♯を鳴らし、8小節目の頭でラに解決する。原作側の試奏では金管系の「ZUNペット」風リードも比較できる。"
+      },
+      {
+        "title": "バッキング・ベース・ドラムの噛み合わせ",
+        "body": "キックは四つ打ち。裏拍にエレピとベースが入る。ベースは奇数小節の頭にも短く鳴り、3拍目の裏でオクターブ上に跳ぶ。偶数小節は末尾の鍵盤が和音を一音ずつ鳴らす。"
+      },
+      {
+        "title": "試奏で確かめること",
+        "body": "1・3・5小節目を順に聴く。リズムを覚えてから、5小節目の高いドと、その下の四つ打ちに耳を向ける。"
+      },
+      {
+        "title": "資料と試奏の範囲",
+        "body": "下記の公式録音・作品目録・制作者資料で参加者と曲を照合。BPM・音高・打点・ゲートは今回の8小節の設計値。参考録音の実測・採譜値は未確認。"
+      }
+    ],
+    "references": [
+      {
+        "title": "Alstroemeria Records / nomico — Bad Apple!!",
+        "url": "https://www.youtube.com/watch?v=zHbvww287jk",
+        "note": "Lovelight版の公式配信。歌の輪郭とリズム隊を比較。"
+      },
+      {
+        "title": "幽閉サテライト — 色は匂へど 散りぬるを",
+        "url": "https://www.yuuhei-satellite.jp/wp/310",
+        "note": "初アルバム1曲目。原曲「神々が恋した幻想郷」と歌の関係。"
+      },
+      {
+        "title": "幽閉サテライト — 感情ケミストリー",
+        "url": "https://www.yuuhei-satellite.jp/wp/310",
+        "note": "同盤2曲目。原曲は「感情の摩天楼」。"
+      },
+      {
+        "title": "幽閉サテライト — 零れ桜",
+        "url": "https://www.yuuhei-satellite.jp/wp/310",
+        "note": "同盤4曲目。同じサークル内の別の原曲と歌を比較。"
+      },
+      {
+        "title": "幽閉サテライト — 孤独月",
+        "url": "https://www.yuuhei-satellite.jp/wp/310",
+        "note": "同盤6曲目。原曲・歌・編曲を曲ごとに追える。"
+      },
+      {
+        "title": "ビートまりお — ナイト・オブ・ナイツ",
+        "url": "https://bandainamco-am.co.jp/am/vg/Synchronica/playList/",
+        "note": "歌詞を持たない高速アレンジの比較対象。"
+      },
+      {
+        "title": "IOSYS — チルノのパーフェクトさんすう教室",
+        "url": "https://www.iosysos.com/movie.html",
+        "note": "公式MV。掛け声を主役にする方向。"
+      },
+      {
+        "title": "IOSYS — 魔理沙は大変なものを盗んでいきました",
+        "url": "https://www.iosysos.com/movie.html",
+        "note": "公式MV。言葉の刻みが器楽的に聞こえる例。"
+      }
+    ]
+  },
+  {
+    "id": "early-niconico-vocaloid",
+    "title": "ボカロ曲（初期ニコニコ動画系）",
+    "summary": "投稿初期の歌もののうち、ピアノとバンドが短い音節を押し出す系統。",
+    "sections": [
+      {
+        "title": "このスタイルを決める要素",
+        "body": "「メルト」［1］の高くなる歌と、「Packaged」［6］で電子ビートに重なる歌を聴き比べる。試奏の1・5小節目ではリードが3音上がって半拍休み、その間もピアノが鳴る。同じリズムで5小節目はより高い音に届く。"
+      },
+      {
+        "title": "テンポ・和声",
+        "body": "146 BPM、4/4、ストレート。初期進行は C → Em → F → G → Am → Em → F → G7。少し翳る歌い出しは Am → F → C → G → Am → Dm → F → G。上昇するサビは F → G → Em → Am → Dm → G → C → C。"
+      },
+      {
+        "title": "歌とリードの音域・スケール",
+        "body": "パルス波のリードを歌に見立てる。1・2・5小節目は冒頭の8分音符3つの後に半拍の休符を置く。8小節目の最後はシを1拍半伸ばしてから半拍休む。"
+      },
+      {
+        "title": "バッキング・ベース・ドラムの噛み合わせ",
+        "body": "ピアノは和音の音を一音ずつ拾う打鍵と、和音をまとめて鳴らす打鍵を交ぜる。ドラムは2・4拍目にスネアを置き、ベースは根音を支えながら5度やオクターブへ動く。"
+      },
+      {
+        "title": "試奏で確かめること",
+        "body": "1・5小節目を比べ、休符のあとに旋律がどこまで上がるかを聴く。次に、リードが半拍休む間のピアノを追う。"
+      },
+      {
+        "title": "資料と試奏の範囲",
+        "body": "下記の公式録音・作品目録・制作者資料で参加者と曲を照合。BPM・音高・打点・ゲートは今回の8小節の設計値。参考録音の実測・採譜値は未確認。"
+      }
+    ],
+    "references": [
+      {
+        "title": "ryo — メルト",
+        "url": "https://www.nicovideo.jp/watch/sm1715919",
+        "note": "2007年の作者投稿。歌の高点と伴奏の動きを比較。"
+      },
+      {
+        "title": "supercell — 恋は戦争",
+        "url": "https://www.sonymusic.co.jp/Music/Info/supercell/biography.html",
+        "note": "ソニー公式年表。初音ミク歌唱の投稿と共同制作者を確認。"
+      },
+      {
+        "title": "supercell — ワールドイズマイン",
+        "url": "https://www.sonymusic.co.jp/Music/Info/supercell/biography.html",
+        "note": "ソニー公式年表。初音ミク歌唱の投稿と共同制作者を確認。"
+      },
+      {
+        "title": "supercell — ブラック★ロックシューター",
+        "url": "https://www.sonymusic.co.jp/Music/Info/supercell/biography.html",
+        "note": "ソニー公式年表。初音ミク歌唱の投稿と共同制作者を確認。"
+      },
+      {
+        "title": "supercell — 初めての恋が終わる時",
+        "url": "https://www.sonymusic.co.jp/Music/Info/supercell/biography.html",
+        "note": "ソニー公式年表。初音ミク歌唱の投稿と共同制作者を確認。"
+      },
+      {
+        "title": "livetune — 02 Packaged",
+        "url": "https://www.jvcmusic.co.jp/-/Discography/A021844/VICL-62928.html",
+        "note": "2008年盤の収録順。エレクトロ側の声とビートの距離を比較。"
+      },
+      {
+        "title": "livetune — 07 Light Song",
+        "url": "https://www.jvcmusic.co.jp/-/Discography/A021844/VICL-62928.html",
+        "note": "2008年盤の収録順。エレクトロ側の声とビートの距離を比較。"
+      },
+      {
+        "title": "livetune — 10 ファインダー",
+        "url": "https://www.jvcmusic.co.jp/-/Discography/A021844/VICL-62928.html",
+        "note": "2008年盤の収録順。エレクトロ側の声とビートの距離を比較。"
+      },
+      {
+        "title": "livetune — 13 Last Night, Good Night",
+        "url": "https://www.jvcmusic.co.jp/-/Discography/A021844/VICL-62928.html",
+        "note": "2008年盤の収録順。エレクトロ側の声とビートの距離を比較。"
+      }
+    ]
+  }
+]

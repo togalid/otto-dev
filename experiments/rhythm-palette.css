@@ -1,0 +1,70 @@
+.arrange-rhythm-columns.experiment-rhythm-palette {
+  width: 100%;
+  max-width: none;
+}
+
+.experiment-rhythm-palette .arrange-rhythm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+}
+
+.experiment-rhythm-palette .arrange-rhythm-list button {
+  min-block-size: 36px;
+  inline-size: auto;
+}
+
+.experiment-rhythm-palette .arrange-rhythm-list {
+  padding: 1px;
+  border-radius: 7px;
+  background: var(--oto-case-low);
+}
+
+.experiment-rhythm-palette .arrange-rhythm-list button {
+  padding-inline: 8px;
+  border-radius: 0;
+  background: linear-gradient(var(--oto-key), var(--oto-key-low));
+}
+
+.experiment-rhythm-palette .arrange-rhythm-list button:focus-visible {
+  background: var(--oto-selection);
+  color: var(--oto-selection-ink);
+}
+
+.lab-motif-editor { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.lab-motif-tray {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); inline-size:min(100%,28rem);
+  min-block-size:44px; padding:3px; box-sizing:border-box;
+  background:var(--oto-case-low); box-shadow:var(--oto-recess); border-radius:7px;
+}
+.lab-motif-slot { position:relative; display:grid; min-width:0 }
+.lab-motif-block {
+  position:relative; display:grid; min-width:0;
+  background:var(--oto-key); box-shadow:var(--oto-raised); border-radius:4px;
+  transition:transform 150ms cubic-bezier(.2,.8,.2,1);
+}
+.lab-motif-slot.is-target > .lab-motif-block { transform:translateY(-7px); pointer-events:none }
+.lab-motif-slot.is-swapping:first-child > .lab-motif-block { transform:translateX(14%) }
+.lab-motif-slot.is-swapping:last-child > .lab-motif-block { transform:translateX(-14%) }
+.experiment-rhythm-palette button[draggable=true]:enabled { cursor:grab }
+@media (prefers-reduced-motion:reduce) {
+  .lab-motif-slot.is-target > .lab-motif-block { transform:none; transition:none; background:var(--oto-selection) }
+}
+.lab-motif-slot.is-target { background:var(--oto-selection) }
+.lab-motif-grip { display:grid; place-items:center; min-width:0; padding:3px 15px; cursor:grab }
+.lab-motif-grip:focus-visible { background:var(--oto-selection) }
+.lab-motif-grip .arrange-rhythm-notation { max-width:100%; pointer-events:none }
+.lab-motif-grip .arrange-tuplet-button-notation { max-height:32px }
+.lab-motif-slot button {
+  position:absolute; z-index:1; opacity:0; border:0; border-radius:4px;
+  padding:0 4px; min-width:18px; min-height:20px; cursor:pointer;
+  background:var(--oto-key); color:var(--oto-ink); box-shadow:var(--oto-raised);
+}
+.lab-motif-slot:hover button,.lab-motif-slot:focus-within button,
+.lab-motif-slot button[aria-pressed=true] { opacity:1 }
+.lab-motif-remove { inset-block-start:2px; inset-inline-end:2px }
+.lab-motif-tie { inset-block-end:1px; inset-inline-end:0 }
+.lab-motif-slot .lab-motif-tie[aria-pressed=true] { background:var(--oto-selection); box-shadow:var(--oto-recess) }
+.lab-motif-drop-hint:empty { display:none }
+.lab-motif-drop-hint { color:var(--oto-muted); font-size:.8125rem }
+@media (hover:none) { .lab-motif-slot button { opacity:1 } }

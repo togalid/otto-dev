@@ -1,0 +1,96 @@
+.roll-tools input { inline-size: 5em; }
+.roll-help, .roll-status { margin: 0; font-size: .8rem; }
+.roll-scroll { overflow: auto; max-block-size: 58vh; border-radius: 7px; background: var(--oto-case-low); }
+.roll-layout {
+  --roll-row: 22px;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  min-inline-size: 42rem;
+}
+.roll-ruler {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--oto-case-low);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+}
+.roll-ruler span { padding: .25rem .5rem; border-inline-start: 1px solid var(--oto-key-low); }
+.roll-keys { position: sticky; inset-inline-start: 0; z-index: 2; display: grid; }
+.roll-keys button {
+  block-size: var(--roll-row);
+  border: 0;
+  border-block-end: 1px solid var(--oto-case-low);
+  background: var(--oto-key);
+  color: var(--oto-display-ink);
+  font: inherit;
+  font-size: .72rem;
+}
+.roll-keys .roll-black { background: var(--oto-display-ink); color: var(--oto-key); }
+.roll-grid {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l1.5-5.5L16 4a2.8 2.8 0 0 1 4 4L8.5 19.5 3 21z' fill='%23fff' stroke='%2327332e' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M14.5 5.5l4 4m-14 6 4 4' fill='none' stroke='%2327332e' stroke-width='1.5'/%3E%3C/svg%3E") 3 21, cell;
+  color: var(--oto-display-ink);
+}
+.roll-row { height: var(--roll-row); background-color: var(--oto-key); }
+.roll-row.roll-black { background-color: var(--oto-case); }
+.roll-row {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, currentColor 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, currentColor 17%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, currentColor 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--oto-key-low) 0);
+  background-size: calc(100% / var(--roll-bars)) 100%, calc(25% / var(--roll-bars)) 100%, calc(6.25% / var(--roll-bars)) 100%, 100% 100%;
+}
+.roll-notes { position: absolute; inset: 0; pointer-events: none; }
+.roll-note, .roll-cursor, .roll-playhead { position: absolute; box-sizing: border-box; }
+.roll-note {
+  pointer-events: auto;
+  cursor: grab;
+  height: var(--roll-row);
+  background: var(--oto-secondary);
+  color: var(--oto-key);
+  border: 1px solid var(--oto-display-ink);
+  border-radius: 5px;
+  padding-inline: .25rem;
+  font-size: .75rem;
+  line-height: calc(var(--roll-row) - 2px);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.roll-note[data-selected="true"] { background: var(--oto-accent); }
+.roll-resize { position: absolute; inset: 0 0 0 auto; width: min(8px, 40%); cursor: ew-resize; }
+.roll-note:hover .roll-resize, .roll-note:focus-within .roll-resize { background: rgb(0 0 0 / 20%); border-inline-start: 1px solid currentColor; }
+.roll-chord-lane .roll-resize { border-inline-start: 1px solid currentColor; }
+.roll-cursor { display: none; height: var(--roll-row); border: 2px solid var(--oto-accent); pointer-events: none; }
+.roll-grid:focus-visible .roll-cursor { display: block; }
+.roll-playhead { inset-block: 0; width: 2px; background: var(--oto-accent); pointer-events: none; }
+
+.roll-ruler { grid-template-columns: repeat(var(--roll-bars, 4), 1fr); }
+.roll-chord-lane {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(32, minmax(0, 1fr));
+  background: var(--studio-measure-background, var(--oto-case));
+}
+.roll-chord-lane .lab-slot { position: relative; min-block-size: 32px; }
+.roll-chord-lane .roll-resize { touch-action: none; }
+.roll-chord-lane .lab-slot[data-kind="note"] { padding-inline-end: min(8px, 25%); }
+#idea-c .roll-layout { min-inline-size: 24rem; }
+#idea-c [data-roll] { display: grid; gap: 8px; min-inline-size: 0; margin-block-end: 8px; }
+
+.studio-melody-view { margin-block: 8px; }
+.studio-melody-view[hidden], .studio-piano-roll[hidden] { display: none; }
+.studio-piano-roll { display: grid; gap: 8px; min-inline-size: 0; }
+.studio-piano-roll .roll-layout { min-inline-size: calc(3rem + var(--roll-bars) * 9rem); }
+#detail-melody > .studio-melody-editor[hidden] { display: none; }
+
+.studio-melody-view-tools:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}

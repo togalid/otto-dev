@@ -81,6 +81,35 @@ const pages = Array.from(document.querySelectorAll('[data-catalog-page]'))
 const menuLinks = Array.from(document.querySelectorAll('.catalog-nav a'))
 let loadingTutorialChoice = false
 const previewModules = {
+  'piano-roll': () => import('../dist/piano-roll.js').then(({mountPianoRoll}) => {
+    const host = document.getElementById('catalog-piano-roll')
+    if (host instanceof HTMLElement) mountPianoRoll(host)
+  }),
+  "rhythm-palette": () => import("./rhythm-palette.js").then(async ({mountRhythmPalette}) => {
+    const host = document.getElementById("catalog-rhythm-palette")
+    const result = document.getElementById("catalog-rhythm-result")
+    const tray = document.getElementById("catalog-motif-tray")
+    if (!host || !result || !tray) return
+    const {mountMotifTray} = await import('./motif-tray.js')
+    const items = ref(/** @type {{durations:number[],label:string}[]} */ ([]))
+    const tied = ref(false)
+    const canTie = () => (items.value[0]?.durations.at(-1) ?? 0) > 0 && (items.value[1]?.durations[0] ?? 1) > 0
+    const motifTray = mountMotifTray(tray, {
+      items:() => items.value, canTie, tied:() => tied.value,
+      replace:(index, motif) => { items.value.splice(index, 1, motif); tied.value = tied.value && canTie() },
+      swap:() => { items.value.reverse(); tied.value = tied.value && canTie() },
+      remove:index => { motifTray.clearPick(); items.value.splice(index, 1); tied.value = false },
+      toggleTie:() => { tied.value = !tied.value },
+    })
+    mountRhythmPalette(host, (durations, label) => {
+      if (items.value.length < 2) {
+        items.value.push({durations, label})
+        tied.value = tied.value && canTie()
+      } else motifTray.pick({durations, label})
+      result.textContent = durations.map(value => value < 0 ? `休符 ${-value}拍` : `${value}拍`).join(" ／ ")
+    }, {name:'catalog-rhythm-scale', selected:durations => items.value.some(item => item.durations.join(',') === durations.join(',')), dragAttributes:motifTray.dragAttributes})
+  }),
+
   dropdowns: () => import('./ui-catalog-dropdowns.js').then(({mountCatalogDropdowns}) => mountCatalogDropdowns()),
   score: () => import('./ui-catalog-score.js').then(({mountCatalogScore}) => mountCatalogScore()),
   midi: () => import('../dist/keyboard.js').then(({mountMidiInput}) => {
@@ -90,12 +119,12 @@ const previewModules = {
 }
 const loadedPreviews = new Set()
 
-/** @param {'score' | 'midi' | 'dropdowns'} id */
+/** @param {'score' | 'midi' | 'dropdowns' | 'rhythm-palette' | 'piano-roll'} id */
 function loadPreview(id) {
   if (loadedPreviews.has(id)) return
   loadedPreviews.add(id)
   void previewModules[id]().catch(() => {
-    const host = document.getElementById(id === 'score' ? 'catalog-score-editor' : id === 'midi' ? 'catalog-midi' : 'catalog-drum-score')
+    const host = document.getElementById(id === 'piano-roll' ? 'catalog-piano-roll' : id === 'rhythm-palette' ? 'catalog-rhythm-palette' : id === 'score' ? 'catalog-score-editor' : id === 'midi' ? 'catalog-midi' : 'catalog-drum-score')
     if (host) host.textContent = 'プレビューを読み込めませんでした。'
   })
 }
@@ -156,7 +185,7 @@ function showCatalogPage(moveFocus) {
     if (page.id === 'dropdowns') catalog.dataset.mixerLayout = 'simple'
     else delete catalog.dataset.mixerLayout
   }
-  if (page.id === 'score' || page.id === 'midi' || page.id === 'dropdowns') loadPreview(page.id)
+  if (page.id === 'score' || page.id === 'midi' || page.id === 'dropdowns' || page.id === 'rhythm-palette' || page.id === 'piano-roll') loadPreview(page.id)
   if (page.id === 'mock') void showMock()
   else stopMock?.()
   if (moveFocus) {

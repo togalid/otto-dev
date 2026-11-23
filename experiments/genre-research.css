@@ -1,0 +1,16 @@
+.research-layout { margin-block-start: 1rem }
+.research-report { min-width: 0; padding: clamp(16px, 3vw, 32px); gap: 20px; overflow-wrap: anywhere }
+.research-report h2 { margin: 0; line-height: 1.35; font-size: clamp(1.25rem, 3vw, 1.75rem) }
+.sample-controls { margin-top: 14px }
+.sample-controls span, .research-report output, .link-note { color: var(--oto-muted); font-size: .8125rem }
+.research-report a { color: var(--oto-secondary); text-underline-offset: .18em }
+.research-report .appearance-open { margin: 0; width: fit-content }
+.research-report .catalog-options { display: flex; flex-wrap: wrap; max-inline-size: 100%; min-inline-size: 0 }
+.research-report .catalog-options[hidden] { display: none }
+#research-content { display: grid; gap: 12px; line-height: 1.8; max-inline-size: 66ch }
+#research-content h3 { margin-block-start: 10px; line-height: 1.5; font-size: 1.08rem }
+#research-content p { white-space: pre-line }
+#research-content ul { margin: 0; padding-inline-start: 1.25em }
+#research-content li + li { margin-top: 8px }
+#research-content textarea { width: 100%; min-height: 9rem; box-sizing: border-box; resize: vertical }
+#research-content .copy-actions { display: grid; gap: 6px }

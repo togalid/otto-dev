@@ -43,6 +43,8 @@ export const styleOrnaments = Object.freeze({
   idol_prism: arrangement([B,'bell',.19],[T,'pluck',.18],[R,'strings',.16],[Z,'cymbal',.17]),
   piano_switch: arrangement([A,'mallet',.13],[S,'electric',.14],[E,'strings',.13],[K,'cymbal',.16]),
   summer_lift: arrangement([F,'bell',.17],[O,'pluck',.12],[W,'strings',.17],[Z,'cymbal',.21]),
+  studio_indie: arrangement([O,'bell',.12],[O,'pluck',.12],[O,'strings',.12],[O,'cymbal',.12]),
+  studio_soul: arrangement([O,'mallet',.12],[O,'electric',.12],[O,'strings',.12],[O,'noise',.12]),
   night_soul: arrangement([O,'bell',.10],[G,'electric',.15],[O,'strings',.10],[N,'noise',.10]),
   scene_paper: arrangement([O,'mallet',.14],[T,'electric',.11],[O,'strings',.10],[O,'cymbal',.10]),
   scene_prism: arrangement([B,'bell',.18],[S,'pluck',.16],[V,'strings',.12],[N,'noise',.13]),

@@ -86,7 +86,7 @@ npm test
 
 親プロジェクトのTypeScriptを型チェックに利用します。通常の起動時やブラウザの更新時にテスト・型チェックは走りません。新しい開発環境のみ依存のセットアップが必要です。
 
-HTTP配信はファイル更新を再検証します。Service Workerはありません。公開Web版は `npm run build:web` で生成した `web-dist/` を静的配信します。GitHub Pages もこの出力を使います。
+HTTP配信はファイル更新を再検証します。Service Workerはありません。公開Web版は `npm run build:web` で生成した `web-dist/` を静的配信します。GitHub Pages は `npm run build:pages` で生成した `pages-dist/` を使い、トップ・チュートリアル・ジャンル研究・作曲の実験室を配信します。
 
 ## 原曲の位置合わせ
 

@@ -75,7 +75,7 @@ export function mountMotifTray(host, controls) {
         return rhythmButtonNotation(durations)
       }
       return () => h('div', {class:'lab-motif-editor', onVnodeBeforeUnmount:finishDrag}, [
-        h('div', {class:'lab-motif-tray', role:'group', 'aria-label':'選んだ音価'}, [0,1].map(index => {
+        h('div', {class:['lab-motif-tray', {'is-tied':controls.tied() && controls.items().length === 2}], role:'group', 'aria-label':'選んだ音価'}, [0,1].map(index => {
           const motif = controls.items()[index]
           return h('div', {
             class:['lab-motif-slot', {
@@ -116,10 +116,8 @@ export function mountMotifTray(host, controls) {
                 }
               },
             }, [h('span', {class:'arrange-rhythm-notation', 'aria-hidden':'true'}, notation(motif))]),
-            h('button', {class:'lab-motif-remove', type:'button', 'aria-label':`${index + 1}枠目の音価を外す`, title:'音価を外す',
-              onClick:() => controls.remove(index)}, '×'),
             !index && controls.canTie() ? h('button', {class:'lab-motif-tie', type:'button', 'aria-label':'次の音価へタイ',
-              title:'次の音価へタイ', 'aria-pressed':controls.tied(), onClick:controls.toggleTie}, '−') : null,
+              title:'次の音価へタイ', 'aria-pressed':controls.tied(), onClick:controls.toggleTie}, '⌒') : null,
           ])] : [])
         })),
         h('span', {class:'lab-motif-drop-hint', role:'status'},

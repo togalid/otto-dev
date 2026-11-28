@@ -1,6 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ToneBass, ToneDrums } from '../dist/tone-engine.js'
+import { partMeter, readPartPeak, ToneBass, ToneDrums } from '../dist/tone-engine.js'
+
+test('reading an idle rack never starts audio and percussion has its own output peak', () => {
+  let created = 0
+  const context = {
+    state:'running', destination:{},
+    createAnalyser() {
+      created++
+      return {peak:0, connect(){}, getFloatTimeDomainData(samples){ samples.fill(-this.peak) }}
+    },
+  }
+  const samples = new Float32Array(1024)
+  assert.equal(readPartPeak(context, 'percussion', samples), 0)
+  assert.equal(created, 0)
+  partMeter(context, 'drum').peak = .5
+  partMeter(context, 'percussion').peak = 1.4
+  assert.equal(readPartPeak(context, 'percussion', samples), 1)
+  assert.equal(readPartPeak(context, 'drum', samples), .5)
+  context.state = 'suspended'
+  assert.equal(readPartPeak(context, 'drum', samples), 0)
+  assert.equal(created, 2)
+})
 
 test('bass LFO adjusts cutoff independently while retaining pitch modulation', () => {
   const bass = new ToneBass({}, {})
@@ -50,6 +71,7 @@ test('Tone instruments schedule on the supplied clock and dispose on stop', () =
     MembraneSynth: FakeSynth,
     NoiseSynth: FakeSynth,
     MetalSynth: FakeSynth,
+    FMSynth: FakeSynth,
   }
   const context = {
     currentTime: 0,
@@ -69,8 +91,18 @@ test('Tone instruments schedule on the supplied clock and dispose on stop', () =
   const drums = new ToneDrums(tone, context)
   drums.hitAt('hat', 4)
   assert.equal(events[2][2], 4)
+  drums.hitAt('conga', 5, .7, .16, 12)
+  assert.deepEqual(events[3], [388, .16, 5, .7])
+  drums.hitAt('wind-chime', 6)
+  const strikes = events.slice(4)
+  assert.equal(strikes.length, 3)
+  assert.equal(strikes[0][2], 6)
+  assert.ok(strikes[1][2] > strikes[0][2] && strikes[2][2] > strikes[1][2])
+  assert.ok(strikes.every((strike, i) => strike[3] > 0 && (!i || strike[0] > strikes[i-1][0])))
   drums.silence()
-  assert.equal(events.filter((event) => event === 'dispose').length, 5)
+  assert.equal(events.filter((event) => event === 'dispose').length, 9)
+  assert.equal(drums.chimes.length, 0)
+  assert.equal(drums.conga, undefined)
 })
 
 test('both drum timbres layer the snare body in time with the noise', () => {

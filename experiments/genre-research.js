@@ -1,41 +1,67 @@
+import {orderedPeriods,periodLabel} from './genre-periods.js'
 import { researchStyles } from './research-styles.js'
 import { touhouColumn } from './touhou-column.js'
 import { genreSamples, createGenrePreview } from './genre-samples.js'
 
-/** @typedef {{id:string,title:string,summary:string,sections:{title:string,body:string}[],references:{title:string,url:string,note:string}[]}} GenreReport */
-/** @typedef {{label:string,url:string,description:string}} ReadingLink */
+/** @typedef {{title:string,year:number,url:string}} FeaturedTrack */
+/** @typedef {FeaturedTrack & {artist:string}} FurtherTrack */
+/** @typedef {{title:string,body:string,track?:FeaturedTrack}} GenreSection */
+/** @typedef {{title:string,sections:GenreSection[]}} GenreColumnGroup */
+/** @typedef {{title:string,url:string,note:string}} GenreReference */
+/** @typedef {{overview:string,tracks:GenreReference[],aliases?:string[],tracksTitle?:string}} ArtistProfile */
+/** @typedef {{id:string,periodStart:number,title:string,column?:GenreSection[],columnGroups?:GenreColumnGroup[],profiles?:Record<string,ArtistProfile>,references:GenreReference[],listening?:{further:FurtherTrack[]}}} GenreReport */
+/** @typedef {{label:string,url:string,description?:string,id?:string,artist?:string}} ReadingLink */
 /** @type {Map<string, typeof touhouColumn | (typeof researchStyles)[keyof typeof researchStyles]['column']>} */
 const columns = new Map([['touhou-early-windows', touhouColumn]])
-for (const [id, style] of Object.entries(researchStyles)) columns.set(id, style.column)
+for (const [id, style] of Object.entries(researchStyles)) {
+  if (style.column) columns.set(id, style.column)
+}
 const nav = /** @type {HTMLElement} */ (document.querySelector('nav.catalog-nav'))
+const shelf = /** @type {HTMLDetailsElement} */ (document.querySelector('.library-index'))
+const compactShelf = matchMedia('(max-width: 700px)')
+function sizeShelf() { shelf.open = !compactShelf.matches }
+sizeShelf()
+compactShelf.addEventListener('change', sizeShelf)
+const periodHeading = /** @type {HTMLElement} */ (document.getElementById('report-period'))
 const content = /** @type {HTMLElement} */ (document.querySelector('#research-content'))
 const heading = /** @type {HTMLElement} */ (document.querySelector('#report-title'))
-const views = /** @type {HTMLFieldSetElement} */ (document.querySelector('[name=view]')?.closest('fieldset'))
+const guitarSound = /** @type {HTMLFieldSetElement} */ (document.querySelector('#guitar-sound'))
 const controls = /** @type {HTMLElement} */ (document.querySelector('.sample-controls'))
 const play = /** @type {HTMLButtonElement} */ (document.querySelector('#preview'))
 const edit = /** @type {HTMLAnchorElement} */ (document.querySelector('#edit-sample'))
 const info = /** @type {HTMLElement} */ (document.querySelector('#sample-info'))
 const switchSample = /** @type {HTMLButtonElement} */ (document.querySelector('#switch-sample'))
 const status = /** @type {HTMLElement} */ (document.querySelector('#preview-status'))
+const profileDialog = /** @type {HTMLDialogElement} */ (document.querySelector('#artist-profile'))
+const profileTitle = /** @type {HTMLElement} */ (document.querySelector('#artist-profile-title'))
+const profileOverview = /** @type {HTMLElement} */ (document.querySelector('#artist-profile-overview'))
+const profileContent = /** @type {HTMLElement} */ (profileOverview.parentElement)
+const profileTracksTitle = /** @type {HTMLElement} */ (document.querySelector('#artist-profile-tracks-title'))
+const profileTracks = /** @type {HTMLElement} */ (document.querySelector('#artist-profile-tracks'))
 /** @type {GenreReport | undefined} */
 let selected
-let view = 'column'
 let active = false
 let playingReportId = ''
+let sampleId = ''
 const preview = createGenrePreview(state => {
   active = state === 'playing' || state === 'loading'
-  switchSample.hidden = !active || playingReportId === selected?.id || !selected || !genreSamples[selected.id]
+  updateSampleControls()
+  status.textContent = ({idle:'', playing:'', loading:'音源を準備中…', blocked:'再生ボタンで試聴できます。', error:'再生できませんでした。再生ボタンでもう一度試せます。'})[state]
+})
+
+function updateSampleControls() {
+  switchSample.hidden = !active || playingReportId === sampleId || !genreSamples[sampleId]
   play.textContent = active ? 'サンプルを停止' : 'サンプルを再生'
-  const selectedSample = selected && genreSamples[selected.id]
+  const selectedSample = genreSamples[sampleId]
   controls.hidden = !selectedSample && !active
+  guitarSound.hidden = sampleId !== 'melodic-punk'
   edit.hidden = !selectedSample
-  if (active && playingReportId !== selected?.id) {
+  if (active && playingReportId !== sampleId) {
     info.textContent = genreSamples[playingReportId].label + ' · サンプル再生中'
   } else if (selectedSample) {
     info.textContent = selectedSample.bpm + ' BPM · ' + selectedSample.bars + '小節'
   }
-  status.textContent = ({idle:'', playing:'', loading:'音源を準備中…', blocked:'再生ボタンで試聴できます。', error:'再生できませんでした。再生ボタンでもう一度試せます。'})[state]
-})
+}
 
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} value */
 function element(tag, value) {
@@ -44,72 +70,170 @@ function element(tag, value) {
   return node
 }
 
-/** @param {string} title @param {ReadingLink[]} entries */
-function links(title, entries) {
+/** @param {string} label @param {string} url */
+function externalLink(label, url) {
+  const link = element('a', label)
+  link.href = url
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  return link
+}
+
+/** @param {FeaturedTrack} track */
+function trackTitle(track) {
+  return `「${track.title}（${track.year}年）」`
+}
+
+/** @param {ReadingLink[]} entries @param {Record<string,ArtistProfile>} [profiles] */
+function linkList(entries, profiles = {}) {
   const list = element('ul', '')
   for (const entry of entries) {
     const item = element('li', '')
-    const a = element('a', entry.label)
-    a.href = entry.url
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    const note = element('p', entry.description)
-    note.className = 'link-note'
-    item.append(a, note)
+    if (entry.id) {
+      item.id = entry.id
+      item.tabIndex = -1
+    }
+    item.append(externalLink(entry.label, entry.url))
+    if (entry.artist) {
+      const profile = profiles[entry.artist]
+      item.append(' ', profile ? profileTrigger(entry.artist, entry.artist, profile) : entry.artist)
+    }
+    if (entry.description) {
+      const note = element('p', entry.description)
+      note.className = 'link-note'
+      item.append(note)
+    }
     list.append(item)
   }
-  content.append(element('h3', title), list)
+  return list
 }
 
-/** @param {string} label @param {string} text */
-function copyAction(label, text) {
-  const row = element('div', '')
-  row.className = 'copy-actions'
-  const copy = element('button', label)
-  copy.className = 'appearance-open'
-  const result = element('output', '')
-  const manual = element('textarea', '')
-  manual.hidden = true
-  manual.readOnly = true
-  manual.setAttribute('aria-label', label)
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      result.textContent = 'コピーしました。'
-    } catch {
-      manual.value = text
-      manual.hidden = false
-      manual.focus()
-      manual.select()
-      result.textContent = '選択した文章をコピーしてください。'
-    }
+/** @param {string} title @param {ReadingLink[]} entries @param {boolean} [compact] @param {Record<string,ArtistProfile>} [profiles] */
+function links(title, entries, compact = false, profiles) {
+  const heading = element('h3', title)
+  const list = linkList(entries, profiles)
+  if (compact) {
+    const section = element('section', '')
+    section.className = 'research-sources'
+    section.append(heading, list)
+    content.append(section)
+    return
   }
-  row.append(copy, result, manual)
-  content.append(row)
+  content.append(heading, list)
 }
 
-/** @param {GenreReport} report */
-function materials(report) {
-  const prompt = [
-    '次の調査に基づき、Otto 作曲の実験室の案Dで「' + report.title + '」のスタイルを作成・改善してください。',
-    'コード進行・音色・奏法・ノリをセットで呼び出せるようにし、既存音源と編集・再生の仕組みを使ってください。参考曲の旋律やリフのコピーは避け、独自のフレーズを書いてください。',
-    report.summary, ...report.sections.map(s => s.title + '\n' + s.body),
-    '参考曲・資料', ...report.references.map(r => r.title + '\n' + r.url + '\n' + r.note),
-    '実装後はループの継ぎ目、パート別の役割、全体でのジャンル感を試聴し、検証できたことと未確認の点を報告してください。'
-  ].join('\n\n')
-  content.append(element('p', report.summary))
-  copyAction('Otto用の指示書をコピー', prompt)
-  for (const section of report.sections) content.append(element('h3', section.title), element('p', section.body))
-  links('参考曲・資料', report.references.map(r => ({label:r.title, url:r.url, description:r.note})))
+/** @param {string} name @param {ArtistProfile} profile */
+function openProfile(name, profile) {
+  profileTitle.textContent = name
+  profileOverview.replaceChildren(...profile.overview.split('\n\n').map(paragraph => element('p', paragraph)))
+  profileTracksTitle.textContent = profile.tracksTitle ?? '代表曲'
+  profileTracks.replaceChildren(linkList(profile.tracks.map(({title, url, note}) => ({label:title, url, description:note}))))
+  profileDialog.showModal()
+  profileContent.scrollTop = 0
 }
 
-function renderView() {
+/** @param {string} label @param {string} name @param {ArtistProfile} profile */
+function profileTrigger(label, name, profile) {
+  const button = element('button', label)
+  button.type = 'button'
+  button.className = 'research-profile-trigger'
+  button.setAttribute('aria-haspopup', 'dialog')
+  button.setAttribute('aria-controls', profileDialog.id)
+  button.onclick = () => openProfile(name, profile)
+  return button
+}
+
+/** @param {GenreReport} report @param {GenreColumnGroup[]} groups */
+function renderColumnGroups(report, groups) {
+  const profiles = report.profiles ?? {}
+  const mentions = new Map(Object.keys(profiles).flatMap(name =>
+    [name, ...(profiles[name].aliases ?? [])].map(mention => [mention, name])))
+  const tokens = [...mentions.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map(name => name.replace(/[.*+?^\x24{}()|[\]\\]/g, '\\$&'))
+  tokens.push(String.raw`［\d+］(?:［\d+］)*`)
+  const pattern = new RegExp(`(${tokens.join('|')})`)
+
+  /** @param {'h4'|'p'} tag @param {string} value */
+  function annotatedText(tag, value) {
+    const node = element(tag, '')
+    for (const [index, part] of value.split(pattern).entries()) {
+      if (index % 2 === 0) {
+        node.append(part)
+        continue
+      }
+      const name = mentions.get(part)
+      if (!name) {
+        const citations = element('small', '')
+        for (const [label, number] of part.matchAll(/［(\d+)］/g)) {
+          const link = element('a', label)
+          link.href = `#${report.id}/source-${number}`
+          link.setAttribute('aria-label', `出典${number}へ移動`)
+          citations.append(link)
+        }
+        node.append(citations)
+        continue
+      }
+      node.append(profileTrigger(part, name, profiles[name]))
+    }
+    return node
+  }
+
+  for (const group of groups) {
+    const section = element('section', '')
+    section.className = 'research-column-group'
+    section.append(element('h3', group.title))
+    for (const entry of group.sections) {
+      const heading = annotatedText('h4', entry.title)
+      if (entry.track) {
+        heading.prepend(externalLink(trackTitle(entry.track), entry.track.url), ' ')
+      }
+      section.append(heading, annotatedText('p', entry.body))
+    }
+    content.append(section)
+  }
+}
+
+/** @param {GenreReport} report @returns {{title:string,entries:{title:string,url:string,note?:string,artist?:string}[],compact?:boolean}[]} */
+function referenceGroups(report) {
+  if (!report.listening) return [{title:'参考曲・資料', entries:report.references}]
+  const further = report.listening.further.map(track => {
+    const candidates = report.profiles?.[track.artist]?.tracks.filter(work => work.url === track.url) ?? []
+    const work = candidates.length === 1 ? candidates[0] : candidates.find(entry => entry.title.includes(track.title))
+    return {title:trackTitle(track), url:track.url, artist:track.artist, note:work?.note}
+  })
+  return [
+    {title:`さらに聴く${further.length}曲`, entries:further},
+    {title:'出典', entries:report.references, compact:true},
+  ]
+}
+
+/** @param {ReturnType<typeof referenceGroups>} groups @param {GenreReport} report */
+function renderReferences(groups, report) {
+  for (const {title, entries, compact} of groups) {
+    links(title, entries.map(({title, url, note, artist}) => {
+      const number = compact && title.match(/^［(\d+)］/)?.[1]
+      return {label:title, url, description:note, artist, id:number ? `${report.id}/source-${number}` : undefined}
+    }), compact, report.profiles)
+  }
+}
+
+function renderArticle() {
   if (!selected) return
   content.replaceChildren()
   const column = columns.get(selected.id)
-  if (!column || view === 'otto') { materials(selected); return }
-  for (const section of column.sections) {
-    content.append(element('h3', section.title), element('p', section.body))
+  const sections = column?.sections ?? selected.column
+  const columnGroups = selected.columnGroups
+  if (columnGroups) {
+    renderColumnGroups(selected, columnGroups)
+  } else {
+    for (const section of sections ?? []) {
+      content.append(element('h3', section.title), element('p', section.body))
+    }
+  }
+  if (columnGroups || !column) {
+    renderReferences(referenceGroups(selected), selected)
+    return
   }
   links('源流', column.origins)
   if (column.developments.length) links('発展先', column.developments)
@@ -118,46 +242,44 @@ function renderView() {
   links('コラムの出典', column.sources)
 }
 
-views.addEventListener('change', event => {
-  if (event.target instanceof HTMLInputElement) {
-    view = event.target.value
-    renderView()
-  }
-})
 function playSelected() {
-  if (selected && genreSamples[selected.id]) {
-    playingReportId = selected.id
-    void preview.play(selected.id)
+  if (genreSamples[sampleId]) {
+    playingReportId = sampleId
+    const sound = guitarSound.querySelector('input:checked')
+    void preview.play(sampleId, sound instanceof HTMLInputElement ? sound.value : 'room')
   }
 }
 
 play.onclick = () => active ? preview.stop() : playSelected()
 switchSample.onclick = playSelected
+guitarSound.onchange = () => { if (active) playSelected() }
+
+/** @param {string} id */
+function selectSample(id) {
+  sampleId = id
+  const sample = genreSamples[id]
+  const labLink = document.getElementById('library-to-lab')
+  if (labLink instanceof HTMLAnchorElement) labLink.href = sample?.editUrl ?? './composition-lab.html#idea-d'
+  if (sample) edit.href = sample.editUrl
+  updateSampleControls()
+  if (active) {
+    if (sample) playSelected()
+    else preview.stop()
+  }
+}
 
 /** @param {GenreReport} report */
 function select(report) {
   selected = report
-  switchSample.hidden = !active || playingReportId === report.id || !genreSamples[report.id]
+  const id = report.id
   for (const a of Array.from(nav.querySelectorAll('a'))) {
     if (a.hash === '#' + report.id) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   }
   heading.textContent = report.title
-  const sample = genreSamples[report.id]
-  const labLink = document.querySelector('.catalog-header a')
-  if (labLink instanceof HTMLAnchorElement) labLink.href = sample?.editUrl ?? './composition-lab.html#idea-d'
-  controls.hidden = !sample && !active
-  edit.hidden = !sample
-  if (sample) {
-    edit.href = sample.editUrl
-    info.textContent = active && playingReportId !== report.id
-      ? genreSamples[playingReportId].label + ' · サンプル再生中'
-      : sample.bpm + ' BPM · ' + sample.bars + '小節'
-  } else if (active) {
-    info.textContent = genreSamples[playingReportId].label + ' · サンプル再生中'
-  }
-  views.hidden = !columns.has(report.id)
-  renderView()
+  periodHeading.textContent = periodLabel(report.periodStart)
+  selectSample(id)
+  renderArticle()
 }
 
 async function load() {
@@ -167,7 +289,26 @@ async function load() {
     /** @type {GenreReport[]} */
     const reports = await response.json()
     if (!reports.length) { heading.textContent = '研究結果はまだありません。'; return }
+    const periods = orderedPeriods(reports)
+    /** @type {Map<number, HTMLDetailsElement>} */
+    const groups = new Map()
+    for (const period of periods) {
+      const group = element('details', '')
+      const summary = element('summary', periodLabel(period))
+      group.append(summary)
+      group.addEventListener('toggle', () => {
+        if (!group.open) return
+        for (const other of groups.values()) if (other !== group) other.open = false
+      })
+      summary.addEventListener('click', event => {
+        if (group.open) event.preventDefault()
+      })
+      groups.set(period, group)
+      nav.append(group)
+    }
     for (const report of reports) {
+      const group = groups.get(report.periodStart)
+      if (!group) continue
       const a = element('a', report.title)
       a.href = '#' + report.id
       a.onclick = event => {
@@ -175,12 +316,27 @@ async function load() {
         event.preventDefault()
         if (location.hash !== a.hash) history.pushState(null, '', a.hash)
         if (selected !== report) select(report)
+        if (compactShelf.matches) {
+          shelf.open = false
+          heading.tabIndex = -1
+          heading.focus({preventScroll:true})
+          heading.scrollIntoView({block:'nearest'})
+        }
       }
-      nav.append(a)
+      group.append(a)
     }
     function fromUrl() {
-      const report = reports.find(r => '#' + r.id === location.hash) ?? reports.find(r => columns.has(r.id)) ?? reports[0]
+      const fragment = location.hash.slice(1)
+      const [reportId, source] = fragment.split('/')
+      const report = reports.find(r => r.id === reportId) ?? reports.find(r => columns.has(r.id)) ?? reports[0]
+      const group = groups.get(report.periodStart)
+      if (group) group.open = true
       if (selected !== report) select(report)
+      if (source) {
+        const target = document.getElementById(fragment)
+        target?.scrollIntoView({block:'start'})
+        target?.focus({preventScroll:true})
+      }
     }
     fromUrl()
     window.addEventListener('hashchange', fromUrl)

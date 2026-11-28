@@ -247,14 +247,29 @@ export function mountMidiInput(source, host = document.querySelector('#settings-
       access.onstatechange = refresh
       refresh()
     }
-    localStorage.setItem('oto-midi-enabled','1')
+    try { localStorage.setItem('oto-midi-enabled','1') } catch { /* The live connection also works without storage. */ }
   } catch (error) { showError(error instanceof Error ? error.message : 'MIDIに接続できませんでした') }
  }
  button.addEventListener('click',()=>void connect())
- if(!button.disabled&&localStorage.getItem('oto-midi-enabled')==='1'){
-  if (desktop) void connect(false)
-  else void navigator.permissions?.query({name:/** @type {PermissionName} */('midi')}).then(permission=>{if(permission.state==='granted')void connect(false)}).catch(()=>{})
+ // Some browsers implement Web MIDI without exposing MIDI in the Permissions API.
+ // Resume on a gesture after an earlier explicit connection.
+ /** @param {Event} event */
+ const restoreOnGesture = event => {
+  if (!access && event.target !== button) void connect(false)
  }
+ const waitForGesture = () => document.addEventListener('click', restoreOnGesture, {once:true, capture:true})
+ function restore() {
+  if (access || button.disabled) return
+  try { if (localStorage.getItem('oto-midi-enabled') !== '1') return } catch { return }
+  if (desktop) { void connect(false); return }
+  if (navigator.permissions) {
+    void navigator.permissions.query({name:/** @type {PermissionName} */('midi')})
+      .then(permission => { if (permission.state === 'granted') void connect(false) })
+      .catch(waitForGesture)
+  } else waitForGesture()
+ }
+ restore()
+ window.addEventListener('pageshow', event => { if (event.persisted) restore() })
  window.addEventListener('blur',silence)
  window.addEventListener('pagehide',silence)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})

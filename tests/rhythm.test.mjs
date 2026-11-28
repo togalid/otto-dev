@@ -126,3 +126,18 @@ test('drum volume is bounded and does not require starting audio', () => {
   synth.silence()
   assert.equal(synth.volume, 0)
 })
+
+test('auxiliary percussion reaches the synth even when the main kit uses samples', () => {
+  const hits = []
+  const drums = new DrumSynth({engine:{drums:{
+    setVolume() {},
+    hitAt(sound, time) { hits.push([sound, time]) },
+  }}})
+  drums.samplesEnabled = true
+  drums.hitAt('shaker', 1.25)
+  drums.hitAt('bell', 1.5)
+  drums.hitAt('conga', 1.625)
+  drums.hitAt('wind-chime', 1.75)
+  drums.hitAt('unknown', 2)
+  assert.deepEqual(hits, [['shaker', 1.25], ['bell', 1.5], ['conga', 1.625], ['wind-chime', 1.75]])
+})

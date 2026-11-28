@@ -215,8 +215,9 @@ export function playSketchDrum(context, output, index, time, quarter, level = 1,
 }
 
 export class DrumSynth {
-  /** @param {import('./audio.js').Instrument} instrument */
-  constructor(instrument) {
+  /** @param {import('./audio.js').Instrument} instrument @param {import('./tone-engine.js').MeterChannel} [meterChannel] */
+  constructor(instrument, meterChannel = 'drum') {
+    this.meterChannel = meterChannel
     this.instrument = instrument
   }
   timbre = 'acoustic'
@@ -230,7 +231,7 @@ export class DrumSynth {
   playSketch(index, time) {
     const context = this.instrument.context
     if (!context || this.volume === 0) return
-    playSketchDrum(context, partMeter(context,'drum'), index, time, this.quarterSeconds, this.volume/.35, source => {
+    playSketchDrum(context, partMeter(context,this.meterChannel), index, time, this.quarterSeconds, this.volume/.35, source => {
       this.sketchVoices.add(source)
       source.addEventListener('ended',()=>this.sketchVoices.delete(source),{once:true})
     })
@@ -251,7 +252,7 @@ export class DrumSynth {
     if (!this.sampleGain) {
       this.sampleGain = context.createGain()
       this.sampleGain.gain.value = this.volume * .35
-      this.sampleGain.connect(partMeter(context, 'drum'))
+      this.sampleGain.connect(partMeter(context, this.meterChannel))
     }
     const source = context.createBufferSource()
     const gain = context.createGain()
@@ -290,10 +291,13 @@ export class DrumSynth {
   /** @param {string} sound @param {number} time @param {number} [velocity] @param {number} [duration] @param {number} [pitch] @param {boolean} [accent] @param {boolean} [useSamples] */
   hitAt(sound, time, velocity, duration, pitch, accent, useSamples = true) {
     const index = sound === 'kick' ? 0 : sound === 'snare' ? 1 : sound === 'hat' ? ((duration ?? 0) >= .2 ? 3 : 2) : -1
-    if (useSamples && this.samplesEnabled) { this.playSample(index, time, velocity ?? .6); return }
+    const auxiliary = sound === 'shaker' || sound === 'bell' || sound === 'conga' || sound === 'wind-chime'
+    if (index < 0 && !auxiliary) return
+    if (useSamples && this.samplesEnabled && index >= 0) { this.playSample(index, time, velocity ?? .6); return }
     if (this.timbre === sketchDrumTimbre && index >= 0) { this.playSketch(index,time); return }
     const tone = this.instrument.engine?.drums
-    if (!tone || !['kick', 'snare', 'hat'].includes(sound)) return
+    if (!tone) return
+    tone.meterChannel = this.meterChannel
     tone.timbre = this.timbre
     tone.setVolume(this.volume)
     tone.hitAt(sound, time, velocity, duration, (pitch ?? 0) + this.pitchBend * 2, accent)

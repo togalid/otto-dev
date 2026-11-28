@@ -1,0 +1,69 @@
+/** @type {Record<string, {waveform:string, cutoff:number, q:number, envelope:number, decay:number, sub:number, rate?:number, sweep?:number, resonanceDepth?:number}>} */
+const bassTones = {
+  'bristol-trip-hop': {waveform:'triangle', cutoff:230, q:.85, envelope:.56, decay:.14, sub:.24},
+  'japanese-rap-2000s': {waveform:'triangle', cutoff:340, q:1.1, envelope:.78, decay:.10, sub:.20},
+  chiptune: {waveform:'triangle', cutoff:560, q:.8, envelope:.35, decay:.045, sub:0},
+  'vtuber-original-pop': {waveform:'triangle', cutoff:470, q:1.2, envelope:.9, decay:.08, sub:.18},
+  'hi-tech-full-on': {waveform:'sawtooth', cutoff:235, q:3.4, envelope:2, decay:.032, sub:.27},
+  'kaiwai-synth-pop': {waveform:'triangle', cutoff:275, q:1.5, envelope:.55, decay:.09, sub:.12},
+  'japanese-dancehall-reggae': {waveform:'triangle', cutoff:190, q:.8, envelope:.45, decay:.22, sub:.38},
+  'chicago-acid-house': {waveform:'sawtooth', cutoff:280, q:8, envelope:2.5, decay:.075, sub:.04, rate:122/60/16, sweep:110, resonanceDepth:1.8},
+  'j-pop-2step': {waveform:'triangle', cutoff:290, q:1.3, envelope:.7, decay:.095, sub:.29},
+  'avex-dance-pop': {waveform:'sawtooth', cutoff:395, q:1.6, envelope:1.3, decay:.061, sub:.19},
+  'techno-pop-revival': {waveform:'square', cutoff:370, q:1.8, envelope:1.35, decay:.034, sub:.18},
+  'japanese-piano-house': {waveform:'triangle', cutoff:360, q:1.2, envelope:.65, decay:.08, sub:.17},
+  'psychedelic-trance': {waveform:'sawtooth', cutoff:220, q:5, envelope:2.2, decay:.042, sub:.32, rate:3.6, sweep:75, resonanceDepth:2.8},
+  'cyber-trance': {waveform:'sawtooth', cutoff:300, q:2.2, envelope:1.8, decay:.058, sub:.24},
+  'ive-game-song': {waveform:'sawtooth', cutoff:280, q:2.7, envelope:1.7, decay:.047, sub:.22},
+  'hime-trance': {waveform:'square', cutoff:480, q:1.4, envelope:1.15, decay:.038, sub:.19},
+  'j-core': {waveform:'sawtooth', cutoff:440, q:1.6, envelope:1.5, decay:.028, sub:.25},
+  edm: {waveform:'sawtooth', cutoff:270, q:1.6, envelope:1.4, decay:.065, sub:.35},
+}
+
+export const labDanceMix = /** @type {Record<string, {drumLevel?:number, spread?:number, leadDelay?:number, leadReverb?:number, backingReverb?:number, backingDelay?:number, backingDrive?:boolean, bassLevel?:number, backingRelease?:number, bassRelease?:number}>} */ ({
+  'singer-songwriter-pop-90s': {drumLevel:.85, backingReverb:.07},
+  'surf-instrumental-1960s': {backingReverb:.2, backingDelay:.06},
+  'japan-band-boom-1980s': {backingDrive:true, backingReverb:.09},
+  'idol-kayo': {bassLevel:.86, bassRelease:.045, backingReverb:.07},
+  'melodic-punk': {backingReverb:.18, bassLevel:.9, bassRelease:.045},
+  'neo-shibuya': {bassLevel:1.12, backingRelease:.037, bassRelease:.035},
+  'chakuuta-jpop': {leadReverb:.07, backingReverb:.13},
+  'theater-idol-pop': {leadReverb:.08, backingReverb:.05},
+  'bermei-doujin-electronica': {leadReverb:.09, backingReverb:.24, backingDelay:.11},
+  'hi-tech-full-on': {spread:23, leadDelay:.06},
+  'visual-kei-rock': {backingDrive:true},
+  'shoegaze-early-1990s': {backingDrive:true, backingReverb:.24, backingDelay:.12, leadReverb:.12},
+  'bristol-trip-hop': {backingDelay:.13, backingReverb:.12, leadReverb:.08},
+  'grunge-1990s': {backingDrive:true},
+  'guitar-rock-2000s': {backingDrive:true},
+  'glam-rock-1970s': {backingDrive:true, leadReverb:.08},
+  'punk-rock-1970s': {backingDrive:true, leadReverb:.05, bassLevel:.86, bassRelease:.035},
+  'hard-rock-early-metal': {backingDrive:true, leadReverb:.07},
+  'southern-rock-1970s': {leadReverb:.1},
+  'west-coast-soft-rock-1970s': {leadReverb:.09, backingReverb:.08, bassLevel:.81, bassRelease:.09},
+  'psychedelic-rock-1960s': {leadDelay:.21, leadReverb:.17, backingReverb:.13},
+  'krautrock-1970s': {leadDelay:.14, leadReverb:.18, backingReverb:.1},
+  'vocal-j-rnb': {leadReverb:.16, backingReverb:.10},
+  'j-pop-2step': {leadReverb:.07, backingDelay:.08},
+  'avex-dance-pop': {leadDelay:.11, leadReverb:.16, backingReverb:.09},
+  'techno-pop-revival': {backingReverb:.06},
+  'japanese-piano-house': {leadReverb:.13, backingReverb:.17},
+  'psychedelic-trance': {spread:28, leadDelay:.17, leadReverb:.08, backingDelay:.12},
+  'cyber-trance': {spread:38, leadDelay:.23, leadReverb:.21, backingDelay:.13},
+  'ive-game-song': {spread:19, leadDelay:.13, leadReverb:.11, backingReverb:.07},
+  'hime-trance': {leadReverb:.12, backingReverb:.09},
+  'j-core': {spread:30, leadReverb:.09, backingReverb:.05},
+  edm: {spread:40, leadDelay:.16, leadReverb:.19, backingDrive:true, backingDelay:.27, backingReverb:.25},
+})
+
+/** @param {import('../dist/groove.js').BassSynth} bass @param {string} style */
+export function setLabBassTone(bass, style) {
+  const tone = bassTones[style] ?? {waveform:'sawtooth', cutoff:500, q:1, envelope:1, decay:.042, sub:0}
+  bass.subLevel = tone.sub
+  bass.oscillators[0].waveform = tone.waveform
+  Object.assign(bass.toneSettings, {cutoff:tone.cutoff, resonance:tone.q})
+  Object.assign(bass.toneSettings.amp, {attack:.002, decay:.08, sustain:.65, release:.018})
+  Object.assign(bass.toneSettings.filter, {attack:.003, decay:tone.decay, sustain:.15, release:.025, amount:tone.envelope})
+  Object.assign(bass.lfo, {rate:tone.rate ?? 2.4, depth:tone.sweep ?? 0, cutoff:true, resonanceDepth:tone.resonanceDepth ?? 0})
+  if (bass.timbre === 'synth') bass.applyToneSettings()
+}

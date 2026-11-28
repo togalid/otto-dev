@@ -1,3 +1,9 @@
+import {studioPagePresetGroups,presetSlots,presetBeatSlots} from '../dist/presets.js'
+import {groupLabStyles} from './lab-style-picker.js'
+import {mountToneRange, ampFields, mountInstrumentTone} from './lab-synth-controls.js'
+import {mountLabRack} from './lab-rack.js'
+import {guitarVoices, isGuitarVoice, isKitHit, guitarComp, layeredGuitarEvents, percussionEvents, stringEvents} from './lab-band-parts.js'
+import { setLabBassTone, labDanceMix } from './lab-bass-tone.js'
 import { chorusPreset, chorusPitches, chorusVolume } from './lab-chorus.js'
 import { drivenGuitar, playGuitarStroke, sampledBass, sampledBacking } from './lab-sampled-voices.js'
 import { researchStyles, isResearchStyle, researchField } from './research-styles.js'
@@ -12,6 +18,7 @@ import { mountRhythmPalette } from './rhythm-palette.js'
 import { midiKey, mountMidiInput } from '../dist/keyboard.js'
 import { grooveAt } from './groove-profiles.js'
 import { BassSynth } from '../dist/groove.js'
+import {partMeter, readPartPeak} from '../dist/tone-engine.js'
 import { Instrument, audioContext } from '../dist/audio.js'
 import { mountMelodyVoiceChoice } from '../dist/part-steppers.js'
 import { DrumSynth, rhythmPatterns, sketchDrumTimbre } from '../dist/rhythm.js'
@@ -22,14 +29,24 @@ const harmonyModuleUrl = '../dist/music.js?labChord=2'
 const {chordConfig, chordFromMidi, chordLabel, chordNotes, rootPitch} = /** @type {typeof import('../dist/music.js')} */ (await import(harmonyModuleUrl))
 const scorePadUrl = '../dist/score-pad.js?labChord=5'
 const {mountScorePad} = /** @type {typeof import('../dist/score-pad.js')} */ (await import(scorePadUrl))
-const effectsModuleUrl = './backing-effects.js?mix=1'
-const samplerModuleUrl = './salamander-preview.js?mix=1'
-const improvModuleUrl = './lab-improv.js?motifSlots=3'
+const effectsModuleUrl = './backing-effects.js?mix=2'
+const samplerModuleUrl = './salamander-preview.js?mix=2'
+const improvModuleUrl = './lab-improv.js?motifSlots=5'
 const [{createBackingEffects}, {createSalamanderPreview}, {fixedPhraseRhythm, improvRhythm, improviseBar, improvDefaults, improvScales}] = await Promise.all([
   /** @type {Promise<typeof import('./backing-effects.js')>} */ (import(effectsModuleUrl)),
   /** @type {Promise<typeof import('./salamander-preview.js')>} */ (import(samplerModuleUrl)),
   /** @type {Promise<typeof import('./lab-improv.js')>} */ (import(improvModuleUrl)),
 ])
+
+/** @param {'melody'|'backing'|'guitar'} part */
+function effectControls(part) {
+  const label = part === 'melody' ? 'メロディ' : part === 'guitar' ? 'ギター' : '鍵盤'
+  return `<fieldset class="lab-part-effects" data-part-effects="${part}">
+    <legend>${label}のエフェクト</legend>
+    ${[['comp','Comp'], ['drive','Overdrive'], ['delay','Delay'], ['reverb','Reverb']].map(([id, name]) =>
+      `<label class="oto-checkbox"><input type="checkbox" data-effect="${id}"><span>${name}</span></label>`).join('')}
+  </fieldset>`
+}
 
 const feelOptions = '<option value="straight">ストレート · 拍どおり</option><option value="rock">ロック · タイトなタイミング</option><option value="funk">ファンク · 強弱のニュアンス</option><option value="funk/purdieshuffle">シャッフル · 跳ねる裏拍</option>'
 
@@ -39,11 +56,22 @@ const sectionParts = [
   {id:'strings', label:'ストリングス', voices:['strings', 'pad'], techniques:['コードを伸ばす', '短く刻む', '上声でつなぐ']},
 ]
 
+/** @type {AudioContext|undefined} */
+let rackContext
+const meterSamples = new Float32Array(1024)
+/** @type {Record<string,import('../dist/tone-engine.js').MeterChannel>} */
+const rackChannels = {melody:'melody', backing:'chord', guitar:'guitar', bass:'bass', drums:'drum',
+  percussion:'percussion', chorus:'chorus', brass:'brass', strings:'strings'}
+/** @param {string} part */
+function rackOutput(part) {
+  return partMeter(rackContext ??= audioContext(), rackChannels[part])
+}
+
 const panel = document.getElementById('idea-d')
 if (!(panel instanceof HTMLElement)) throw new Error('案 D が見つかりません。')
 panel.innerHTML = `
-  <h2>音色の聴き比べ</h2>
   <div class="catalog-row"><button type="button" data-play class="melody-deep-toggle">ループ再生</button>
+    <div class="lab-preset-stepper">
     <label class="section-style-choice lab-preset-picker"><span>スタイル</span><select data-preset>
       <option value="">カスタム</option>
       <option value="indie">インディー · ギターの刻み</option>
@@ -52,21 +80,33 @@ panel.innerHTML = `
       <option value="soul">ソウル · エレピと伸びるベース</option>
       <option value="edm">EDM · フェスティバル・ハウス</option>
     </select></label>
+    <div class="style-stepper" role="group" aria-label="スタイルを切り替え">
+      <button type="button" data-style-prev aria-label="前のスタイル">←</button>
+      <button type="button" data-style-next aria-label="次のスタイル">→</button>
+    </div>
+    </div>
   </div>
-  <div class="lab-chord-editor" data-studio-chord-preview>
+  <details class="rack-progression">
+    <summary><strong>コード進行</strong><span data-progression aria-label="コード進行とテンポ"></span></summary>
+    <div class="lab-chord-editor" data-studio-chord-preview>
     <div data-progression-picker hidden>
       <label class="section-style-choice lab-groove-picker"><span>コード進行</span><select data-progression-choice></select></label>
     </div>
-    <p data-progression aria-label="コード進行とテンポ"></p>
     <div id="chord-slots" class="lab-chord-slots" aria-label="コード進行を編集"></div>
     <div data-chord-midi></div>
-  </div>
+    </div>
+  </details>
   <ul class="lab-style-parts" aria-label="試聴パート">
     <li data-mix-part="melody"><strong>メロディ</strong><label class="oto-checkbox"><input type="checkbox" data-melody checked aria-label="メロディの再生"><span>再生</span></label><div data-voice></div><label class="section-style-choice lab-groove-picker"><span>奏法</span><select data-melody-technique aria-label="メロディの奏法">
       <option value="style">スタイルの奏法</option>
       <option value="short">短く切る</option>
       <option value="legato">なめらかにつなぐ</option>
     </select></label>
+      ${effectControls('melody')}
+      <details class="lab-feel-details" data-lead-tone data-synth-tone hidden>
+        <summary>スーパーソー</summary>
+        <div class="catalog-row" data-lead-tone-controls></div>
+      </details>
       <details class="lab-feel-details" data-phrase-feel hidden>
         <summary>ノリ <span data-feel-summary></span></summary>
         <label class="section-style-choice lab-groove-picker"><span>発音タイミング</span><select data-melody-feel aria-label="メロディのノリ">
@@ -90,14 +130,14 @@ panel.innerHTML = `
             ${[3, 4, 5, 6, 7, 8].map(count => `<option value="${count}">${count}音 / 小節</option>`).join('')}
           </select></label>
         </div>
-        <details class="lab-improv-motifs" data-improv-motifs open>
+        <details class="lab-improv-motifs" data-improv-motifs>
           <summary>フレーズ指定 <span data-motif-count>0 / 2</span></summary>
           <div data-motif-tray></div>
           <p data-motif-selection role="status"></p>
           <button type="button" class="melody-deep-toggle" data-motif-clear disabled>選択を解除</button>
           <div data-motif-palette></div>
         </details>
-        <div class="lab-melody-recorder">
+        <details class="lab-melody-recorder"><summary>鍵盤・音順の録音</summary>
           <div class="catalog-row">
             <button type="button" class="melody-deep-toggle" data-melody-rec aria-label="メロディの音順を録音" aria-pressed="false">Rec</button>
             <button type="button" class="melody-deep-toggle" data-melody-undo disabled>音を1つ戻す</button>
@@ -118,25 +158,34 @@ panel.innerHTML = `
             <div><span>Ottoのアレンジ</span> <output data-arrange-result></output></div>
             <p data-arrange-played></p>
           </div>
-        </div>
+        </details>
       </div>
     </li>
-    <li data-mix-part="backing"><strong>バッキング</strong><label class="oto-checkbox"><input type="checkbox" data-backing checked aria-label="バッキングの再生"><span>再生</span></label><div data-piano></div><label class="section-style-choice lab-groove-picker"><span>奏法</span><select data-technique aria-label="バッキングの奏法">
+    <li data-mix-part="backing"><strong>鍵盤</strong><label class="oto-checkbox"><input type="checkbox" data-backing checked aria-label="鍵盤の再生"><span>再生</span></label><div data-piano></div><label class="section-style-choice lab-groove-picker"><span>奏法</span><select data-technique aria-label="鍵盤の奏法">
       <option value="style">スタイルの奏法</option>
       <option value="hold">コードを伸ばす</option>
       <option value="chop">短く刻む</option>
       <option value="arpeggio">アルペジオ</option>
-      <option value="offbeat">裏拍のカッティング</option>
+      <option value="offbeat">裏拍のスタブ</option>
       <option value="lounge-comp">ラウンジの合いの手</option>
     </select></label>
       <details class="lab-feel-details">
         <summary>ノリ <span data-feel-summary></span></summary>
-        <label class="section-style-choice lab-groove-picker"><span>タイミングと強弱</span><select data-backing-feel aria-label="バッキングのノリ"><option value="follow">ドラムに合わせる</option>${feelOptions}</select></label>
+        <label class="section-style-choice lab-groove-picker"><span>タイミングと強弱</span><select data-backing-feel aria-label="鍵盤のノリ"><option value="follow">ドラムに合わせる</option>${feelOptions}</select></label>
       </details>
-      <fieldset class="lab-backing-effects"><legend>エフェクト</legend>
-        ${[['comp','Comp'], ['drive','Overdrive'], ['delay','Delay'], ['reverb','Reverb']].map(([id, label]) =>
-          `<label class="oto-checkbox"><input type="checkbox" data-effect="${id}"><span>${label}</span></label>`).join('')}
-      </fieldset>
+      ${effectControls('backing')}
+    </li>
+    <li data-mix-part="guitar"><strong>ギター</strong><label class="oto-checkbox"><input type="checkbox" data-guitar aria-label="ギターの再生"><span>再生</span></label><div data-guitar-voice></div><label class="section-style-choice lab-groove-picker"><span>奏法</span><select data-guitar-technique aria-label="ギターの奏法">
+      <option value="style">スタイルの奏法</option>
+      <option value="strum">ストローク</option>
+      <option value="arpeggio">アルペジオ</option>
+      <option value="offbeat">裏拍のカッティング</option>
+    </select></label>
+      <details class="lab-feel-details">
+        <summary>ノリ <span data-feel-summary></span></summary>
+        <label class="section-style-choice lab-groove-picker"><span>タイミングと強弱</span><select data-guitar-feel aria-label="ギターのノリ"><option value="follow">ドラムに合わせる</option>${feelOptions}</select></label>
+      </details>
+      ${effectControls('guitar')}
     </li>
     <li data-mix-part="bass"><strong>ベース</strong><label class="oto-checkbox"><input type="checkbox" data-bass aria-label="ベースの再生"><span>再生</span></label><div data-bass-voice></div><label class="section-style-choice lab-groove-picker"><span>奏法</span><select data-bass-technique aria-label="ベースの奏法">
       <option value="style">スタイルの奏法</option>
@@ -144,6 +193,10 @@ panel.innerHTML = `
       <option value="hold">長く伸ばす</option>
       <option value="connect">次のコードにつなぐ</option>
     </select></label>
+      <details class="lab-feel-details" data-bass-tone data-synth-tone hidden>
+        <summary>シンセベース</summary>
+        <div class="catalog-row" data-bass-tone-controls></div>
+      </details>
       <details class="lab-feel-details">
         <summary>ノリ <span data-feel-summary></span></summary>
         <label class="section-style-choice lab-groove-picker"><span>タイミングと強弱</span><select data-bass-feel aria-label="ベースのノリ"><option value="follow">ドラムに合わせる</option>${feelOptions}</select></label>
@@ -158,6 +211,12 @@ panel.innerHTML = `
         <summary>ノリ <span data-feel-summary></span></summary>
         <label class="section-style-choice lab-groove-picker"><span>タイミングと強弱</span><select data-drum-feel aria-label="ドラムのノリ">${feelOptions}</select></label>
       </details></li>
+    <li data-mix-part="percussion"><strong>パーカッション</strong><label class="oto-checkbox"><input type="checkbox" data-percussion aria-label="パーカッションの再生"><span>再生</span></label><label class="section-style-choice lab-groove-picker"><span>奏法</span><select data-percussion-technique aria-label="パーカッションの奏法">
+      <option value="style">スタイルの奏法</option>
+      <option value="shaker">シェーカー · 裏拍と16分</option>
+      <option value="conga">コンガ · 合いの手</option>
+      <option value="wind-chime">ウインドチャイム · 4小節ごとの頭</option>
+    </select></label></li>
     ${sectionParts.map(({id, label, techniques}) => `
       <li data-section="${id}" data-mix-part="${id}">
         <strong>${label}</strong>
@@ -189,9 +248,14 @@ if (!(partList instanceof HTMLElement)) throw new Error('試聴パートが見�
 
 /** @type {Map<string, HTMLInputElement>} */
 const mixer = new Map()
+/** @type {string|null} */
+let soloPart = null
+/** @type {Set<string>} */
+const mutedParts = new Set()
 
 /** @param {string} part */
 function mixLevel(part) {
+  if (mutedParts.has(part) || (soloPart && soloPart !== part)) return 0
   return (mixer.get(part)?.valueAsNumber ?? 100) / 100
 }
 
@@ -303,10 +367,16 @@ const technique = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-t
 const bassFeel = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-bass-feel]'))
 const bassTechnique = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-bass-technique]'))
 const bassEnabled = /** @type {HTMLInputElement} */ (panel.querySelector('[data-bass]'))
+const guitarEnabled = /** @type {HTMLInputElement} */ (panel.querySelector('[data-guitar]'))
+const guitarTechnique = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-guitar-technique]'))
+const guitarFeel = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-guitar-feel]'))
+const percussionEnabled = /** @type {HTMLInputElement} */ (panel.querySelector('[data-percussion]'))
+const percussionTechnique = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-percussion-technique]'))
+percussionTechnique.value = 'shaker'
 const drumsEnabled = /** @type {HTMLInputElement} */ (panel.querySelector('[data-drums]'))
 const status = /** @type {HTMLElement} */ (panel.querySelector('[role=status]'))
 
-for (const feel of [melodyFeel, backingFeel, bassFeel, drumFeel, ...Array.from(panel.querySelectorAll('select[data-section-detail]'))]) {
+for (const feel of [melodyFeel, backingFeel, guitarFeel, bassFeel, drumFeel, ...Array.from(panel.querySelectorAll('select[data-section-detail]'))]) {
   if (!(feel instanceof HTMLSelectElement)) continue
   const summary = feel.closest('details')?.querySelector('[data-feel-summary]')
   if (!summary) continue
@@ -343,7 +413,7 @@ const sections = sectionParts.map(({id, label, voices}) => {
   const choices = (isChorus ? melodyTimbres : timbres).filter(timbre => voices.includes(timbre.id)).map(({id, label}) => ({id, label}))
   if (!isChorus) choices.push({id:'vsco', label:id === 'brass' ? 'VSCO 2 トランペット' : 'VSCO 2 ヴァイオリン・セクション'})
   const voice = voicePicker(`[data-section-voice="${id}"]`, label, choices, voices[0])
-  const instrument = new Instrument()
+  const instrument = new Instrument(rackChannels[id])
   instrument.polyphonic = isChorus
   const status = document.createElement('span')
   status.setAttribute('role', 'status')
@@ -381,36 +451,69 @@ const kit = voicePicker('[data-kit]', 'ドラム', [
   {id:sketchDrumTimbre, label:'スケッチ'},
   ...sampledKits,
 ], 'acoustic')
-const piano = voicePicker('[data-piano]', 'バッキング', [
+const piano = voicePicker('[data-piano]', '鍵盤', [
   yamahaC5,
   ...timbres.filter(({id}) => ['electric', 'felt', 'pulse-stack'].includes(id)),
   {id:'akwf', label:'AKWF デチューン・ソー'},
-  {id:'black', label:'Karoryfer Black（ギターカッティング）'},
-  {id:'green', label:'Karoryfer Green（ギターカッティング）'},
 ], yamahaC5.id)
+const guitarVoice = voicePicker('[data-guitar-voice]', 'ギター', guitarVoices, 'acoustic-guitar')
 /** @type {ReturnType<typeof createBackingEffects> | undefined} */
 let effects
-/** @type {Instrument | undefined} */
-let backing
+/** @type {ReturnType<typeof createBackingEffects> | undefined} */
+let melodyEffects
+/** @type {ReturnType<typeof createBackingEffects> | undefined} */
+let guitarEffects
+const backing = new Instrument()
+backing.polyphonic = true
 
-function updateEffects() {
+/** @param {'melody'|'backing'|'guitar'} part */
+function updateEffects(part = 'backing') {
+  const bus = part === 'melody' ? melodyEffects : part === 'guitar' ? guitarEffects : effects
+  const group = panel.querySelector(`[data-part-effects="${part}"]`)
   /** @param {string} id */
-  const checked = id => !!panel?.querySelector(`[data-effect="${id}"]:checked`)
-  effects?.set({comp:checked('comp'),drive:checked('drive'),delay:checked('delay'),reverb:checked('reverb')})
+  const checkbox = id => !!group?.querySelector(`[data-effect="${id}"]:checked`)
+  /** @param {string} id */
+  function amount(id) {
+    const slider = group?.querySelector(`[data-effect-mix="${id}"]`)
+    if (!(slider instanceof HTMLInputElement)) return
+    slider.disabled = !checkbox(id)
+    return slider.valueAsNumber / 100
+  }
+  const delayMix = amount('delay')
+  const reverbMix = amount('reverb')
+  bus?.set({comp:checkbox('comp'),drive:checkbox('drive'),delay:checkbox('delay'),reverb:checkbox('reverb'),delayMix,reverbMix})
 }
-panel.querySelector('.lab-backing-effects')?.addEventListener('change', updateEffects)
+
+for (const part of /** @type {const} */ (['melody', 'backing', 'guitar'])) {
+  const group = panel.querySelector(`[data-part-effects="${part}"]`)
+  if (!group) continue
+  for (const [id, name, initial] of /** @type {const} */ ([['delay','Delay',27],['reverb','Reverb',25]])) {
+    const label = document.createElement('label')
+    label.className = 'tone-envelope-control'
+    const slider = document.createElement('input')
+    Object.assign(slider,{type:'range',min:0,max:60,step:1,value:initial,disabled:true})
+    slider.dataset.effectMix = id
+    slider.setAttribute('aria-label', `${part === 'melody' ? 'メロディ' : part === 'guitar' ? 'ギター' : '鍵盤'}の${name}量`)
+    label.append(`${name}量`,slider)
+    group.append(label)
+    slider.addEventListener('input', () => updateEffects(part))
+  }
+  group.addEventListener('change', () => updateEffects(part))
+}
 /** @type {Map<string, ReturnType<typeof createSalamanderPreview>>} */
 const backingSamples = new Map()
+/** @type {Map<string, ReturnType<typeof sampledBacking>>} */
+const guitarSamples = new Map()
 /** @param {string} id */
 function isSampledBacking(id) {
-  return id === 'salamander' || id === 'akwf' || id === 'black' || id === 'green'
+  return id === 'salamander' || id === 'akwf'
 }
 const chords = [[60, 64, 67], [57, 60, 64]]
 /** @type {ReturnType<typeof createSalamanderPreview> | undefined} */
 let melodyPiano
 function prepareMelodyPiano() {
   if (!melodyPiano) {
-    melodyPiano = createSalamanderPreview(audioContext(), undefined, .29)
+    melodyPiano = createSalamanderPreview(audioContext(), undefined, .29, melodyEffects?.input)
     melodyPiano.setLevel(mixLevel('melody'))
   }
   return melodyPiano.ready()
@@ -533,6 +636,16 @@ function setImprovDefaults(style) {
 setImprovDefaults('custom')
 
 const manualMelody = new Instrument()
+function prepareMelodyEffects() {
+  if (!melodyEffects) {
+    melodyEffects = createBackingEffects(audioContext(), rackOutput('melody'))
+    melody.output = melodyEffects.input
+    manualMelody.output = melodyEffects.input
+    updateEffects('melody')
+  }
+  melodyEffects.tempo(arrangement ? 60 / progresses[arrangement].bpm : quarter)
+  return melodyEffects
+}
 const record = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-melody-rec]'))
 const undoNote = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-melody-undo]'))
 const arrangePhrase = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-phrase-arrange]'))
@@ -703,6 +816,7 @@ for (let midi = 60; midi <= 72; midi++) {
       }
     }
     try {
+      prepareMelodyEffects().active(true)
       await manualMelody.ready()
       if (panel.hidden) return
       const length = melodyTechnique.value === 'short' ? .12 : melodyTechnique.value === 'legato' ? .5 : .28
@@ -722,12 +836,46 @@ for (let midi = 60; midi <= 72; midi++) {
   melodyPads.append(button)
 }
 const drums = new DrumSynth(new Instrument())
+const percussion = new DrumSynth(new Instrument(), 'percussion')
+percussion.timbre = 'electronic'
 const bass = new BassSynth(drums.instrument)
 const bassVoice = voicePicker('[data-bass-voice]', 'ベース', [
   {id:'electric', label:'Otto エレキベース'},
+  {id:'synth', label:'Otto シンセベース'},
   {id:'big-little', label:'Karoryfer Big Little Bass'},
   {id:'akwf-sub', label:'AKWF Sub Bass（シンセベース）'},
 ], 'electric')
+const bassTonePanel = /** @type {HTMLDetailsElement} */ (panel.querySelector('[data-bass-tone]'))
+const bassToneControls = bassTonePanel.querySelector('[data-bass-tone-controls]')
+const bassFilter = bass.toneSettings
+const bassToneFields = [
+  ...ampFields(key => bassFilter.amp[key], (key,value) => { bassFilter.amp[key] = value }),
+  {label:'サブベース（−1オクターブ）', min:0, max:75, step:1, unit:'%', get:()=>Math.round(bass.subLevel*100), set:value=>{bass.subLevel=value/100}},
+  {label:'カットオフ', min:60, max:2200, step:10, unit:' Hz', get:()=>bassFilter.cutoff, set:(/** @type {number} */ value)=>{bassFilter.cutoff=value}},
+  {label:'レゾナンス', min:0.5, max:10, step:.1, unit:'', get:()=>bassFilter.resonance, set:(/** @type {number} */ value)=>{bassFilter.resonance=value}},
+  {label:'フィルターの開き幅', min:0, max:4, step:.1, unit:' oct', get:()=>bassFilter.filter.amount, set:(/** @type {number} */ value)=>{bassFilter.filter.amount=value}},
+  {label:'LFO速度', min:.1, max:12, step:.1, unit:' Hz', get:()=>bass.lfo.rate, set:(/** @type {number} */ value)=>{bass.lfo.rate=value}},
+  {label:'カットオフの揺れ', min:0, max:100, step:1, unit:'%', get:()=>bass.lfo.depth, set:(/** @type {number} */ value)=>{bass.lfo.depth=value}},
+  {label:'レゾナンスの揺れ', min:0, max:8, step:.1, unit:'', get:()=>bass.lfo.resonanceDepth, set:(/** @type {number} */ value)=>{bass.lfo.resonanceDepth=value}},
+].map(field => mountToneRange(bassToneControls, field, () => bass.applyToneSettings()))
+
+const partTonePanels = [
+  mountInstrumentTone(panel, 'melody', voice, [melody, manualMelody], id => id !== yamahaC5.id),
+  mountInstrumentTone(panel, 'backing', piano, [backing], id => !isSampledBacking(id)),
+  ...sections.map(section => mountInstrumentTone(panel,section.id,section.voice,[section.instrument],id => id !== 'vsco')),
+]
+const leadTonePanel = /** @type {HTMLDetailsElement} */ (panel.querySelector('[data-lead-tone]'))
+const renderLeadSpread = mountToneRange(leadTonePanel.querySelector('[data-lead-tone-controls]'), {
+  label:'デチューン幅', min:0, max:50, step:1, unit:' cent',
+  get:()=>melody.supersawSpread,
+  set:value=>{melody.supersawSpread=value; manualMelody.supersawSpread=value},
+}, () => { melody.applyOscSettings(); manualMelody.applyOscSettings() })
+renderLeadSpread()
+voice.addEventListener('change', () => {
+  leadTonePanel.hidden = voice.value !== 'lead-supersaw' && voice.value !== 'supersaw'
+})
+setLabBassTone(bass, '')
+bassToneFields.forEach(render => render())
 /** @type {Map<string, ReturnType<typeof createSalamanderPreview>>} */
 const bassSamples = new Map()
 const bassStatus = document.createElement('span')
@@ -818,18 +966,46 @@ const initialRows = Object.fromEntries(Object.entries({
     ? ['C', null, presetChord('Am'), null]
     : [presetChord(seed[bar]), null, null, null]),
 ]))
+for (const [id, style] of Object.entries(researchStyles)) {
+  for (const change of style.pattern.chordChanges ?? []) {
+    initialRows[id][change.bar][change.beat] = presetChord(change.symbol)
+  }
+}
 const editableRows = Object.fromEntries(Object.entries(initialRows).map(([style, bars]) => [style, bars.map(row => [...row])]))
+const carriedProgression = 'carried-progression'
+/** @type {(string|null)[][] | null} */
+let chosenProgression = null
+let chosenProgressionSource = 'custom'
 const progressionKey = () => progressionChoice.value || arrangement || 'custom'
 const activeChords = () => editableRows[progressionKey()]
 
 function showProgressionChoices() {
-  progressionPicker.hidden = !arrangement
+  progressionPicker.hidden = false
   progressionChoice.replaceChildren(new Option('基本進行', ''))
-  if (!arrangement) return
-  for (const {id, label} of progressionVariants[arrangement]) {
-    progressionChoice.add(new Option(label, arrangement + "/" + id))
+  if (chosenProgression) {
+    editableRows[carriedProgression] = chosenProgression
+    progressionChoice.add(new Option('引き継いだ進行', carriedProgression, false, true))
+  }
+  const style = arrangement ?? 'custom'
+  const variants = progressionVariants[style] ?? []
+  if (variants.length) {
+    const group = document.createElement('optgroup')
+    group.label = 'スタイルのアレンジ'
+    for (const {id,label} of variants) group.append(new Option(label, style + '/' + id))
+    progressionChoice.append(group)
+  }
+  for (const {label,choices} of studioPagePresetGroups) {
+    const group = document.createElement('optgroup')
+    group.label = label
+    for (const item of choices) {
+      const option = new Option(item.name, style + '/studio/' + item.id)
+      option.title = item.description
+      group.append(option)
+    }
+    progressionChoice.append(group)
   }
 }
+showProgressionChoices()
 
 function showProgression() {
   const bpm = arrangement ? progresses[arrangement].bpm : 100
@@ -870,19 +1046,26 @@ const chordPad = mountScorePad({
     const cell = chordSlots.querySelector(`button[data-chord-bar="${bar}"][data-chord-beat="${beat}"]`)
     if (cell instanceof HTMLButtonElement) cell.focus({preventScroll:true})
   },
-  key:()=>0, notation:()=>'chord', section:()=>Object.keys(initialRows).indexOf(progressionKey()),
+  key:()=>0, notation:()=>'chord', section:()=>Object.keys(editableRows).indexOf(progressionKey() === carriedProgression ? chosenProgressionSource : progressionKey()),
   bars:()=>activeChords().length, beats:()=>4, play:()=>play.click(),
   keyboardEnabled:()=>!panel.hidden && !!document.querySelector('.score-pad-dock:not([hidden])'),
   read:(bar, beat)=>activeChords()[bar][beat],
   write:(bar, beat, id)=>{
     if (beat === 0 && !id) return
     if (id) chordConfig(id)
-    activeChords()[bar][beat] = id
+    const rows = activeChords()
+    if (rows[bar][beat] === id) return
+    rows[bar][beat] = id
+    chosenProgression = rows
+    if (!progressionChoice.value) {
+      chosenProgressionSource = progressionKey()
+      showProgressionChoices()
+    }
     showProgression()
   },
   preview:(bar, beat, id)=>{
     void chordAudition.ready().then(() => {
-      if (panel.hidden || activeChords()[bar][beat] !== id) return
+      if (panel.hidden || activeChords()[bar]?.[beat] !== id) return
       chordAudition.playAt(chordNotes(id, 0), audioContext().currentTime + .015, .32)
     }).catch(() => {})
   },
@@ -924,6 +1107,8 @@ function harmonyForBar(bar) {
   return activeChords()[bar].flatMap((id, beat) => {
     if (!id) return []
     if (!progressionChoice.value && id === initialRows[style][bar][beat]) {
+      const change = isResearchStyle(style) && researchStyles[style].pattern.chordChanges?.find(item => item.bar === bar && item.beat === beat)
+      if (change) return [{beat, notes:change.notes, root:change.root}]
       const notes = current ? current.chords[bar] : chords[beat / 2]
       const root = current ? current.roots[bar] : beat === 0 ? 36 : 45
       return [{beat, notes, root}]
@@ -971,7 +1156,7 @@ async function loadSection(section) {
       let player = section.players.get(articulation)
       if (!player) {
         const files = new Map(pitches.map(pitch => [pitch, `./samples/vsco/${section.id}-${articulation}-${pitch}.mp3`]))
-        player = createSalamanderPreview(audioContext(), files, gain)
+        player = createSalamanderPreview(audioContext(), files, gain, rackOutput(section.id))
         player.setLevel(mixLevel(section.id))
         section.players.set(articulation, player)
       }
@@ -992,8 +1177,12 @@ function stop() {
   melodyPiano?.silence()
   sections.forEach(silenceSection)
   effects?.active(false)
+  melodyEffects?.active(false)
   backing?.silence()
   backingSamples.forEach(player => player.silence())
+  guitarEffects?.active(false)
+  guitarSamples.forEach(player => player.silence())
+  percussion.silence()
   bass.silence()
   bassSamples.forEach(player => player.silence())
   bassStatus.textContent = ''
@@ -1009,19 +1198,20 @@ async function start() {
   play.textContent = '停止'
   status.textContent = ''
   try {
-    effects ??= createBackingEffects(audioContext())
-    backing ??= new Instrument(undefined, effects.input)
-    backing.polyphonic = true
+    prepareMelodyEffects()
+    effects ??= createBackingEffects(audioContext(), rackOutput('backing'))
+    backing.output = effects.input
     updateEffects()
     effects.setLevel(mixLevel('backing'))
     await Promise.all([melody.ready(), backing.ready(), drums.instrument.ready(), ...sections.map(({instrument}) => instrument.ready())])
     if (request !== generation) return
     const context = audioContext()
-    await Promise.all([loadSamples(), loadDrumKit(), loadBass(), ...sections.map(loadSection),
+    await Promise.all([loadSamples(), loadGuitar(), loadPercussion(), loadDrumKit(), loadBass(), ...sections.map(loadSection),
       melodyEnabled.checked && voice.value === yamahaC5.id ? prepareMelodyPiano().catch(showMelodyPianoError) : undefined,
     ])
     if (request !== generation) return
     effects.active(backingEnabled.checked)
+    melodyEffects?.active(melodyEnabled.checked)
     let next = context.currentTime + .04
     let bar = 0
     let lastImprovNote = 67
@@ -1033,8 +1223,10 @@ async function start() {
       if (next < now) next = now + .02
       const current = arrangement ? progresses[arrangement] : null
       const secondsPerBeat = current ? 60 / current.bpm : quarter
-      const harmony = harmonyForBar(bar)
       const barCount = activeChords().length
+      bar %= barCount
+      const styleBar = current ? bar % current.melody.length : bar
+      const harmony = harmonyForBar(bar)
       const nextHarmony = harmonyForBar((bar + 1) % barCount)
       const touhou = arrangement === 'touhou'
       const harmonyAt = (/** @type {number} */ beat) => harmony.filter(chord => chord.beat <= beat + 1e-9).at(-1) ?? harmony[0]
@@ -1042,9 +1234,9 @@ async function start() {
         const {root, notes} = harmonyAt(beat)
         return [root, ...notes]
       }
-      const styleDrumHits = current ? styleDrums(current, touhou, bar) : hits
+      const styleDrumHits = current ? styleDrums(current, touhou, styleBar) : hits
       let drumHits = hits
-      if (drumTechnique.value === 'style') drumHits = styleDrumHits
+      if (drumTechnique.value === 'style') drumHits = styleDrumHits.filter(hit => isKitHit(hit.sound))
       else if (drumTechnique.value === 'half') {
         drumHits = [
           ...hits.filter(hit => hit.sound === 'hat'),
@@ -1072,10 +1264,11 @@ async function start() {
           timing:improvTiming,
         }
         const rhythm = recorded ? recordedRhythm() : []
-        const written = /** @type {import('./lab-phrase-arrange.js').Note[]} */ (current?.melody[bar] ?? phrase)
+        const written = /** @type {import('./lab-phrase-arrange.js').Note[]} */ (current?.melody[styleBar] ?? phrase)
         const fixed = useFixedRhythm
           ? fixedPhraseRhythm(written, phraseMotifs, ties)
           : written
+        const fixedMelody = !adlib && !recorded && isResearchStyle(arrangement) && researchStyles[arrangement].pattern.fixedMelody
         const original = recorded
           ? rhythm.map(({beat, length, tied}) => {
             const pitch = recordedNotes[recordedCursor]
@@ -1084,7 +1277,7 @@ async function start() {
           })
           : adlib
             ? improviseBar(settings, chordAt, lastImprovNote, Math.random, phraseMotifs, bar, ties)
-            : progressionChoice.value && current
+            : progressionChoice.value && current && !fixedMelody
               ? fixed.map((/** @type {import('./lab-phrase-arrange.js').Note} */ note) => {
                 const [beat, pitch, length] = note
                 const {root, notes} = harmonyAt(beat)
@@ -1113,7 +1306,7 @@ async function start() {
         const chorusStyle = chorusPreset(arrangement)
         if (chorusEnabled) chorus.instrument.setTimbre(chorus.voice.value)
         notes.forEach(([beat, note, length, tied, velocity], index) => {
-          let duration = length * (tied || (phraseMotifs.length && articulation === 'legato') ? 1 : .9)
+          let duration = length * (tied || (fixedMelody && !useFixedRhythm && articulation === 'style') || (phraseMotifs.length && articulation === 'legato') ? 1 : .9)
           if (articulation === 'short' && !tied) duration = Math.min(length * .45, .25)
           if (articulation === 'legato' && !phraseMotifs.length) {
             const gap = (notes[index + 1]?.[0] ?? 4) - beat
@@ -1126,10 +1319,10 @@ async function start() {
             else melody.playAt([note], time, duration * secondsPerBeat, velocity)
           }
           if (chorusEnabled) {
-            const pitches = chorusPitches(chorusStyle, chorus.technique.value, bar, beat, note, length, chordAt(beat))
+            const pitches = chorusPitches(chorusStyle, chorus.technique.value, styleBar, beat, note, length, chordAt(beat))
             const chordEnd = harmony.find(item => item.beat > beat)?.beat ?? 4
             if (pitches.length) chorus.instrument.playAt(pitches, time,
-              Math.min(duration, chordEnd - beat) * secondsPerBeat, (velocity ?? .85) * .8 / Math.sqrt(pitches.length))
+              Math.min(duration, chordEnd - beat) * secondsPerBeat, (velocity ?? .85) * (chorusStyle?.velocityScale ?? .8) / Math.sqrt(pitches.length))
           }
         })
       }
@@ -1139,11 +1332,11 @@ async function start() {
         const backingStyle = backingFeel.value === 'follow' ? feel : backingFeel.value
         const id = piano.value
         const player = backingSamples.get(id)
-        const guitar = id === 'black' || id === 'green'
         if (!isSampledBacking(id)) backing?.setTimbre(id)
-        const styleEvents = current ? styleBacking(current, touhou, harmonyAt, bar) : harmony.flatMap(({notes, beat:start}, index) =>
-          (guitar ? [0, .75, 1.5] : [0]).map(beat =>
-            ({beat:beat + start, length:guitar ? .2 : 1.65, velocity:1, notes})).filter(event => event.beat < (harmony[index + 1]?.beat ?? 4)))
+        const backingPattern = current?.backingNotesByBar && progressionChoice.value ? {...current,backingNotesByBar:undefined} : current
+        const styleEvents = backingPattern && !isGuitarVoice(presets[arrangement ?? '']?.backing ?? '')
+          ? styleBacking(backingPattern, touhou, harmonyAt, styleBar)
+          : harmony.map(({notes, beat}, index) => ({beat,length:(harmony[index + 1]?.beat ?? 4) - beat - .16,velocity:.78,notes}))
         const events = technique.value === 'style' ? styleEvents :
           ['offbeat', 'lounge-comp'].includes(technique.value) ? compingEvents(technique.value, bar, harmonyAt) :
           harmony.flatMap(({notes, beat:start}, index) => {
@@ -1159,15 +1352,40 @@ async function start() {
         const performed = events.map((event, stroke) => ({
           ...event, length:Math.min(event.length, (harmony.find(chord => chord.beat > event.beat)?.beat ?? 4) - event.beat), stroke, ...grooveAt(backingStyle, 'hat', event.beat * 2),
         })).sort((a, b) => a.beat - b.beat)
-        performed.forEach(({beat, length, velocity, strength, notes, stroke}) => {
+        performed.forEach(({beat, length, velocity, strength, notes}) => {
           const time = next + beat * secondsPerBeat
           const level = Math.min(1, velocity * strength)
-          if (guitar) {
-            if (player) playGuitarStroke(player, id, arrangement, notes, stroke, time, length * secondsPerBeat, level,
-              technique.value === 'hold' || (technique.value === 'style' && isResearchStyle(arrangement)))
-          } else if (player) player.playAt(notes, time, length * secondsPerBeat, level)
+          if (player) player.playAt(notes, time, length * secondsPerBeat, level, {release:labDanceMix[arrangement ?? '']?.backingRelease})
           else if (!isSampledBacking(id)) backing?.playAt(notes, time, length * secondsPerBeat, level)
         })
+      }
+      if (guitarEnabled.checked) {
+        const id = guitarVoice.value
+        const player = guitarSamples.get(id)
+        const layer = isResearchStyle(arrangement) ? researchStyles[arrangement].pattern.guitar : undefined
+        const legacy = isGuitarVoice(presets[arrangement ?? '']?.backing ?? '')
+        const mode = guitarTechnique.value
+        const guitarPattern = current?.backingNotesByBar && progressionChoice.value
+          ? {...current,backingNotesByBar:undefined} : current
+        const events = mode !== 'style' ? guitarComp(mode, bar, harmonyAt)
+          : layer ? layeredGuitarEvents(layer, styleBar, harmonyAt)
+          : legacy && guitarPattern ? styleBacking(guitarPattern, touhou, harmonyAt, styleBar)
+          : guitarComp(legacy || id !== 'acoustic-guitar' ? 'offbeat' : 'strum', bar, harmonyAt)
+        const guitarGroove = guitarFeel.value === 'follow' ? feel : guitarFeel.value
+        guitarEffects?.tempo(secondsPerBeat)
+        for (const [stroke, event] of events.entries()) {
+          const end = harmony.find(chord => chord.beat > event.beat)?.beat ?? 4
+          const {beat, strength} = grooveAt(guitarGroove, 'hat', event.beat * 2)
+          if (player) playGuitarStroke(player, id, arrangement, event.notes, stroke, next + beat * secondsPerBeat,
+            Math.min(event.length, end - event.beat) * secondsPerBeat, Math.min(1, event.velocity * strength), true, layer && mode === 'style' ? layer.release ?? .045 : undefined, harmonyAt(event.beat).notes)
+        }
+      }
+      if (percussionEnabled.checked && percussion.instrument.engine) {
+        const events = percussionEvents(percussionTechnique.value, bar, styleDrumHits)
+          .map(hit => ({hit, ...grooveAt(feel, hit.sound, hit.pulse)})).sort((a,b) => a.beat - b.beat)
+        for (const {hit, beat, strength} of events) {
+          percussion.hitAt(hit.sound, next + beat * secondsPerBeat, hit.velocity * strength, hit.duration, hit.pitch)
+        }
       }
       for (const section of sections) {
         if (section === chorus || !section.enabled.checked) continue
@@ -1177,6 +1395,18 @@ async function start() {
         const detail = section.detail?.value ?? 'follow'
         const groove = brass && detail !== 'follow' ? detail : feel
         const technique = section.technique.value
+        const stringsByBar = section.id === 'strings' && isResearchStyle(arrangement)
+          ? researchStyles[arrangement].pattern.stringsByBar : undefined
+        if (stringsByBar && technique === '0') {
+          const player = section.players.get('long')
+          for (const event of stringEvents(stringsByBar, styleBar, harmonyAt)) {
+            const time = next + event.beat * secondsPerBeat
+            const gate = event.length * secondsPerBeat
+            if (sampled) player?.playAt(event.notes, time, gate, event.velocity)
+            else section.instrument.playAt(event.notes, time, gate, event.velocity)
+          }
+          continue
+        }
         harmony.forEach(({notes:voicing, beat:start}, index) => {
           const span = (harmony[index + 1]?.beat ?? 4) - start
           const upper = voicing.slice(-3)
@@ -1200,7 +1430,7 @@ async function start() {
       }
       if (bassEnabled.checked) {
         const bassStyle = bassFeel.value === 'follow' ? feel : bassFeel.value
-        const styleNotes = current ? styleBass(current, arrangement, bar, harmonyAt, nextHarmony[0].root) : bassPhrase.map(([pulse, pitch]) => {
+        const styleNotes = current ? styleBass(current, arrangement, styleBar, harmonyAt, nextHarmony[0].root) : bassPhrase.map(([pulse, pitch]) => {
           const offset = pitch - (pulse < 4 ? 36 : 45)
           return [pulse, harmonyAt(pulse / 2).root + offset, bassStyle === 'rock' || bassStyle === 'funk' ? .28 : .65]
         })
@@ -1215,21 +1445,21 @@ async function start() {
           }
           return Array.from({length:span}, (_, step) => [start + step, root, .18])
         })
-        for (const [pulse, pitch, duration] of notes) {
+        for (const [pulse, pitch, duration, level = .72, slideFrom] of notes) {
           const together = drumHits.some(hit => hit.sound === 'kick' && hit.pulse === pulse)
           const {beat, strength} = grooveAt(bassStyle, together ? 'kick' : 'hat', pulse)
           const time = next + beat * secondsPerBeat
-          const velocity = Math.min(1, .72 * strength)
+          const velocity = Math.min(1, level * strength)
           const boundary = harmony.find(chord => chord.beat * 2 > pulse)?.beat ?? 4
           const length = Math.min(duration, boundary - pulse / 2) * secondsPerBeat
-          if (bassVoice.value === 'electric') bass.playAt(pitch, time, length, velocity)
-          else bassSamples.get(bassVoice.value)?.playAt([pitch], time, length, velocity)
+          if (bassVoice.value === 'electric' || bassVoice.value === 'synth') bass.playAt(pitch, time, length, velocity, slideFrom)
+          else bassSamples.get(bassVoice.value)?.playAt([pitch], time, length, velocity, {release:labDanceMix[arrangement ?? '']?.bassRelease})
         }
       }
       if (drumsEnabled.checked) {
         const sampledKit = sampledKits.some(item => item.id === kit.value)
         const samples = loadedKits.get(kit.value)
-        const volume = kit.value === 'house-core' ? .74 : .35
+        const volume = labDanceMix[arrangement ?? '']?.drumLevel ?? (kit.value === 'house-core' ? .74 : .35)
         const level = volume * mixLevel('drums')
         if (drums.volume !== level) drums.setVolume(level)
         drums.samplesEnabled = sampledKit
@@ -1285,6 +1515,51 @@ backingEnabled.addEventListener('change', () => {
     status.textContent = ''
   }
 })
+function loadGuitar() {
+  if (!playing || !guitarEnabled.checked) return
+  const id = guitarVoice.value
+  const request = generation
+  guitarEffects ??= createBackingEffects(audioContext(), rackOutput('guitar'))
+  guitarEffects.setLevel(mixLevel('guitar'))
+  guitarEffects.active(true)
+  updateEffects('guitar')
+  let player = guitarSamples.get(id)
+  if (!player) {
+    player = sampledBacking(audioContext(), id, guitarEffects.input)
+    guitarSamples.set(id, player)
+  }
+  return player.ready().catch(() => {
+    if (request === generation && guitarEnabled.checked && id === guitarVoice.value) {
+      status.textContent = 'ギター音源を読み込めませんでした。もう一度選択してください。'
+    }
+  })
+}
+
+function loadPercussion() {
+  if (!playing || !percussionEnabled.checked) return
+  const request = generation
+  percussion.setVolume(.35 * mixLevel('percussion'))
+  return percussion.instrument.ready().catch(() => {
+    if (request === generation && percussionEnabled.checked) status.textContent = 'パーカッションを読み込めませんでした。'
+  })
+}
+
+guitarVoice.addEventListener('change', () => {
+  guitarSamples.forEach(player => player.silence())
+  void loadGuitar()
+})
+guitarEnabled.addEventListener('change', () => {
+  if (guitarEnabled.checked) void loadGuitar()
+  else {
+    guitarEffects?.active(false)
+    guitarSamples.forEach(player => player.silence())
+  }
+})
+percussionEnabled.addEventListener('change', () => {
+  if (percussionEnabled.checked) void loadPercussion()
+  else percussion.silence()
+})
+
 function loadDrumKit() {
   drumStatus.textContent = ''
   const id = kit.value
@@ -1314,12 +1589,12 @@ kit.addEventListener('change', loadDrumKit)
 function loadBass() {
   bassStatus.textContent = ''
   const id = bassVoice.value
-  if (!playing || !bassEnabled.checked || id === 'electric') return
+  if (!playing || !bassEnabled.checked || (id === 'electric' || id === 'synth')) return
   const request = generation
   let player = bassSamples.get(id)
   if (!player) {
-    player = sampledBass(audioContext(), id)
-    player.setLevel(mixLevel('bass'))
+    player = sampledBass(audioContext(), id, rackOutput('bass'))
+    player.setLevel(mixLevel('bass') * (labDanceMix[arrangement ?? '']?.bassLevel ?? 1))
     bassSamples.set(id, player)
   }
   const active = () => generation === request && bassEnabled.checked && bassVoice.value === id
@@ -1330,7 +1605,14 @@ function loadBass() {
     if (active()) bassStatus.textContent = 'ベース音源を読み込めませんでした。'
   })
 }
-bassVoice.addEventListener('change', loadBass)
+bassVoice.addEventListener('change', () => {
+  bass.silence()
+  bassSamples.forEach(player => player.silence())
+  bass.timbre = bassVoice.value === 'synth' ? 'synth' : 'electric'
+  bass.toneEdited = bass.timbre === 'synth'
+  bassTonePanel.hidden = bass.timbre !== 'synth'
+  loadBass()
+})
 bassEnabled.addEventListener('change', () => {
   if (!bassEnabled.checked) {
     bass.silence()
@@ -1348,11 +1630,15 @@ function updateMix(part) {
     melodyPiano?.setLevel(level)
   } else if (part === 'backing') {
     effects?.setLevel(level)
+  } else if (part === 'guitar') {
+    guitarEffects?.setLevel(level)
+  } else if (part === 'percussion') {
+    percussion.setVolume(.35 * level)
   } else if (part === 'bass') {
     bass.setVolume(.5 * level)
-    bassSamples.forEach(player => player.setLevel(level))
+    bassSamples.forEach(player => player.setLevel(level * (labDanceMix[arrangement ?? '']?.bassLevel ?? 1)))
   } else if (part === 'drums') {
-    drums.setVolume((kit.value === 'house-core' ? .74 : .35) * level)
+    drums.setVolume((labDanceMix[arrangement ?? '']?.drumLevel ?? (kit.value === 'house-core' ? .74 : .35)) * level)
   } else {
     const section = sections.find(item => item.id === part)
     section?.instrument.setVolume((section === chorus ? chorusVolume : .52) * level)
@@ -1363,23 +1649,52 @@ function updateMix(part) {
 const presets = Object.assign(researchField('voices'), {
   touhou: touhouVoices,
   indie: {voice:'lead-glass', backing:'green', drums:'black-pearl', bass:'big-little', drumFeel:'rock', backingFeel:'follow', bassFeel:'follow'},
-  edm: {voice:'lead-supersaw', backing:'akwf', drums:'house-core', bass:'akwf-sub', drumFeel:'straight', backingFeel:'straight', bassFeel:'straight'},
+  edm: {voice:'lead-supersaw', backing:'akwf', drums:'house-core', bass:'synth', drumFeel:'straight', backingFeel:'straight', bassFeel:'straight'},
   soul: {voice:'lead-reed', backing:'electric', drums:'virtuosity', bass:'big-little', drumFeel:'funk', backingFeel:'follow', bassFeel:'straight'},
 })
 progressionChoice.addEventListener('change', () => {
+  const key = progressionChoice.value
+  if (key.includes('/studio/') && !editableRows[key]) {
+    const id = key.split('/studio/')[1]
+    const slots = presetSlots(id)
+    const changes = presetBeatSlots(id)
+    editableRows[key] = initialRows[arrangement ?? 'custom'].map((_,bar) => {
+      const source = bar % slots.length
+      const row = [...changes[source]]
+      row[0] ??= slots[source]
+      return row
+    })
+  }
+  if (key) {
+    chosenProgression = activeChords()
+    if (key !== carriedProgression) chosenProgressionSource = key
+  }
+  else {
+    chosenProgression = null
+    const style = arrangement ?? 'custom'
+    editableRows[style] = initialRows[style].map(row => [...row])
+  }
   clearTimeout(pendingChord?.timer)
   pendingChord = undefined
   chordPad.close()
   renderChordSlots()
 })
 
+const libraryLink = document.getElementById('library-link')
 let applyingPreset = false
 /** @param {boolean} audition */
 function applyPreset(audition) {
+  commitPendingChord()
   chordPad.close()
+  const oldStyle = arrangement ?? 'custom'
+  editableRows[oldStyle] = initialRows[oldStyle].map(row => [...row])
   const id = preset.value
+  if (libraryLink instanceof HTMLAnchorElement) {
+    libraryLink.hash = id === 'touhou' ? 'touhou-early-windows' : isResearchStyle(id) ? id : ''
+  }
   if (id !== 'indie' && id !== 'soul' && id !== 'edm' && id !== 'touhou' && !isResearchStyle(id)) {
     arrangement = null
+    updateMix('bass')
     showProgressionChoices()
     setImprovDefaults('custom')
     showArrangementPreview()
@@ -1388,12 +1703,32 @@ function applyPreset(audition) {
     return
   }
   if (playing) stop()
+  const previousArrangement = arrangement
   const wasDriven = drivenGuitar(arrangement)
   arrangement = id
-  if (drivenGuitar(id) || wasDriven) {
-    const drive = panel?.querySelector('[data-effect="drive"]')
-    if (drive instanceof HTMLInputElement) drive.checked = drivenGuitar(id)
-    updateEffects()
+  updateMix('bass')
+  melody.supersawSpread = manualMelody.supersawSpread = labDanceMix[id]?.spread ?? 15
+  renderLeadSpread()
+  partTonePanels.forEach(reset => reset())
+  setLabBassTone(bass, id)
+  bassToneFields.forEach(render => render())
+  if (labDanceMix[id] || labDanceMix[previousArrangement ?? ''] || drivenGuitar(id) || wasDriven) {
+    const mix = labDanceMix[id]
+    for (const part of /** @type {const} */ (['melody', 'backing', 'guitar'])) {
+      const group = panel.querySelector(`[data-part-effects="${part}"]`)
+      const defaults = part === 'melody'
+        ? {comp:false, drive:false, delay:mix?.leadDelay, reverb:mix?.leadReverb}
+        : (part === 'guitar') === isGuitarVoice(presets[id].backing)
+          ? {comp:false, drive:mix?.backingDrive || drivenGuitar(id), delay:mix?.backingDelay, reverb:mix?.backingReverb}
+          : {comp:false, drive:false, delay:false, reverb:false}
+      for (const [effect, value] of Object.entries(defaults)) {
+        const checkbox = group?.querySelector(`[data-effect="${effect}"]`)
+        if (checkbox instanceof HTMLInputElement) checkbox.checked = Boolean(value)
+        const amount = group?.querySelector(`[data-effect-mix="${effect}"]`)
+        if (amount instanceof HTMLInputElement) amount.value = String(Math.round(100 * (typeof value === 'number' ? value : effect === 'delay' ? .27 : .25)))
+      }
+      updateEffects(part)
+    }
   }
   showProgressionChoices()
   setImprovDefaults(id)
@@ -1424,24 +1759,37 @@ function applyPreset(audition) {
       volume.value = '55'
       volume.dispatchEvent(new Event('input'))
     }
-    for (const effect of ['drive', 'delay', 'reverb']) {
-      const checkbox = panel?.querySelector(`[data-effect="${effect}"]`)
-      if (checkbox instanceof HTMLInputElement) checkbox.checked = true
-    }
-    updateEffects()
+
   }
+  const band = isResearchStyle(id) ? researchStyles[id].pattern : undefined
+  const stringsSection = sections.find(section => section.id === 'strings')
+  if (stringsSection && (band?.stringsByBar || (isResearchStyle(previousArrangement) && researchStyles[previousArrangement].pattern.stringsByBar))) {
+    stringsSection.enabled.checked = !!band?.stringsByBar
+    if (stringsSection.enabled.checked) {
+      stringsSection.voice.value = 'strings'
+      stringsSection.technique.value = '0'
+      stringsSection.voice.dispatchEvent(new Event('change', {bubbles:true}))
+      stringsSection.technique.dispatchEvent(new Event('change', {bubbles:true}))
+    }
+    stringsSection.enabled.dispatchEvent(new Event('change'))
+  }
+  const legacyGuitar = isGuitarVoice(choice.backing)
+  const hasPercussion = !!band?.percussionByBar?.some(hits => hits.length)
   applyingPreset = true
   try {
     for (const [control, value] of /** @type {[HTMLSelectElement, string][]} */ ([
-      [voice, choice.voice], [piano, choice.backing], [kit, choice.drums], [bassVoice, choice.bass],
+      [voice, choice.voice], [piano, legacyGuitar ? yamahaC5.id : choice.backing], [guitarVoice, band?.guitar?.voice ?? (legacyGuitar ? choice.backing : 'acoustic-guitar')], [kit, choice.drums], [bassVoice, choice.bass],
       [melodyFeel, 'straight'], [drumFeel, choice.drumFeel], [backingFeel, choice.backingFeel], [bassFeel, choice.bassFeel],
-      [melodyTechnique, 'style'], [technique, 'style'], [bassTechnique, 'style'], [drumTechnique, 'style'],
+      [melodyTechnique, 'style'], [technique, 'style'], [bassTechnique, 'style'], [drumTechnique, 'style'], [guitarTechnique, 'style'], [percussionTechnique, hasPercussion ? 'style' : 'shaker'], [guitarFeel, choice.backingFeel],
     ])) {
       control.value = value
       control.dispatchEvent(new Event('change', {bubbles:true}))
     }
-    for (const part of [melodyEnabled, backingEnabled, bassEnabled, drumsEnabled]) {
-      part.checked = true
+    for (const [part, checked] of /** @type {[HTMLInputElement,boolean][]} */ ([
+      [melodyEnabled,true], [backingEnabled,!legacyGuitar], [guitarEnabled,legacyGuitar || !!band?.guitar],
+      [bassEnabled,true], [drumsEnabled,true], [percussionEnabled,hasPercussion],
+    ])) {
+      part.checked = checked
       part.dispatchEvent(new Event('change'))
     }
   } finally {
@@ -1449,12 +1797,31 @@ function applyPreset(audition) {
   }
   if (audition) void start()
 }
-preset.addEventListener('change', () => applyPreset(true))
+const previousStyle = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-style-prev]'))
+const nextStyle = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-style-next]'))
+function syncStyleSteps() {
+  previousStyle.disabled = preset.selectedIndex <= 0
+  nextStyle.disabled = preset.selectedIndex >= preset.options.length - 1
+}
+/** @param {number} offset */
+function stepStyle(offset) {
+  const index = preset.selectedIndex + offset
+  if (index < 0 || index >= preset.options.length) return
+  preset.selectedIndex = index
+  preset.dispatchEvent(new Event('change', {bubbles:true}))
+}
+previousStyle.addEventListener('click', () => stepStyle(-1))
+nextStyle.addEventListener('click', () => stepStyle(1))
+preset.addEventListener('change', () => {
+  syncStyleSteps()
+  applyPreset(true)
+})
 for (const control of [voice, piano, kit, bassVoice, melodyFeel, drumFeel, backingFeel, bassFeel, melodyTechnique, technique, bassTechnique, drumTechnique, melodyEnabled, backingEnabled, bassEnabled, drumsEnabled]) {
-  control.addEventListener('change', () => { if (!applyingPreset) preset.value = '' })
+  control.addEventListener('change', () => { if (!applyingPreset) { preset.value = ''; syncStyleSteps() } })
 }
 play.addEventListener('click', () => playing ? stop() : void start())
 melodyEnabled.addEventListener('change', () => {
+  melodyEffects?.active(playing && melodyEnabled.checked)
   if (!melodyEnabled.checked) {
     melody.silence()
     manualMelody.silence()
@@ -1474,6 +1841,7 @@ function stopHiddenPlayback() {
   chordAudition.silence()
   if (playing) stop()
   else {
+    melodyEffects?.active(false)
     manualMelody.silence()
     melodyPiano?.silence()
   }
@@ -1482,8 +1850,20 @@ new MutationObserver(() => { if (panel.hidden) stopHiddenPlayback() }).observe(p
 window.addEventListener('pagehide', stopHiddenPlayback)
 
 // The research link opens the exact preset in a fresh, editable Lab workspace.
-const linkedStyle = new URLSearchParams(location.search).get('sample')
-if (location.hash === '#idea-d' && (linkedStyle === 'touhou' || isResearchStyle(linkedStyle))) {
+void groupLabStyles(preset).then(syncStyleSteps)
+const linkedSample = new URLSearchParams(location.search).get('sample')
+const linkedStyle = linkedSample === 'vocal-j-rnb-chorus' ? 'vocal-j-rnb' : linkedSample
+if (linkedStyle === 'touhou' || isResearchStyle(linkedStyle)) {
   preset.value = linkedStyle
   applyPreset(false)
 }
+
+syncStyleSteps()
+mountLabRack(panel,partList,part => {
+  soloPart = part
+  for (const channel of mixer.keys()) updateMix(channel)
+}, (part, muted) => {
+  if (muted) mutedParts.add(part)
+  else mutedParts.delete(part)
+  updateMix(part)
+}, part => readPartPeak(rackContext, rackChannels[part], meterSamples))

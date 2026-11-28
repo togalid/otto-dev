@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja" data-skin="milk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ギター音源の聴き比べ · Otto</title>
+  <link rel="stylesheet" href="../dist/style.css">
+  <link rel="stylesheet" href="../dist/skins.css">
+  <link rel="stylesheet" href="./ui-catalog.css">
+  <script type="module" src="./guitar-comparison.js"></script>
+  <style>
+    #guitar-comparison { gap: 12px; max-inline-size: 46rem; }
+    #guitar-comparison-choices { display: grid; gap: 12px; min-inline-size: 0; }
+    #guitar-comparison .catalog-options { min-inline-size: 0; flex-wrap: wrap; }
+    #guitar-comparison .appearance-open { margin: 0; }
+  </style>
+</head>
+<body data-app-mode="free">
+  <main class="catalog">
+    <header class="catalog-header">
+      <h1>ギター音源の聴き比べ</h1>
+      <nav class="catalog-row" aria-label="実験室の関連ページ">
+        <a href="./composition-lab.html#idea-d">作曲の実験室</a>
+        <a href="./genre-research.html">ジャンル研究</a>
+      </nav>
+    </header>
+    <section id="guitar-comparison" class="catalog-card" aria-label="ギター音源の試聴">
+      <p>Am → Dm · 120 BPM · 2小節</p>
+      <form id="guitar-comparison-choices">
+        <fieldset class="segmented-control catalog-options">
+          <legend class="sr-only">奏法</legend>
+          <label><input type="radio" name="technique" value="strum" checked><span>ストラム</span></label>
+          <label><input type="radio" name="technique" value="cutting"><span>カッティング</span></label>
+        </fieldset>
+        <fieldset class="segmented-control catalog-options">
+          <legend class="sr-only">ギター音源</legend>
+          <label><input type="radio" name="source" value="current" checked><span>現行 · Green</span></label>
+          <label><input type="radio" name="source" value="recorded"><span>候補 · 実演録音</span></label>
+        </fieldset>
+      </form>
+      <div class="catalog-row">
+        <button id="guitar-comparison-play" class="appearance-open" type="button">再生</button>
+        <output id="guitar-comparison-status" aria-live="polite"></output>
+      </div>
+      <p class="catalog-meta"><a href="./samples/backing-guitar/ATTRIBUTION.md">音源の出典とライセンス</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,9 +1,16 @@
 export const improvScales = {
+  'fs-minor': {label:'F♯ ナチュラルマイナー', pitches:[6,8,9,11,1,2,4]},
+  'd-minor': {label:'D ナチュラルマイナー', pitches:[2,4,5,7,9,10,0]},
+  'g-major': {label:'G メジャー', pitches:[7,9,11,0,2,4,6]},
+  'd-major': {label:'D メジャー', pitches:[2,4,6,7,9,11,1]},
   'a-minor': {label:'A ナチュラルマイナー', pitches:[9, 11, 0, 2, 4, 5, 7]},
   'c-minor': {label:'C ナチュラルマイナー', pitches:[0, 2, 3, 5, 7, 8, 10]},
+  'eb-major': {label:'E♭ メジャー', pitches:[3,5,7,8,10,0,2]},
   'c-major': {label:'C メジャー', pitches:[0, 2, 4, 5, 7, 9, 11]},
   'c-pentatonic': {label:'C メジャーペンタ', pitches:[0, 2, 4, 7, 9]},
   'g-pentatonic': {label:'G メジャーペンタ', pitches:[7, 9, 11, 2, 4]},
+  'e-blues': {label:'E マイナーブルース', pitches:[4,7,9,10,11,2]},
+  'a-major': {label:'A メジャー', pitches:[9,11,1,2,4,6,8]},
   'a-blues': {label:'A マイナーブルース', pitches:[9, 0, 2, 3, 4, 7]},
 }
 

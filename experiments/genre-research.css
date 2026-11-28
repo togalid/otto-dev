@@ -9,8 +9,154 @@
 .research-report .catalog-options[hidden] { display: none }
 #research-content { display: grid; gap: 12px; line-height: 1.8; max-inline-size: 66ch }
 #research-content h3 { margin-block-start: 10px; line-height: 1.5; font-size: 1.08rem }
+#research-content .research-column-group {
+  display: grid; gap: 8px; margin-block-end: 4px; padding: clamp(12px, 2vw, 16px);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--oto-case-low) 55%, var(--oto-case));
+}
+#research-content .research-column-group h3 { margin-block: 0 4px }
+#research-content .research-column-group h4 { margin: 0; font-size: 1rem; line-height: 1.5 }
+#research-content .research-column-group p { margin-block: 0 8px }
+#research-content .research-column-group p:last-child { margin-block-end: 0 }
+#research-content .research-column-group small { font-size: .65em; letter-spacing: -.055em }
+#research-content .research-column-group small a { text-decoration: none }
+#research-content .research-profile-trigger {
+  display: inline; padding: 0; border: 0; background: transparent; color: var(--oto-secondary);
+  font: inherit; text-decoration: underline dotted; text-underline-offset: .2em; cursor: pointer;
+}
+#research-content .research-profile-trigger:focus-visible { background: var(--oto-selection) }
+
+.appearance-dialog.research-profile {
+  position: fixed; inset: 0 0 0 auto; box-sizing: border-box; margin: 0;
+  inline-size: min(100%, 28rem); block-size: 100dvh; max-block-size: none;
+  padding: clamp(16px, 5vw, 28px); border-radius: 18px 0 0 18px; overflow: hidden;
+}
+.research-profile-content { min-block-size: 0; overflow-y: auto; overflow-wrap: anywhere }
+.research-profile p { font-size: .9375rem; color: var(--oto-ink) }
+.research-profile h3 { margin-block: 24px 8px; font-size: 1rem }
+.research-profile ul { margin: 0; padding-inline-start: 1.25em }
+.research-profile li + li { margin-block-start: 12px }
+.research-profile li p { margin-block: 2px 0; font-size: .8125rem; color: var(--oto-muted) }
+.research-profile a { color: var(--oto-secondary); text-underline-offset: .18em }
+.appearance-dialog.research-profile[open] {
+  display: flex; flex-direction: column;
+  animation: research-profile-open 180ms ease-out;
+}
+@keyframes research-profile-open { from { transform: translateX(100%) } }
+@media (prefers-reduced-motion: reduce) {
+  .appearance-dialog.research-profile[open] { animation: none }
+}
 #research-content p { white-space: pre-line }
 #research-content ul { margin: 0; padding-inline-start: 1.25em }
 #research-content li + li { margin-top: 8px }
-#research-content textarea { width: 100%; min-height: 9rem; box-sizing: border-box; resize: vertical }
-#research-content .copy-actions { display: grid; gap: 6px }
+#research-content .research-sources { font-size: .8125rem; line-height: 1.45 }
+#research-content .research-sources h3 { margin-block: 8px 4px; font-size: .875rem }
+#research-content .research-sources ul { padding-inline-end: 4px }
+#research-content .research-sources li + li { margin-block-start: 4px }
+#research-content .research-sources .link-note { font-size: .75rem }
+#research-content .research-sources a { text-decoration: none }
+#research-content .research-sources a:is(:hover, :focus-visible) { text-decoration: underline }
+#research-content .research-sources li[id] { scroll-margin-block-start: 16px }
+#research-content .research-sources li:target { background: var(--oto-selection) }
+
+.research-layout .catalog-nav { align-content:start }
+.research-layout .catalog-nav summary {
+  cursor:pointer; padding:8px; border-radius:7px; color:var(--oto-ink);
+  font-size:.8125rem; font-weight:600;
+}
+.research-layout .catalog-nav details a { padding-inline-start:20px }
+
+/* Cloth bindings, a pine-green cabinet and warm reading paper. */
+.music-library {
+  --library-green: #24483f;
+  --library-ink: #233e34;
+  --library-paper: #fffdf4;
+  max-inline-size: 77rem;
+  margin-block: 16px 40px;
+}
+.library-header {
+  position:relative; isolation:isolate; overflow:hidden;
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 16px;
+  padding:9px clamp(14px,2vw,26px);
+  border:1px solid #274238; border-block-end:4px solid #9c6944;
+  border-radius:16px 16px 6px 6px;
+  background:repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 4px),linear-gradient(110deg,#193b32,#345d4e 70%,#516f54);
+  color:#fff8dd; box-shadow:0 2px 0 #603e2d,0 5px 9px #3326151f;
+}
+.library-links { display:flex; gap:18px; grid-area:1/2; align-items:center; z-index:1 }
+.library-links a { font-size:.83rem; color:#f3edda; text-underline-offset:4px }
+.library-header hgroup { margin:0; grid-area:1/1; z-index:1 }
+.library-header hgroup p {
+  margin:0 0 2px; color:#e9d79f; font-size:.69rem; letter-spacing:.13em; font-weight:700;
+}
+.library-header h1 {
+  margin:0; color:inherit;
+  font:700 clamp(1.35rem,2vw,1.7rem)/1.15 'Hiragino Mincho ProN','Yu Mincho',serif;
+  letter-spacing:.08em;
+}
+.library-still-life { position:absolute; inset:auto 44% 0 auto; transform:scale(.5); transform-origin:bottom right; width:230px; height:108px; pointer-events:none }
+.library-still-life i { position:absolute; bottom:0; display:block; }
+.library-spines { left:0; width:64px; height:72px; border-radius:3px 4px 0 0;
+  background:linear-gradient(transparent 8%,#f0deaa 9% 11%,transparent 12% 75%,#d3c796 76% 80%,transparent 81%),
+    linear-gradient(90deg,#916148 0 15%,#503d33 15% 18%,#bda777 18% 40%,#796047 40% 44%,#61748a 44% 71%,#414f5d 71% 75%,#d5bd8a 75%);
+  box-shadow:inset -3px 0 #594a3d50,2px 0 3px #162b27 }
+.library-vinyl { left:89px; width:91px; height:91px; border-radius:50%; transform:translateY(7px);
+  background:radial-gradient(circle,#ebe0b3 1px,#b28856 2px 12%,#d9a958 13% 28%,transparent 29%),
+    repeating-radial-gradient(circle,#253c3b 0 2px,#304744 3px 4px); box-shadow:inset 0 0 0 2px #182c29 }
+.library-sleeve { left:77px; width:71px; height:74px; transform:rotate(-6deg); transform-origin:bottom left;
+  background:linear-gradient(145deg,transparent 67%,#d27c4a 68% 78%,#e0bc78 79%),#e9d19c;
+  border:2px solid #e1c38b; box-shadow:2px 0 3px #13282070; }
+.library-sleeve img { width:48px; margin:8px 0 0 6px; transform:rotate(7deg) }
+.library-last-book { left:181px; width:21px; height:69px; rotate:-11deg; transform-origin:bottom center;
+  background:linear-gradient(#9d6951 9%,#ecd39a 10% 14%,#995f49 15% 82%,#cfbc86 83% 87%,#905e47 88%); border-radius:3px 3px 0 0 }
+.music-library .research-layout { grid-template-columns:minmax(12rem,16.5rem) minmax(0,1fr); gap:clamp(14px,3vw,36px); margin-top:16px; }
+.library-index {
+  position:sticky; top:12px; max-height:calc(100dvh - 24px); overflow:auto;
+  padding:6px; color:#f9ecd1; background:#4c4439;
+  border:1px solid #43382d; border-radius:9px; box-shadow:0 3px 0 #332c25,0 4px 9px #34270e1c;
+}
+.library-index > summary { cursor:pointer; padding:10px 9px; font-size:.85rem; font-weight:700; letter-spacing:.06em; }
+.research-layout .catalog-nav { position:static; overflow:visible; max-block-size:none; padding:0; border-radius:4px; background:#ede5d1; }
+.research-layout .catalog-nav details { --binding:#346151; --binding-ink:#fff8de; padding:0; border-bottom:2px solid #514d3d; }
+.research-layout .catalog-nav details:nth-child(4n+2) { --binding:#905a3f }
+.research-layout .catalog-nav details:nth-child(4n+3) { --binding:#425f71 }
+.research-layout .catalog-nav details:nth-child(4n) { --binding:#745855 }
+.research-layout .catalog-nav summary {
+  padding:9px 12px 9px 19px; border-radius:3px; color:var(--binding-ink);
+  background:linear-gradient(90deg,transparent 5px,#f4e2b277 5px 6px,transparent 6px 8px,#f4e2b266 8px 9px,transparent 9px),var(--binding);
+  box-shadow:inset 0 1px #ffffff40,inset 0 -1px #0002;
+}
+.research-layout .catalog-nav summary:is(:hover, :focus-visible) {
+  background-color:color-mix(in srgb,var(--binding) 82%,black);
+  color:var(--binding-ink);
+}
+.research-layout .catalog-nav details a { padding:7px 12px 7px 18px; border-radius:0; color:#3c4a3e; font-size:.8rem; }
+.research-layout .catalog-nav details a[aria-current] { color:#18372b; background:#c5d3b4; box-shadow:inset 4px 0 #507455; font-weight:700 }
+.library-header a:focus-visible,.library-index summary:focus-visible { outline:2px solid #ffe79e; outline-offset:-2px }
+.music-library .research-report {
+  position:relative; padding:clamp(20px,3.7vw,48px); border-radius:5px 14px 14px 5px;
+  border:1px solid #d8ceba; border-inline-start:6px solid #c4b497;
+  background:linear-gradient(90deg,#eee7d638,transparent 28px),var(--library-paper);
+  box-shadow:2px 2px 0 #eee9dc,3px 3px 0 #bdbaa9,5px 5px 0 #eee9dc,6px 6px 0 #c9c3b4;
+}
+.music-library .research-report::before {
+  content:''; position:absolute; inset:0 clamp(16px,3.5vw,44px) auto auto;
+  width:16px; height:27px; background:#ac5844;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);
+}
+.music-library .library-period { margin:0 0 7px; font-size:.75rem; letter-spacing:.1em; color:#785b3a; font-weight:700 }
+.music-library #report-title { color:var(--library-ink); font-family:'Hiragino Mincho ProN','Yu Mincho',serif; padding-inline-end:10px }
+.music-library #research-content { max-inline-size:75ch; }
+.music-library #research-content .research-column-group { border-radius:0; padding:0 0 16px; background:transparent; border-bottom:1px solid #ded4bc; }
+.music-library #research-content .research-column-group h3 { color:var(--library-green); }
+@media (max-width:700px) {
+  .music-library { margin-block-start:8px; padding-inline:10px; }
+  .library-header { padding:7px 12px 9px; gap:5px; }
+  .library-links { grid-area:1/1/2/3; justify-content:space-between; }
+  .library-header hgroup { grid-area:2/1; display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; }
+  .library-still-life { right:8px; transform:scale(.32); transform-origin:bottom right; }
+  .music-library .research-layout { grid-template-columns:minmax(0,1fr); gap:14px; margin-top:16px; }
+  .library-index { position:static; max-height:none; }
+  .library-index > summary { padding:7px 9px; }
+  .music-library .research-report { padding:20px 16px; }
+}

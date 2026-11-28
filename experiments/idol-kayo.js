@@ -1,3 +1,5 @@
+import {sharedMelody} from './sample-melody.js'
+
 const seikoCatalog = 'https://www.seikomatsuda.co.jp/discography/detail/21'
 const blueLagoon = 'https://sp.universal-music.co.jp/matsuda-seiko/40th/'
 const akinaFilms = 'https://wmg.jp/akina/news/89381'
@@ -34,37 +36,46 @@ export const column = {
   ],
 }
 
-export const chords = ['Am','G','F','E7','Dm','F','B♭','E7(♭9)']
-export const variants = [
-  {id:'sunlit',label:'明るい歌謡ポップ',chords:['C△7','E7','Am7','C7','F△7','Fm6','Dm7','G7']},
-  {id:'twilight',label:'短調のバラード',chords:['Am','Dm','Am','E7','F','Dm7','B♭','E7']},
-]
+export const chords = ['Am','G6','F6','A♭maj7','Am7','Am7/E','B♭maj7','E7']
+/** @type {{id:string,label:string,chords:string[]}[]} */
+export const variants = []
 export const improv = /** @type {const} */ ({scale:'a-minor',timing:'straight',count:4})
 export const motifs = [
   {durations:[-.5,.5,1], label:'8分休符・8分・4分', tieBefore:false},
   {durations:[2], label:'2分音符', tieBefore:false},
 ]
-export const voices = {voice:'lead-bowed', backing:'electric', drums:'black-pearl', bass:'electric', drumFeel:'straight', backingFeel:'straight', bassFeel:'straight'}
+export const voices = {voice:'lead-bowed', backing:'electric', drums:'black-pearl', bass:'big-little', drumFeel:'straight', backingFeel:'straight', bassFeel:'straight'}
+const verseKeys = [[0,.63,.72],[1.5,.24,.65],[2.75,.19,.56],[3.5,.26,.75]]
+const bassEighths = [[0,0,.42,.9],[1,0,.25,.61],[2,0,.38,.81],[3,12,.29,.73],
+  [4,0,.42,.89],[5,0,.25,.63],[6,7,.33,.77],[7,0,.36,.69]]
+/** @type {{fixedMelody?:boolean,chordChanges?:{bar:number,beat:number,symbol:string,root:number,notes:number[]}[],backingByBar?:number[][][],bassByBar?:number[][][],kicksByBar?:number[][],hatsByBar?:number[][],openHatsByBar?:number[][]}} */
+const sections = {
+  fixedMelody:true,
+  chordChanges:[{bar:0,beat:2,symbol:'Dm7',root:38,notes:[57,60,62]}],
+  backingByBar:[verseKeys,[[0,.69,.7],[1.75,.22,.61],[2.25,.44,.64],[3.5,.32,.8,2]],
+    verseKeys,[[0,.55,.72],[1.75,.23,.61],[2.5,.42,.64]],
+    [[0,.58,.71],[1.5,.53,.74],[2.5,.38,.66],[3.5,.21,.72]],
+    [[0,.58,.68],[1.75,.48,.74],[2.75,.33,.68],[3.5,.23,.7]],
+    [[0,.83,.78],[1.75,.34,.66],[2.75,.58,.71]],[[0,.67,.76],[1.25,.3,.68],[2.5,.58,.7]]],
+  bassByBar:[bassEighths,bassEighths,bassEighths,bassEighths.slice(0,7),
+    bassEighths,bassEighths.map(([pulse,interval,gate,level]) =>
+      [pulse,interval === 7 ? 3 : interval,gate,level]),bassEighths,bassEighths.slice(0,7)],
+  kicksByBar:[[0,3,4,7],[0,3,4],[0,3,4,7],[0,3],[0,3,4,7],[0,3,4],[0,4,7],[0,3,4]],
+  hatsByBar:Array(8).fill([0,1,2,3,4,5,6,7]),openHatsByBar:[[],[],[],[],[7],[],[7],[]],
+}
 export const pattern = {
+  ...sections,
   bpm:110,
   chords:[
-    [52,57,60], [50,55,59], [53,57,60], [52,56,62],
-    [53,57,62], [53,57,60], [53,58,62], [50,56,59,65],
+    [57,60,64], [55,59,62,64], [53,57,60,62], [55,60,63,68],
+    [55,57,60,64], [55,57,60,64], [53,57,62,65], [50,56,59],
   ],
-  roots:[45,43,41,40,38,41,46,40],
+  roots:[45,43,41,44,45,40,46,40],
   backing:[[0,.64,.76],[1.5,.24,.67],[2,.63,.74],[2.75,.16,.54],[3.5,.29,.81]],
   bass:[[0,0,.42],[1,0,.25],[2,0,.38],[3,12,.29],[4,0,.42],[5,0,.25],[6,7,.33],[7,0,.36]],
   kicks:[0,3,4,7], snares:[2,6],
-  melody: /** @type {import('./lab-phrase-arrange.js').Note[][]} */ ([
-    [[.5,69,.5,false,.79],[1,72,1,false,.92],[2,76,1.5,false,.95],[3.5,71,.4,false,.79]],
-    [[0,71,1.5,false,.88],[1.5,69,.45,false,.76],[2,67,1.35,false,.85]],
-    [[.5,69,.5,false,.78],[1,72,1,false,.93],[2,76,.5,false,.95],[2.5,77,1.35,false,.99]],
-    [[0,76,1,false,.94],[1,74,.5,false,.82],[1.5,71,.5,false,.79],[2,68,1.5,false,.94]],
-    [[0,69,.5,false,.84],[.5,74,.5,false,.92],[1,77,2,false,1],[3,76,.45,false,.84],[3.5,74,.45,false,.77]],
-    [[0,72,.5,false,.88],[.5,76,.5,false,.92],[1,77,2,false,1],[3,76,.5,false,.83],[3.5,74,.45,false,.79]],
-    [[0,74,1.5,false,.95],[1.5,72,.5,false,.79],[2,70,1.5,false,.92]],
-    [[0,71,.5,false,.86],[.5,74,.5,false,.9],[1,77,.5,false,.93],[1.5,76,.5,false,.88],[2,68,1.5,false,.96]],
-  ]),
+  melody:sharedMelody.map(bar => bar.map(([beat,pitch,gate]) =>
+    /** @type {import('./lab-phrase-arrange.js').Note} */ ([beat,pitch,gate,false,.83]))),
 }
 
 export const title = "アイドル歌謡"

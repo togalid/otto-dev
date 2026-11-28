@@ -3,18 +3,46 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {researchStyles} from '../experiments/research-styles.js'
+import {isGuitarVoice} from '../experiments/lab-band-parts.js'
+import {sharedMelody} from '../experiments/sample-melody.js'
 import {genreSamples} from '../experiments/genre-samples.js'
 
 import { melodyTimbres, timbres } from '../dist/timbres.js'
 import { improvScales, improvTimings } from '../experiments/lab-improv.js'
 import { sampledKits } from '../experiments/lab-drum-samples.js'
 import {presetChord} from '../experiments/lab-chord-symbol.js'
+import {bassHarmonyNotes} from '../dist/chord-harmony.js'
 import {styleBacking, styleBass, styleDrums} from '../experiments/lab-style-sample.js'
 
 const reports = JSON.parse(readFileSync(new URL('../experiments/genre-reports.json', import.meta.url)))
+test('every listed research genre has a playable sample and an editor destination', () => {
+  for (const {id} of reports) {
+    const sample = genreSamples[id]
+    assert.ok(sample, id)
+    assert.equal(sample.bars, 8, id)
+    assert.ok(sample.bpm > 0, id)
+    assert.ok(sample.editUrl.includes('?sample='), id)
+  }
+})
+
+test('1960s through 1980s studies keep the source MIDI onsets, pitches and note-offs', () => {
+  for (const {id} of reports.filter(report => report.periodStart >= 1960 && report.periodStart <= 1980)) {
+    const {pattern} = researchStyles[id]
+    assert.equal(pattern.fixedMelody, true, id)
+    const notes = pattern.melody.map(bar => bar.map(([beat, pitch, length]) => [beat, pitch, length]))
+    assert.deepEqual(notes, sharedMelody, id)
+  }
+  for (const [bar, pitch] of [[0,79], [2,72], [6,74]]) {
+    assert.deepEqual(sharedMelody[bar].at(-1), [3.5, pitch, 2156 / 480])
+    assert.deepEqual(sharedMelody[bar + 1], [])
+  }
+})
+
 for (const [id, style] of Object.entries(researchStyles)) {
   test(id + ' links one research report to its editable eight-bar sample', () => {
-    assert.equal(reports.filter(report => report.id === id && report.title === style.title).length, 1)
+    const matchingReports = reports.filter(report => (report.id === id && report.title === style.title) ||
+      (report.id !== id && report.sampleVersions?.some(version => version.id === id)))
+    assert.equal(matchingReports.length, 1)
     const {editUrl, bpm, bars} = genreSamples[id]
     assert.equal(editUrl, './composition-lab.html?sample=' + id + '#idea-d')
     assert.equal(bpm, style.pattern.bpm)
@@ -31,13 +59,20 @@ for (const [id, style] of Object.entries(researchStyles)) {
     }
     const {voice, backing, drums, bass} = style.voices
     assert.ok([...melodyTimbres, ...timbres].some(t => t.id === voice) || voice === 'salamander', voice)
-    assert.ok(['electric','felt','pulse-stack','black','green','salamander','akwf'].includes(backing), backing)
-    assert.ok(['electric','big-little','akwf-sub'].includes(bass), bass)
+    assert.ok(isGuitarVoice(backing) || ['electric','felt','pulse-stack','salamander','akwf'].includes(backing), backing)
+    assert.ok(['electric','big-little','akwf-sub','synth'].includes(bass), bass)
     assert.ok(['acoustic','electronic','chip', ...sampledKits.map(k => k.id)].includes(drums), drums)
     assert.ok(Object.hasOwn(improvScales, style.improv.scale))
     assert.ok(Object.hasOwn(improvTimings, style.improv.timing))
     assert.equal(style.motifs.length, 2)
-    for (const melody of style.pattern.melody) {
+    for (const [bar, melody] of style.pattern.melody.entries()) {
+      if (style.pattern.fixedMelody) {
+        const notes = style.pattern.melody.flatMap((row, i) => row.map(([beat, pitch, gate]) => [4*i+beat, pitch, gate]))
+        assert.equal(notes.length, 26)
+        assert.ok(notes.every(([start, pitch, gate], i) => Number.isInteger(pitch) && start >= 0 && gate > 0 && start + gate <= (notes[i+1]?.[0] ?? bars*4)))
+        assert.ok(notes.some(([start, , gate]) => start < 4*(bar+1) && start+gate > 4*bar))
+        continue
+      }
       assert.ok(melody.length > 0)
       assert.ok(melody.every(([beat, pitch, length]) => beat >= 0 && length > 0 && beat + length <= 4 && Number.isInteger(pitch)))
     }
@@ -76,4 +111,83 @@ test('hime trance brings in the chorus at the hook and follows edited harmony', 
   assert.deepEqual(chorusPitches(preset, '2', 6, 0, 84, 1.4, [60, 63, 67]), [75, 79])
   assert.deepEqual(chorusPitches(preset, '1', 0, 0, 84, .25, [60, 64, 67]), [])
   assert.equal(chorusPreset('chiptune'), undefined)
+})
+
+test('gakumas keeps the written bass changes under the held melody', () => {
+  const {pattern} = researchStyles['gakumas-hybrid-pop']
+  const changes = pattern.chordChanges
+  assert.deepEqual(changes.map(({bar, beat, symbol}) => [bar, beat, symbol]),
+    [[3, 2, 'G7'], [5, 2, 'Am7']])
+  for (const change of changes) {
+    const before = {root:pattern.roots[change.bar], notes:pattern.chords[change.bar]}
+    const harmony = beat => beat < change.beat ? before : change
+    const bass = styleBass(pattern, 'gakumas-hybrid-pop', change.bar, harmony, pattern.roots[change.bar + 1])
+    assert.ok(bass.some(([pulse, pitch]) => pulse < 4 && pitch === before.root))
+    assert.ok(bass.some(([pulse, pitch]) => pulse >= 4 && pitch === change.root))
+  }
+})
+
+test('theater idol doubles the hook at its written pitch in the default chorus mode', () => {
+  const choir = chorusPreset('theater-idol-pop')
+  const chord = [48, 60, 64, 67]
+  assert.deepEqual(chorusPitches(choir, '0', 3, 0, 72, 1, chord), [])
+  assert.deepEqual(chorusPitches(choir, '0', 4, 0, 72, 1, chord), [72])
+  assert.deepEqual(chorusPitches(choir, '0', 4, 3, 72, 1, chord), [])
+  assert.deepEqual(chorusPitches(choir, '1', 4, 0, 72, 1, chord), [67])
+})
+
+test('the heavy guitar riff moves its fifths with the edited bass root', () => {
+  const pattern = researchStyles['hard-rock-early-metal'].pattern
+  const harmony = root => () => ({root, notes:[52,55,59]})
+  const original = styleBacking(pattern, false, harmony(40), 0)
+  const transposed = styleBacking(pattern, false, harmony(42), 0)
+  assert.ok(new Set(original.map(event => event.notes[0])).size >= 3)
+  assert.deepEqual(transposed.map(event => event.notes),
+    original.map(({notes}) => notes.map(pitch => pitch + 2)))
+  for (const {notes} of original) assert.equal(notes[1] - notes[0], 7)
+})
+
+test('the vocal J-R&B sample sings in three parts on its written accents', () => {
+  const id = 'vocal-j-rnb'
+  const {pattern} = researchStyles[id]
+  const preset = chorusPreset(id)
+  assert.ok(preset)
+  for (const [bar, melody] of pattern.melody.entries()) {
+    assert.ok(preset.accents[bar]?.length)
+    for (const [beat, lead, duration] of melody) {
+      const chord = [pattern.roots[bar], ...pattern.chords[bar]]
+      const voices = chorusPitches(preset, '0', bar, beat, lead, duration, chord)
+      if (!preset.accents[bar].includes(beat)) {
+        assert.deepEqual(voices, [])
+        continue
+      }
+      assert.equal(voices.length, 2)
+      assert.ok(voices[0] < voices[1] && voices[1] < lead)
+      assert.equal(new Set([...voices, lead].map(note => note % 12)).size, 3)
+    }
+  }
+})
+
+test('the vocal J-R&B sample has moving percussion and leaves beat four clear at both phrase endings', () => {
+  const {pattern} = researchStyles['vocal-j-rnb']
+  const hits = pattern.melody.map((_, bar) => styleDrums(pattern, false, bar))
+  assert.ok(hits[0].some(hit => hit.sound === 'shaker' && hit.pulse === 1.5))
+  assert.ok(hits[4].some(hit => hit.sound === 'kick' && hit.pulse === 0))
+  assert.ok(hits.flat().every(hit => hit.sound !== 'bell'))
+  for (const bar of [3, 7]) assert.ok(hits[bar].every(hit => hit.pulse < 6))
+  assert.ok(hits[7].every(hit => hit.sound !== 'shaker' || hit.pulse < 4))
+})
+
+
+test('songwriter preset follows a descending bass and keeps the slash chords editable', () => {
+  const {pattern} = researchStyles['singer-songwriter-pop-90s']
+  assert.equal(pattern.bpm, 74)
+  for (const [symbol, bass, pitches] of [
+    ['E7/B',11,[4,8,11,2]],
+    ['Am7/G',7,[9,0,4,7]],
+  ]) {
+    const notes = bassHarmonyNotes(presetChord(symbol), 0)
+    assert.equal(notes[0] % 12, bass)
+    assert.deepEqual(new Set(notes.map(note => note % 12)), new Set(pitches))
+  }
 })

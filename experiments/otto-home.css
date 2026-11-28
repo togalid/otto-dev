@@ -1,0 +1,17 @@
+#mode-menu .selection-badge:empty { display:none; }
+#mode-menu .home-credits .settings-credits { color:var(--oto-muted); text-underline-offset:.2em; }
+
+/* Otto and the note orbits are the same illustration as the tutorial stage. */
+.selection-instrument.books { align-items:flex-end; gap:4px; padding:0 10px 7px; border-radius:0; background:linear-gradient(transparent calc(100% - 7px),var(--oto-secondary) 0); box-shadow:none; }
+.selection-instrument.books i { height:78%; border-radius:3px 3px 0 0; background:#cc8f66; box-shadow:inset -2px 0 #0002; }
+.selection-instrument.books i:nth-child(3n+1) { height:92%; background:#688273; }
+.selection-instrument.books i:nth-child(3n+2) { height:84%; background:#d5a458; }
+.selection-instrument.books i:last-child { height:75%; transform-origin:center bottom; transform:rotate(-10deg) translateX(3px); }
+.selection-instrument.books i::before { content:''; position:absolute; inset:16% 18% auto; height:18%; border-block:2px solid #fff2ceaf; }
+.selection-instrument.racks { display:grid; grid-template-rows:repeat(3,1fr); gap:3px; background:#354549; padding:5px; border-radius:6px; }
+.selection-instrument.racks i { border-radius:2px; background:linear-gradient(#72908c,#607872); }
+.selection-instrument.racks i:nth-child(2) { background:linear-gradient(#cb8c54,#b57b4d); }
+.selection-instrument.racks i:nth-child(3) { background:linear-gradient(#8c7994,#76627c); }
+.selection-instrument.racks i:nth-child(n+4) { display:none; }
+.selection-instrument.racks i::before { content:''; position:absolute; inset:22% 42% 22% 8%; border-radius:2px; background:linear-gradient(90deg,#496550 2px,transparent 2px) left 4px center/7px 40% repeat-x,#bbd09d; }
+.selection-instrument.racks i::after { content:''; position:absolute; right:9%; top:28%; height:46%; aspect-ratio:1; border-radius:50%; background:#253c36; box-shadow:-12px 0 #3c4a42; }

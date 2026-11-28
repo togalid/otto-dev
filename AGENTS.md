@@ -17,6 +17,10 @@ Keep its established Milk UI and musical behavior unless the user requests a cha
 - 鳴らしながら試せることを基本にする。奏法・コード・キー・スタイル・Ottoの役割を変えても再生を保ち、音楽的な区切りで変更を反映する。原曲と伴奏は同じ再生操作と拍の基準を共有する。
 - 音の質は実際の演奏で判断する。Ottoは音数より音選び・長さ・音のつながりを大事にし、コードやノリに沿って返す。彩りは基本パートと役割が重ならないよう、音域や音色、入る位置で補い合う。
 
+## ジャンル研究
+
+記事、リンク・出典、人物プロフィール、試奏の追加や更新には [ジャンル研究スキル](.agents/skills/otto-genre-research/SKILL.md) を使う。記事の実例は「90年代末のシンガーソングライター・ポップ」。試奏は代表曲の観察をもとに、編成・打点・和声・8小節の展開を設計する。音源・ノリ・再生の確認は [サンプル制作手順](docs/GENRE_SAMPLE_WORKFLOW.md) を参照する。
+
 ## UI変更の必須手順
 
 - Otto の機能開発・UI変更には [otto-development スキル](.agents/skills/otto-development/SKILL.md) を使う。

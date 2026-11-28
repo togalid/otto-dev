@@ -14,8 +14,10 @@ OttoStudioではメロディ・コード進行・伴奏パートを編集でき�
 
 | Change | Read first | Focused tests |
 | --- | --- | --- |
-| 実験室のジャンル研究 | `experiments/genre-research.js` が研究資料とコラムを表示。`genre-reports.json`にOttoの材料、`research-styles.js` に登録した各ジャンルの定義にコラム・出典・8小節の譜面、`genre-samples.js` に試聴と案Dへの引き継ぎを置く。両画面は `lab-style-sample.js` の譜面と `lab-chorus.js` のコーラスを共有する | 東方選択 → ループ中にコラムとOttoの材料を切替 → 指示文コピー → 案Dに東方スタイルと冒頭の音価2枠を引き継ぐ → 枠の入れ替え・取り外し・タイを試聴 |
+| ローカル版のトップとナビゲーション | `experiments/otto-home.html` がチュートリアル、ジャンル研究、実験室の共通入口。チュートリアルと同じ選択部品を使い、トップでMIDI接続と外観を設定する。許可済みのMIDI入力は同一オリジンの各演奏画面で復帰する。研究からは記事の試奏を実験室に渡し、実験室からは適用中の研究スタイルの記事へ戻る。東方の試奏IDは `touhou`、記事IDは `touhou-early-windows` | トップの3つの入口、研究 → 実験室 → 同じ記事、実験室でプリセットを切り替えたあとのリンクを確認 |
+| 実験室のジャンル研究 | `experiments/genre-research.js` が研究資料とコラムを表示。`genre-reports.json` に表示年代、コラム、人物プロフィールと比較試奏の選択肢、`research-styles.js` に登録した各ジャンルの定義に試奏用のコラム・出典・8小節の譜面、`genre-samples.js` に試聴と案Dへの引き継ぎを置く。`research-study.js` は試奏用の和音をボイシングに変換する。拍の途中で和音が変わる場合は `pattern.chordChanges` に小節・拍・コード名と発音用の音高を持ち、試奏と案Dの編集初期値で共有する。両画面は `lab-style-sample.js` の譜面と `lab-chorus.js` のコーラスを共有する | 90年代後半・2000年代のグループ化したコラムでは、旧スタイル側にコラムが残る場合も、記事データの追加曲と番号付き出典を表示する。人物名からプロフィールを開き、本文の出典番号から該当資料へ移動する。A/Bの切り替え → 選んだ試奏を案Dに引き継ぐ。東方選択 → 案Dに東方スタイルと冒頭の音価2枠を引き継ぐ → 枠の入れ替え・取り外し・タイを試聴 |
 | Public Web entry and publication | `tutorial-web.html`, `tutorial-web.js`, `server/routes.mjs` (`webRoutes`), `scripts/build-web.mjs` | Public preview, static output |
+| ギター音源の聴き比べ | `experiments/guitar-comparison.js` が現行Greenと実演素材を同じ譜面でオフライン描画し、平均レベルを揃えて試聴する。実演素材のライセンスと加工は `experiments/samples/backing-guitar/ATTRIBUTION.md` | ストラムとカッティングを選び、現行・実演の再生と切り替えをブラウザーで確認 |
 | Tutorial course selection shared by local and Web | `tutorial-course-menu.js`, `selection-stage.js` | Component catalog, start a course in each affected runtime |
 | Shared score navigation, pagination for melody, bass, backing, chord and drums, lanes, note rendering and editing adapters | `score-navigation.js`, `tutorial-view.js`, `melody-arrange.js` | `score-navigation`, `tutorial`, browser |
 | Tutorial curriculum, eight-bar clock, dedicated lesson UI | `tutorial.js`, `tutorial-view.js`; mode lifecycle in `tutorial-web.js` | `tests/tutorial.test.mjs`, browser |
@@ -110,6 +112,14 @@ Decoded original audio and its waveform are published before analysis and separa
 The melody workspace switches between manual playing and Otto's continuous automatic mode. `ottoLabPhrase` in `buddy.js` generates complete deterministic monophonic two/four-bar phrases from the current harmony palette. Its experiment settings cover pentatonic restriction, chromatic ornaments, tension/avoid preference, melodic motion and register, attack density, pickups, syncopation, articulation, rests, variation, contrast, and two/four-bar phrase structure. New values apply when the next phrase is planned; currently scheduled notes are not rescheduled. The same Web Audio scheduler plays the result and the master transport starts/stops automatic mode. These experimental controls are session-local and are not yet part of arrangement JSON. Percentages are generator preferences/probabilities, not a musical quality score.
 
 Automatic Otto selection takes precedence over section-restored melody modes. Section transitions retain continuous generation; four-bar phrases share one plan and resolve in their final bar.
+
+## 作曲の実験室の伴奏
+
+作曲の実験室は音源ラックを標準表示し、ジャンル研究の `?sample=` リンクも同じ画面を開く。コード進行の編集欄は再生操作の下で開閉する。`lab-rack.js` が既存の音色・奏法・音量の入力を前面に配置し、各パートの残りの設定を同じ行のダイアログへ移す。ソロとミュートはミキサーの出力レベルに適用する。ラックのメーターは音量調整後のパート別出力からピークを読み取り、OFFのパートは液晶を暗くする。音量と音源の連続値はStudioと同じノブ操作を使う。ブラウザーではシンセをソロにして、音源詳細のアンプADSR、カットオフ、レゾナンスを変更し、サンプル音色への切り替えも確認する。スタイルの切り替え、ソロ解除時の音量、Escで閉じたあとのフォーカスをブラウザーで確認する。
+
+案Dの鍵盤とギターは同じ小節・コードを読み、音色、奏法、音量、再生のオン・オフをそれぞれ持つ。従来のスタイルでギターをバッキングに指定していた譜面は、ギター側で同じフレーズを再生する。鍵盤にギターを重ねるスタイルは `ResearchPattern.guitar` に音色と小節ごとの打点を記述できる。`lab-band-parts.js` が奏法の打点を作り、実験室とジャンル試奏が共有する。パーカッションはドラムと再生クロックを共有し、それぞれの音量と停止処理を持つ。ストリングスとブラスは実験室の任意パート。スタイルに小節別の弦の打点がある場合は、ジャンル試奏と案Dが共有する。
+
+ブラウザーでは案Dを開き、鍵盤のみ、ギターのみ、両方の順に切り替える。ドラムをオフにしてシェーカー、コンガ、ウインドチャイムを選び、打楽器が単独で出ることを確認する。J-R&Bでは、研究ページの試奏と案Dでエレピ、三声、シェーカーと4・8小節目の休符を照合する。
 
 ## View composition contract
 

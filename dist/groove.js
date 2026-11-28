@@ -370,9 +370,10 @@ export class BassSynth {
   oscillators = [{waveform:'sawtooth',octave:0,cent:0},{waveform:'off',octave:0,cent:0},{waveform:'off',octave:0,cent:0}]
   unisonCount = 1
   unisonDetune = 0
+  subLevel = 0
   pitchBend = 0
   modulation = 0
-  lfo = { rate: 2.4, depth: 50, cutoff: false, pitch: false, waveform: 'sine' }
+  lfo = { rate: 2.4, depth: 50, cutoff: false, pitch: false, waveform: 'sine', resonanceDepth: 0 }
   toneSettings = { cutoff: 100, resonance: 1, filterType: /** @type {'lowpass'|'highpass'} */ ('lowpass'), amp: { attack: .005, decay: .7, sustain: .12, release: .12 }, filter: { attack: .005, decay: .18, sustain: .24, release: .12, amount: 1 } }
   volume = 0.5
   /** @param {number} value */
@@ -384,7 +385,7 @@ export class BassSynth {
     this.toneEdited = true
     const tone = this.instrument.engine?.bass
     if (!tone) return
-    tone.setLfo(this.lfo.rate, this.lfo.depth, this.lfo.cutoff, this.lfo.pitch, this.lfo.waveform)
+    tone.setLfo(this.lfo.rate, this.lfo.depth, this.lfo.cutoff, this.lfo.pitch, this.lfo.waveform, this.lfo.resonanceDepth)
     tone.toneSettings = this.toneSettings
     tone.applyToneSettings()
   }
@@ -396,11 +397,12 @@ export class BassSynth {
   playAt(midi, time, duration, velocity, slideFrom) {
     const tone = this.instrument.engine?.bass
     if (!tone) return
+    tone.subLevel = this.subLevel
     tone.electricModel = this.electricModel
     tone.timbre = this.timbre
     tone.setPitchBend(this.pitchBend)
     tone.setModulation(this.modulation)
-    tone.setLfo(this.lfo.rate, this.lfo.depth, this.lfo.cutoff, this.lfo.pitch, this.lfo.waveform)
+    tone.setLfo(this.lfo.rate, this.lfo.depth, this.lfo.cutoff, this.lfo.pitch, this.lfo.waveform, this.lfo.resonanceDepth)
     const { waveform, octave, cent: pitchCent } = this.oscillators[0]
     tone.oscillators = Array.from({ length: this.unisonCount }, (_, index) => ({
       waveform, octave,

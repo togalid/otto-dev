@@ -10,7 +10,7 @@ const tracks = [
   {label:'Let Me Be With You', url:'https://www.youtube.com/watch?v=IoPsb0pfKDE', description:'ROUND TABLE featuring Nino（2002）。繰り返す歌のフックと、その下を別の長さで進む低音を追う。'},
   {label:"Groovin’ Magic", url:'https://www.youtube.com/watch?v=xrZeY6CAvMY', description:'ROUND TABLE featuring Nino（2005）。同じ歌い手のまま、リズム隊の押し出しがどう変わるかを聴き比べる。'},
   {label:'レトロメモリー', url:'https://www.youtube.com/watch?v=4ObjOmq51SQ', description:'capsule（2004）。柔らかく伸びる歌の後ろで、短い音が句読点を打つ場所を探す。'},
-  {label:'ストーリー', url:'https://www.youtube.com/watch?v=Z2Zkun6K7m8', description:'南波志帆（2008）。デビュー盤の冒頭曲。声が言葉を置く長さを、木琴に置き換えた試奏と比べてみよう。'},
+  {label:'ストーリー', url:'https://www.youtube.com/watch?v=Z2Zkun6K7m8', description:'南波志帆（2008）。デビュー盤の冒頭曲。短い言葉のあとに伴奏が返事をする場所を追う。'},
   {label:'ポータブル空港', url:'https://www.youtube.com/watch?v=_xfDQXSyHCQ', description:'capsule（2004）。作品リストの3曲目。空港という舞台を音の切り替わりから想像してみよう。'},
   {label:'空飛ぶ都市計画', url:'https://www.youtube.com/watch?v=elwpOIVbOjk', description:'capsule（2005）。百瀬義行との短編映像シリーズに結びついた作品。'},
   {label:'jelly（album-edit）', url:'https://www.youtube.com/watch?v=OIIV8Jzk7MA', description:'capsule（2006）。後続作品の比較用。歌の反復とダンスビートに注目。'},
@@ -38,6 +38,7 @@ export const column = {
   tracks,
   sources:[
     {label:'ヤマハ『S.F. sound furniture』', url:furniture, description:'発売年、参加者、音楽的背景と素材。'},
+    {label:'ROUND TABLE公式クレジット', url:'https://www.round-table.jp/discography.html', description:'歌とコーラス、鍵盤、ベース、弦とプログラミングの担当。'},
     {label:'フライングドッグ『Let Me Be With You』', url:roundSingle, description:'アニメ、ユニットとリリースの関係。'},
     {label:'ヤマハ『L.D.K. Lounge Designers Killer』', url:lounge, description:'高速ラウンジ、カットアップ、ハウスという当時の作品紹介。'},
     {label:'南波志帆インタビュー', url:interview, description:'呼び名が歌い手にどう届いたかを本人が語る。'},
@@ -46,33 +47,72 @@ export const column = {
 
 export const title = "ネオ渋谷系"
 
-export const chords = ['Cmaj7','A7','Dm7','G7','Em7','A7','Dm7','G7']
+export const chords = ['G6','Em7','Cmaj7','D7','Bm7','Em7','Am7','D7']
 export const variants = [
-  {id:'gentle', label:'ダイアトニックの循環', chords:['Cmaj7','Am7','Dm7','G7','Em7','Am7','Dm7','G7']},
-  {id:'lounge', label:'IVから始めるラウンジ', chords:['Fmaj7','Em7','Dm7','G7','Cmaj7','A7','Dm7','G7']},
+  {id:'gentle', label:'トニックから短調へ', chords:['G6','Em7','Cmaj7','D7','G6','Em7','Am7','D7']},
+  {id:'lounge', label:'IVから始めるラウンジ', chords:['Cmaj7','Em7','Am7','D7','Bm7','Em7','Am7','D7']},
 ]
-export const voices = {voice:'lead-marimba', backing:'electric', bass:'electric', drums:'electronic', drumFeel:'straight', backingFeel:'straight', bassFeel:'straight'}
-export const improv = /** @type {const} */ ({scale:'c-major', timing:'offbeat', count:5})
+export const voices = {voice:'lead-round', backing:'salamander', bass:'big-little', drums:'electronic', drumFeel:'straight', backingFeel:'straight', bassFeel:'straight'}
+export const improv = /** @type {const} */ ({scale:'g-major', timing:'straight', count:4})
 export const motifs = [
-  {durations:[-.5,.5,.5,.5], label:'8分休符・8分音符3つ', tieBefore:false},
-  {durations:[1,.5,.5], label:'4分音符・8分音符2つ', tieBefore:false},
+  {durations:[.5,.5,1], label:'二音で上がって伸ばす', tieBefore:false},
+  {durations:[-.5,.5,1], label:'裏拍から二音で返す', tieBefore:false},
 ]
+
+/** @param {number[][][]} bars @returns {import('./lab-phrase-arrange.js').Note[][]} */
+const lead = bars => bars.map(bar => bar.map(([beat,pitch,gate,velocity]) => [beat,pitch,gate,false,velocity]))
+const piano = [
+  [[0,.48,.57],[2,.39,.54],[3.5,.22,.42,2]],
+  [[0,.42,.54],[2,.46,.55]],[[0,.44,.56],[2.5,.27,.48,2]],
+  [[0,.44,.55],[2,.36,.53]],[[0,.50,.60],[2,.41,.59],[3.5,.23,.44,2]],
+  [[0,.42,.56],[2,.42,.56]],[[0,.50,.61],[2.5,.29,.49,2]],
+  [[0,.44,.56],[2,.39,.55]],
+]
+// Pulses are eighth notes. The approach on the last eighth leads into the next root.
+const bass = [
+  [[0,0,.40,.93],[1,7,.31,.77],[2,12,.42,.90],[3,9,.32,.80],[4,7,.64,.91],[6,4,.34,.81],[7,-2,.35,.78]],
+  [[0,0,.66,.91],[2,7,.39,.85],[3,10,.34,.76],[4,12,.68,.9],[6,7,.34,.80],[7,-5,.35,.76]],
+  [[0,0,.43,.94],[1,7,.33,.77],[2,12,.40,.91],[3,16,.32,.81],[4,19,.62,.92],[6,7,.35,.82],[7,1,.36,.79]],
+  [[0,0,.65,.92],[2,7,.39,.82],[3,4,.34,.77],[4,0,.78,.89],[6,7,.32,.84],[7,8,.3,.68]],
+  [[0,0,.42,.95],[1,7,.33,.79],[2,12,.44,.94],[3,10,.31,.83],[4,7,.62,.94],[6,3,.33,.86],[7,4,.34,.79]],
+  [[0,0,.66,.91],[2,7,.39,.84],[3,10,.35,.77],[4,12,.67,.92],[6,7,.35,.84],[7,4,.35,.78]],
+  [[0,0,.41,.95],[1,7,.33,.80],[2,12,.41,.93],[3,10,.35,.84],[4,7,.67,.92],[6,3,.34,.83],[7,4,.34,.79]],
+  [[0,0,.66,.92],[2,7,.40,.84],[3,10,.32,.81],[4,0,.68,.91],[6,4,.34,.84],[7,4,.21,.67]],
+]
+const flowing = [[0,.31,.57],[.5,.23,.44],[1,.30,.53],[1.5,.24,.47],
+  [2,.31,.60],[2.5,.23,.44],[3,.30,.55],[3.5,.23,.48]]
+const guitar = {
+  voice:'acoustic-guitar',
+  release:.035,
+  byBar:[flowing,flowing,flowing,flowing.slice(0,7),
+    flowing.map(([beat,gate,level]) => [beat,gate,level+.05]),flowing,flowing,flowing.slice(0,7)],
+}
+const shaker = [1,3,5,7]
+const hats = [0,1,2,3,4,5,6,7]
+const steadyKick = [0,4]
 export const pattern = {
-  label:'ネオ渋谷系', bpm:124,
-  chords:[[59,60,64,67],[57,61,64,67],[57,60,62,65],[55,59,62,65],
-    [55,59,62,64],[57,61,64,67],[57,60,62,65],[55,59,62,65]],
-  roots:[36,45,38,43,40,45,38,43],
-  backingTechnique:'lounge-comp', backing:[],
-  bass:[[0,0,.85],[2.5,7,.22],[3,12,.30],[4.5,0,.64],[6,7,.32]],
-  melody: /** @type {import('./lab-phrase-arrange.js').Note[][]} */ ([
-    [[.5,76,.42,false,.88],[1,79,.4,false,.76],[1.5,81,.4,false,.82],[2,79,.86,false,.93],[3,76,.42,false,.75],[3.5,74,.36,false,.69]],
-    [[.5,73,.43,false,.84],[1,76,.4,false,.74],[1.5,79,.4,false,.78],[2,76,1.25,false,.90],[3.5,73,.4,false,.72]],
-    [[0,74,.9,false,.91],[1,77,.4,false,.74],[1.5,76,.4,false,.70],[2,74,.82,false,.84],[3,72,.42,false,.74],[3.5,69,.36,false,.68]],
-    [[0,71,.9,false,.82],[1.5,74,.38,false,.71],[2,79,1.3,false,.9]],
-    [[.5,79,.41,false,.87],[1,81,.4,false,.75],[1.5,83,.41,false,.83],[2,81,.88,false,.91],[3,79,.42,false,.75],[3.5,76,.38,false,.7]],
-    [[.5,76,.42,false,.82],[1,79,.41,false,.76],[1.5,81,.42,false,.8],[2,85,1.25,false,.94],[3.5,81,.38,false,.75]],
-    [[0,77,.88,false,.9],[1,76,.41,false,.72],[1.5,74,.4,false,.74],[2,77,.84,false,.85],[3,76,.4,false,.73],[3.5,74,.4,false,.69]],
-    [[0,71,.86,false,.85],[1.5,74,.41,false,.72],[2,79,.86,false,.91],[3,74,.4,false,.7]],
+  label:'ネオ渋谷系', bpm:130,
+  chords:[[55,59,62,64],[55,59,62,64],[55,59,64,67],[54,57,60,62],
+    [54,57,59,62],[55,59,62,64],[55,60,64,67],[54,57,60,62]],
+  roots:[43,40,36,38,47,40,45,38],
+  backing:piano[0], backingByBar:piano,
+  bass:bass[0], bassByBar:bass,
+  guitar,
+  stringsByBar:[[],[],[],[],[],[[2,.75,.23,3]],[[0,1,.24,3]],[]],
+  kicks:steadyKick, kicksByBar:[steadyKick,[0,3,4],steadyKick,steadyKick,steadyKick,[0,3,4],steadyKick,steadyKick],
+  snares:[2,6],
+  hatsByBar:[hats,hats,hats,hats.slice(0,7),hats,hats,hats,hats.slice(0,7)],
+  openHatsByBar:[[]],
+  percussionByBar:[[],shaker,shaker,shaker.slice(0,3),shaker,shaker,shaker,shaker.slice(0,3)]
+    .map(steps => steps.map(pulse => ({pulse,sound:'shaker',velocity:.34,duration:.045}))),
+  melody:lead([
+    [[0,71,.32,.81],[.5,74,.30,.78],[1,76,.65,.87],[2,74,.38,.79],[3,71,.55,.76]],
+    [[.5,67,.33,.74],[1,71,.58,.83],[2,74,.32,.79],[2.5,71,.68,.82]],
+    [[0,72,.35,.80],[.5,76,.32,.78],[1,79,.69,.87],[2,76,.38,.80],[3,72,.54,.77]],
+    [[.5,69,.36,.77],[1,66,.55,.79],[2,69,.36,.76],[2.5,74,.55,.84]],
+    [[0,74,.32,.82],[.5,78,.31,.79],[1,81,.68,.88],[2,78,.37,.80],[3,74,.53,.77]],
+    [[.5,71,.34,.77],[1,76,.61,.85],[2,74,.34,.80],[2.5,71,.67,.83]],
+    [[0,72,.34,.81],[.5,76,.31,.80],[1,79,.71,.89],[2,76,.37,.80],[3,72,.52,.77]],
+    [[.5,69,.35,.76],[1,66,.54,.78],[2,69,.34,.79],[2.5,74,.54,.85]],
   ]),
-  kicks:[0,3,4], snares:[2,6],
 }

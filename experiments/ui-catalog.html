@@ -7,9 +7,10 @@
   <link rel="stylesheet" href="../dist/style.css">
   <link rel="stylesheet" href="../dist/skins.css?v=3">
   <link rel="stylesheet" href="./ui-catalog.css?v=3">
-  <link rel="stylesheet" href="./rhythm-palette.css?tray=2">
+  <link rel="stylesheet" href="./rhythm-palette.css?tray=3">
 
   <link rel="stylesheet" href="../dist/piano-roll.css">
+  <script type="importmap">{"imports":{"./motif-tray.js":"./motif-tray.js?tray=2"}}</script>
 </head>
 <body data-app-mode="free">
   <main class="catalog">
@@ -43,6 +44,7 @@
       <a href="#mock">仮組み</a>
       <a href="#rehearsal">試奏パネル</a>
       <a href="#tutorial-choice">チュートリアルのコース選択</a>
+      <a href="#research-profile">ジャンル研究の人物プロフィール</a>
     </nav>
     <div class="catalog-content">
     <article id="piano-roll" class="catalog-card" data-catalog-page>
@@ -160,6 +162,8 @@
       <h2>組み合わせ</h2>
       <article id="mock" class="catalog-card" data-catalog-page>
         <h3>仮組み</h3>
+        <a href="./otto-home.html">Otto トップ</a>
+        <a href="./composition-lab.html?sample=japan-city-pop-1980s#idea-d">作曲の実験室 · Otto 音源ラック</a>
         <fieldset class="catalog-row catalog-mock-parts">
           <legend>表示する部品</legend>
           <label class="oto-checkbox"><input type="checkbox" data-mock-part="mock-voice" checked><span>音色選択</span></label>
@@ -199,6 +203,10 @@
         <div id="tutorial-choice-example" class="mode-screen tutorial-categories"></div>
         <output id="tutorial-choice-result" aria-live="polite"></output>
         <p class="catalog-meta"><a href="../dist/selection-stage.js">実装 · mountSelectionStage</a></p>
+      </article>
+      <article id="research-profile" class="catalog-card" data-catalog-page>
+        <h3>ジャンル研究の人物プロフィール</h3>
+        <p><a href="./genre-research.html#singer-songwriter-pop-90s">コラムで人物名を選ぶ</a></p>
       </article>
     </section>
     </div>

@@ -33,12 +33,10 @@ python3 -m http.server 4180 --bind 127.0.0.1
 
 ## 作曲の実験室
 
-部品カタログと同じローカルサーバーで [作曲の実験室](http://127.0.0.1:4180/experiments/composition-lab.html) を開く。案 A〜C を同じページで切り替えられ、`#idea-b` のように各案へ直接リンクできる。
-
-試作ごとに `composition-lab.html` の対応するセクションに画面を組む。案を増やすときはセグメントと同じIDのセクションを一組追加する。切り替え時も各セクションはDOMに残る。再生やMIDIを組み込むときは、非表示になった案の発音・入力を止める。
+部品カタログと同じローカルサーバーで [作曲の実験室](http://127.0.0.1:4180/experiments/composition-lab.html) を開く。案Dの試聴・編集画面が直接開く。ジャンル研究から移動すると対象ジャンルを読み込む。
 
 鍵盤と音源をつなぐ例は `experiments/ui-catalog-mock.js` を参照。試作のモジュールから `../dist/keyboard.js` の `mountKeyboard` と `../dist/audio.js` の `Instrument` を直接使える。音色選択は `../dist/part-steppers.js` の `mountMelodyVoiceChoice` を利用する。
 
 音価パレットは [カタログの操作例](http://127.0.0.1:4180/experiments/ui-catalog.html#rhythm-palette) で確認できる。試作では `rhythm-palette.css` を読み込み、`mountRhythmPalette(host, insert)` で配置する。コールバックには拍単位の音価が渡り、負の値は休符を表す。戻り値の `value` に配置先の残り拍数を設定する。
 
-作曲の実験室ではスペースキーで表示中の案を再生・停止する。新しい案では主再生ボタンに `data-play` を付ける。入力欄や選択欄にフォーカスがあるときは、その欄の標準操作を優先する。
+作曲の実験室ではスペースキーでループを再生・停止する。入力欄や選択欄にフォーカスがあるときは、その欄の標準操作を優先する。

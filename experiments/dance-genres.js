@@ -112,7 +112,7 @@ const techno = {
   id:'techno-pop-revival', title:'テクノポップ・リバイバル（中田ヤスタカ系）', column:technoColumn,
   progression:'F G Em Am F G C C', bpm:128,
   variants:[variant('lift','上昇するサビ','Dm G Em Am F G C C'),variant('loop','短調のループ','Am F C G Am F G G')],
-  voices:palette('lead-pulse','electric','akwf-sub','electronic'),
+  voices:palette('lead-pulse','pulse-stack','synth','electronic'),
   improv:/** @type {const} */ ({scale:'c-major',count:6,timing:'straight'}),
   motifs:[motif([.5,.25,.25,-.5,.5],'短い同音反復'),motif([.5,-.5,1],'休んで伸ばす')],
   melody:[
@@ -121,8 +121,22 @@ const techno = {
     phrase(technoRhythm,[77,77,77,79,81,79],.78), phrase(technoRhythm,[79,79,79,81,83,79],.78),
     phrase([1,.5,.5,-.5,.5,1],[84,83,81,79,76],.84), phrase([1.5,.5,.5,.5,-1],[74,72,72,72],.86),
   ],
-  backingByBar:eightBars([[[.75,.15,.60],[1.5,.22,.73],[2.75,.14,.59],[3.5,.22,.7]],[[0,.35,.73],[1.5,.21,.7],[2.25,.15,.57],[3.5,.23,.74]]]),
-  bassByBar:eightBars([[[0,0,.30],[1.5,12,.15],[3,0,.42],[4,0,.30],[5.5,7,.15],[7,12,.23]],[[0,0,.3],[1.5,12,.15],[3,7,.28],[4,0,.35],[6,0,.26],[7,7,.18]]]),
+  backingByBar:[
+    [[.75,.15,.6],[1.5,.22,.73],[2.75,.14,.59],[3.5,.22,.7]],
+    [[0,.35,.73],[1.5,.21,.7],[2.25,.15,.57],[3.5,.23,.74]],
+    [[.75,.13,.57],[1.5,.23,.72],[2.75,.14,.59],[3.5,.24,.72]],
+    [[0,.31,.69],[1.5,.19,.68],[2.5,.22,.61]],
+    [[1.25,.14,.68,1],[1.75,.18,.76],[2.75,.14,.64],[3.5,.22,.74]],
+    [[0,.18,.8],[.75,.14,.59,2],[1.5,.22,.73],[3.5,.22,.7]],
+    [[.5,.26,.68],[1.5,.22,.73],[2.75,.14,.61],[3.5,.23,.72]],
+    [[0,.38,.75],[1.5,.21,.7],[2.5,.25,.68]],
+  ],
+  bassByBar:eightBars([
+    [[0,0,.30,.9],[1.5,12,.15,.56],[3,0,.42,.78],[4,0,.30,.88],[5.5,7,.15,.62],[7,12,.23,.7]],
+    [[0,0,.3,.9],[1.5,12,.15,.58],[3,7,.28,.78],[4,0,.35,.85],[6,0,.26,.74],[7,7,.18,.6]],
+    [[0,0,.31,.89],[1.5,12,.16,.59],[3,0,.4,.77],[4,0,.33,.88],[5.5,7,.14,.62],[7,12,.21,.69]],
+    [[0,0,.32,.9],[1.5,12,.16,.58],[3,7,.28,.78],[4,0,.35,.85],[5.5,7,.18,.63]],
+  ]),
   kicksByBar:eightBars([quarterKicks]),snaresByBar:eightBars([[2,6]]),hatsByBar:eightBars([allEighths]),openHatsByBar:eightBars([[],[7]]),
 }
 
@@ -130,7 +144,7 @@ const pianoHouse = {
   id:'japanese-piano-house',title:'ジャパニーズ・ハウス（ピアノハウス）',column:houseColumn,
   progression:'Fmaj7 Em7 Am7 Am7 Dm7 G7 Cmaj7 Cmaj7', bpm:126,
   variants:[variant('minor','短調から広げる','Am7 Em7 Fmaj7 G7 Am7 Em7 Dm7 G7'),variant('turn','ツーファイブの帰着','Dm7 G7 Cmaj7 Am7 Fmaj7 Em7 Dm7 G7')],
-  voices:palette('lead-glass','salamander','electric','house-core'),
+  voices:palette('lead-glass','salamander','synth','house-core'),
   improv:/** @type {const} */ ({scale:'c-pentatonic',count:4,timing:'offbeat'}),
   motifs:[motif([-.5,.5,1],'裏から歌い出す'),motif([1.5,.5],'長音と拾い')],
   melody:[
@@ -139,28 +153,42 @@ const pianoHouse = {
     phrase(houseRhythm,[77,81,79,77],.94),phrase([1.5,.5,-.5,.5,1],[74,77,79,83],.96),
     phrase([2,.5,.5,1],[84,83,79,76],.96),phrase([1.5,.5,1,-1],[74,72,72],.96),
   ],
-  backingByBar:eightBars([[[0,.45,.85],[.75,.19,.66],[1.5,.51,.82],[2.75,.2,.72],[3.5,.32,.78]],[[.5,.74,.78],[1.75,.23,.68],[2.5,1.18,.8]],[[0,.47,.84],[1.5,.49,.79],[2.75,.27,.7],[3.5,.35,.76]],[[.5,1.4,.85],[2.5,.78,.75],[3.75,.16,.66]]]),
-  bassByBar:eightBars([[[0,0,.74],[2.5,7,.36],[4,12,.55],[5.5,7,.3],[7,0,.34]],[[0,0,1.12],[3,7,.39],[4.5,12,.63],[6.5,7,.45]]]),
+  backingByBar:[
+    [[0,.45,.85],[.75,.19,.66],[1.5,.51,.82],[2.75,.2,.72],[3.5,.32,.78]],
+    [[.5,.74,.78],[1.75,.23,.68],[2.5,1.18,.8]],[[0,.47,.84],[1.5,.49,.79],[2.75,.27,.7],[3.5,.35,.76]],
+    [[.5,1.4,.85],[2.5,.78,.75],[3.75,.16,.66]],[[0,.51,.83],[.75,.19,.61],[1.5,.57,.77],[3.5,.35,.72]],
+    [[.5,.76,.73],[1.75,.24,.66],[2.5,1.12,.8]],[[.5,.43,.78],[1.5,.38,.68],[2.75,.24,.72],[3.5,.32,.74]],
+    [[0,1.28,.83],[1.75,.22,.64],[2.5,.71,.74],[3.5,.42,.61]],
+  ],
+  bassByBar:eightBars([[[0,0,.74,.85],[2.5,7,.36,.64],[4,12,.55,.79],[5.5,7,.3,.64],[7,0,.34,.7]],
+    [[0,0,1.12,.84],[3,7,.39,.67],[4.5,12,.63,.78],[6.5,7,.45,.68]]]),
   kicksByBar:eightBars([quarterKicks]),snaresByBar:eightBars([[2,6]]),hatsByBar:eightBars([offHats]),openHatsByBar:eightBars([[3,7],[1,5,7]]),
 }
 
-const rollingBass = [0,1,2,3].flatMap(beat => [.5,1,1.5].map(pulse => [beat*2+pulse,0,.17]))
+const rollingBass = [0,1,2,3].flatMap(beat => [[beat*2+.5,0,.14,.64],[beat*2+1,0,.19,.86],[beat*2+1.5,0,.13,.73]])
 const psy = {
   id:'psychedelic-trance',title:'サイケデリックトランス',column:psyColumn,
   progression:'Am Am Am Am F Am E Am',bpm:144,
   variants:[variant('pedal','主音のペダル','Am Am Am Am Am Am E Am'),variant('minor','短調の対比','Am Am F Am Dm Am E Am')],
-  voices:palette('lead-saw','akwf','akwf-sub','house-core'),
+  voices:palette('lead-supersaw','akwf','synth','house-core'),
   improv:/** @type {const} */ ({scale:'a-minor',count:8,timing:'straight'}),
   motifs:[motif([.25,.25,-.25,.25,.5,.25,.25],'16分の切れ目'),motif([-.5,.25,.25,.5,-.5],'裏の三音')],
   melody:[
     phrase(psyRhythm,[69,70,69,76,74,72,71,70,69],.69),phrase(psyRhythm,[69,70,69,76,74,72,71,74,72],.69),
-    phrase(psyRhythm,[69,70,69,79,76,74,72,71,69],.69),phrase([.5,.25,.25,-1,.5,.5,-1],[76,74,72,70,69],.72),
+    phrase(psyRhythm,[76,77,76,81,79,76,74,72,69],.66),phrase([.5,.25,.25,-1,.5,.5,-1],[76,74,72,70,69],.72),
     phrase(psyRhythm,[77,76,77,81,79,77,76,72,69],.74),phrase(psyRhythm,[76,77,76,81,79,76,74,72,71],.74),
     phrase(psyRhythm,[71,72,71,80,76,74,72,71,68],.74),phrase([.5,.25,.25,.5,-.5,.5,.5,-1],[69,72,71,69,70,69],.70),
   ],
-  backingByBar:eightBars([[[.75,.12,.45,2],[2.25,.14,.51,1]],[[1.25,.13,.48,1],[2.75,.13,.53,2],[3.5,.12,.50,0]]]),
+  backingByBar:[
+    [[.75,.13,.45,2],[2.25,.14,.51,1]],[[1.25,.13,.48,1],[2.75,.13,.53,2],[3.5,.12,.5,0]],
+    [[1.75,.14,.52,1],[2.25,.12,.55,2],[3.75,.15,.5,0]],[[.75,.13,.47,2],[1.75,.16,.52,1]],
+    [[0,.48,.57,1],[1.5,.14,.48,2],[2.75,.13,.5,0]],[[1.25,.13,.5,1],[2.75,.13,.55,2],[3.5,.13,.48,0]],
+    [[.75,.14,.5,0],[1.75,.16,.55,2]],[[.75,.13,.49,2],[2.25,.15,.51,1]],
+  ],
   bassByBar:eightBars([rollingBass,rollingBass,rollingBass,rollingBass.slice(0,10)]),
-  kicksByBar:eightBars([quarterKicks]),snaresByBar:eightBars([[2,6]]),hatsByBar:eightBars([[1,3,5,7],[1,3,5,6.5,7,7.5]]),openHatsByBar:eightBars([[],[5]]),
+  kicksByBar:eightBars([quarterKicks]),snaresByBar:eightBars([[2,6]]),
+  hatsByBar:[offHats,[1,3,5,6.5,7,7.5],offHats,[1,3,5,6.5],offHats,[1,3,5,6.5,7,7.5],[1,3,5],[1,3,5,7]],
+  openHatsByBar:eightBars([[],[5]]),
 }
 
 const risingArp = [0,.5,1,1.5,2,2.5,3,3.5].map((beat,i)=>[beat,.32,i%2 ? .52:.65,[0,1,2,1][i%4]])
@@ -169,7 +197,7 @@ const cyber = {
   id:'cyber-trance',title:'サイバートランス',column:cyberColumn,
   progression:'Cm Ab Eb Bb Cm Ab Fm G',bpm:138,
   variants:[variant('anthem','長調側へ開く','Eb Bb Cm Ab Eb Bb Ab Bb'),variant('suspense','短調で折り返す','Cm Ab Fm G Cm Bb Ab G')],
-  voices:palette('lead-supersaw','akwf','akwf-sub','house-core'),
+  voices:palette('lead-supersaw','akwf','synth','house-core'),
   improv:/** @type {const} */ ({scale:'c-minor',count:4,timing:'straight'}),
   motifs:[motif([1.5,.5],'長く呼んで拾う'),motif([1,1],'四分の応答')],
   melody:[
@@ -178,8 +206,9 @@ const cyber = {
     phrase(cyberRhythm,[84,82,79,75],.97),phrase([2,1,.5,.5],[80,79,77,75],.96),
     phrase(cyberRhythm,[77,79,80,77],.97),phrase([2,.5,.5,1],[79,77,74,71],.95),
   ],
-  backingByBar:[risingArp,risingArp,risingArp,risingArp.slice(0,4),risingArp,risingArp,risingArp,risingArp],
-  bassByBar:[offBass,offBass,offBass,offBass.slice(0,2),offBass,offBass,offBass,offBass],
+  backingByBar:[risingArp,risingArp,risingArp,risingArp.slice(0,4),
+    risingArp.slice(1),risingArp.map(([beat,gate,level,tone])=>[beat,gate,level,2-tone]),risingArp,risingArp.slice(0,7)],
+  bassByBar:[offBass,offBass,offBass,offBass.slice(0,2),offBass,offBass,offBass,[...offBass.slice(0,3),[7,4,.24,.72]]],
   kicksByBar:[quarterKicks,quarterKicks,quarterKicks,[0,2],quarterKicks,quarterKicks,quarterKicks,quarterKicks],
   snaresByBar:eightBars([[2,6],[2,6],[2,6],[2,6,6.5,7,7.5]]),hatsByBar:eightBars([offHats]),openHatsByBar:eightBars([[3,7]]),
 }
@@ -188,7 +217,7 @@ const himeStyle = {
   id:'hime-trance',title:'姫トラ（ギャルトランス）',column:himeColumn,
   progression:'F G Em Am F G C C',bpm:148,
   variants:[variant('happy','明るいサビ','C G Am F C G F G'),variant('bittersweet','せつない歌い出し','Am F G Em F G Em Am')],
-  voices:palette('lead-pulse','akwf','akwf-sub','electronic'),
+  voices:palette('lead-pulse','akwf','synth','electronic'),
   improv:/** @type {const} */ ({scale:'c-major',count:5,timing:'straight'}),
   motifs:[motif([.5,.5,1],'歌の頭の八分ふたつ'),motif([-1,.5,.5],'返事の二音')],
   melody:[
@@ -197,7 +226,12 @@ const himeStyle = {
     phrase(himeRhythm,[81,83,84,81,79],.90),phrase(himeRhythm,[79,81,83,86,83],.90),
     phrase([1.5,.5,.5,.5,1],[84,83,81,79,76],.94),phrase([2,-.5,.5,.5,-.5],[72,76,79],.94),
   ],
-  backingByBar:eightBars([[[.5,.19,.64],[1.5,.20,.71],[2.5,.34,.81]],[[.5,.2,.65],[1.5,.2,.68],[2.5,.18,.8],[2.75,.15,.6]],[[.5,.20,.69],[1.5,.20,.76],[2.5,.20,.71],[3.5,.20,.75]],[[0,1.1,.79],[2,.26,.82],[2.5,.26,.73]]]),
+  backingByBar:[
+    [[.5,.19,.64],[1.5,.20,.71],[2.5,.34,.81]],[[.5,.2,.65],[1.5,.2,.68],[2.5,.18,.8],[2.75,.15,.6]],
+    [[.5,.20,.69],[1.5,.20,.76],[2.5,.20,.71],[3.5,.20,.75]],[[0,1.1,.79],[2,.26,.82],[2.5,.26,.73]],
+    [[1.5,.21,.72],[2.5,.32,.78],[3.5,.2,.68]],[[.5,.2,.65],[1.5,.2,.71],[2.5,.16,.78],[2.75,.16,.65]],
+    [[.5,.21,.65],[1.5,.2,.72],[2.5,.22,.69],[3.5,.2,.75]],[[0,1.21,.77],[2,.24,.71],[2.5,.19,.65]],
+  ],
   bassByBar:eightBars([offBass,offBass,offBass,[[1,0,.3],[3,0,.3],[5,7,.25],[7,12,.24]]]),
   kicksByBar:eightBars([quarterKicks]),snaresByBar:eightBars([[2,6],[2,6],[2,6],[2,6,7,7.5]]),hatsByBar:eightBars([allEighths]),openHatsByBar:eightBars([[1,5],[3,7]]),
 }

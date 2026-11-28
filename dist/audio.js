@@ -107,7 +107,7 @@ export class Instrument {
   expressiveVibrato = true
   singing = false
   polyphonic = false
-  /** @param {import('./tone-engine.js').MeterPart} [meterPart] @param {AudioNode} [output] */
+  /** @param {import('./tone-engine.js').MeterChannel} [meterPart] @param {AudioNode} [output] */
   constructor(meterPart, output) {
     this.meterPart = meterPart
     this.output = output

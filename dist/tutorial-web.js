@@ -6,6 +6,15 @@ import { mountTutorialCourseMenu } from './tutorial-course-menu.js'
 import { mountTutorial } from './tutorial-view.js'
 
 const courseRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-courses'))
+// The local experiment site includes a shared home; the standalone tutorial has its own entry.
+const hasLocalHome = window.location.pathname.endsWith('/dist/tutorial-web.html')
+if (hasLocalHome) {
+  const home = document.createElement('a')
+  home.className = 'mode-back'
+  home.href = '../experiments/otto-home.html'
+  home.textContent = '← トップ'
+  courseRoot.querySelector('.selection-header')?.prepend(home)
+}
 const melodyRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-menu'))
 const drumRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-beats'))
 const compositionRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-composition'))
@@ -63,7 +72,7 @@ mountMidiInput({
   ready: async () => { await audioContext().resume() },
   attack: midi => { if (active === melodyRoot) melody?.midiAttack(midi) },
   release: midi => melody?.midiRelease(midi),
-}, courseRoot.querySelector('.mode-home-actions'))
+}, hasLocalHome ? null : courseRoot.querySelector('.mode-home-actions'))
 
 document.addEventListener('keydown', event => {
   if (event.key !== ' ' || (active !== melodyRoot && active !== drumRoot)) return

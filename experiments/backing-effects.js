@@ -1,9 +1,9 @@
-/** @param {AudioContext} context */
-export function createBackingEffects(context) {
+/** @param {AudioContext} context @param {AudioNode} [destination] */
+export function createBackingEffects(context, destination = context.destination) {
   const input = context.createGain()
   const output = context.createGain()
   output.gain.value = 0
-  output.connect(context.destination)
+  output.connect(destination)
 
   const compressor = context.createDynamicsCompressor()
   compressor.threshold.value = -23
@@ -59,14 +59,14 @@ export function createBackingEffects(context) {
   let enabledOutput = false
   return {
     input,
-    /** @param {{comp:boolean,drive:boolean,delay:boolean,reverb:boolean}} enabled */
+    /** @param {{comp:boolean,drive:boolean,delay:boolean,reverb:boolean,delayMix?:number,reverbMix?:number}} enabled */
     set(enabled) {
       gain('compDry', enabled.comp ? 0 : 1)
       gain('compWet', enabled.comp ? 1 : 0)
       gain('driveDry', enabled.drive ? 0 : 1)
       gain('driveWet', enabled.drive ? 1 : 0)
-      gain('delaySend', enabled.delay ? .27 : 0)
-      gain('reverbSend', enabled.reverb ? .25 : 0)
+      gain('delaySend', enabled.delay ? (enabled.delayMix ?? .27) : 0)
+      gain('reverbSend', enabled.reverb ? (enabled.reverbMix ?? .25) : 0)
     },
     /** @param {number} beatSeconds */
     tempo(beatSeconds) {

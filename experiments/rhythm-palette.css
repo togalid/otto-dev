@@ -33,7 +33,7 @@
 
 .lab-motif-editor { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
 .lab-motif-tray {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); inline-size:min(100%,28rem);
+  position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); inline-size:min(100%,28rem);
   min-block-size:44px; padding:3px; box-sizing:border-box;
   background:var(--oto-case-low); box-shadow:var(--oto-recess); border-radius:7px;
 }
@@ -62,8 +62,15 @@
 }
 .lab-motif-slot:hover button,.lab-motif-slot:focus-within button,
 .lab-motif-slot button[aria-pressed=true] { opacity:1 }
-.lab-motif-remove { inset-block-start:2px; inset-inline-end:2px }
-.lab-motif-tie { inset-block-end:1px; inset-inline-end:0 }
+.lab-motif-tray.is-tied::after {
+  content:''; position:absolute; z-index:2; pointer-events:none;
+  inset-inline:25%; inset-block-end:4px; block-size:9px;
+  border-bottom:2px solid var(--oto-ink); border-radius:0 0 50% 50%;
+}
+.lab-motif-slot .lab-motif-tie {
+  inset-block-end:0; inset-inline-end:0; transform:translateX(50%);
+  opacity:1; min-width:24px; min-height:24px;
+}
 .lab-motif-slot .lab-motif-tie[aria-pressed=true] { background:var(--oto-selection); box-shadow:var(--oto-recess) }
 .lab-motif-drop-hint:empty { display:none }
 .lab-motif-drop-hint { color:var(--oto-muted); font-size:.8125rem }

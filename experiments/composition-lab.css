@@ -137,7 +137,7 @@
   display: none;
 }
 
-.lab-backing-effects {
+.lab-part-effects {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -149,7 +149,7 @@
   border: 0;
 }
 
-.lab-backing-effects legend {
+.lab-part-effects legend {
   padding: 0;
   color: var(--oto-muted);
   font-size: 12px;
@@ -458,10 +458,21 @@
   margin-block-end: 12px;
 }
 
-#idea-d .lab-preset-picker {
-  width: auto;
-  flex: 0 1 24rem;
+.lab-preset-stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  flex: 0 1 29rem;
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
+#idea-d .lab-preset-picker { min-inline-size: 0; }
 #idea-d .lab-preset-picker span { flex: none; }
-#idea-d .lab-preset-picker select { max-inline-size: 100%; }
+#idea-d .lab-preset-picker select {
+  align-self: stretch;
+  min-inline-size: 0;
+  max-inline-size: none;
+  min-block-size: 44px;
+}
+.lab-preset-stepper > .style-stepper > button:focus-visible { outline-offset: -3px; }

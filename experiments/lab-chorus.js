@@ -8,7 +8,6 @@ const chorusPresets = {
   'punk-rock-1970s': {voice:'lead-bowed', unison:true, velocityScale:.6, accents:{4:[0,.5,2],5:[0,1.5,2],6:[0,.5,2],7:[0,1.5,2]}},
   'southern-rock-1970s': {voice:'lead-bowed', velocityScale:.56, accents:{4:[0,3.5],5:[1.5]}},
   'power-pop-1970s': {voice:'lead-bowed', velocityScale:.71, accents:{4:[0,1.5,3.5],5:[.5,1.5],6:[0,3.5]}},
-  'bermei-doujin-electronica': {voice:'lead-bowed', accents:{4:[0,1,2], 5:[0,1,2], 6:[0,1,2], 7:[0,1]}},
   'acoustic-folk-duo': {voice:'lead-bowed', accents:{4:[0,1,2,3], 6:[0,1,2,3]}},
   'theater-idol-pop': {voice:'lead-bowed', unison:true, velocityScale:.6, accents:{4:[0,.5,1.5], 5:[0,2], 6:[0,.5,1.5], 7:[0,1.5]}},
   'male-group-pop-2000s': {voice:'lead-bowed', accents:{4:[0,2], 5:[0,2], 6:[0,2], 7:[0,2]}},

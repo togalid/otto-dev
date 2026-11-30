@@ -1,3 +1,4 @@
+import {styles as tens} from './tens-studies.js'
 import {styles as recent} from './recent-studies.js'
 import {styles as nineties} from './nineties-studies.js'
 import {styles as classic} from './classic-studies.js'
@@ -18,7 +19,7 @@ import { styles as rnbPop } from './rnb-pop-genres.js'
 /** @type {Record<ResearchStyleId, ResearchStyle>} */
 export const researchStyles = Object.fromEntries([
   ['idol-kayo', idol], ['mixture-rock', mixture], ['neo-shibuya', shibuya],
-  ...[...dance, ...scenes, ...media, ...rnbPop, ...recent, ...nineties, ...classic, ...sixtiesAdditions, ...eightiesAdditions, ...earlyNinetiesAdditions].map(style => [style.id, style]),
+  ...[...dance, ...scenes, ...media, ...rnbPop, ...recent, ...tens, ...nineties, ...classic, ...sixtiesAdditions, ...eightiesAdditions, ...earlyNinetiesAdditions].map(style => [style.id, style]),
 ])
 
 /** @param {string|null} key @returns {key is ResearchStyleId} */

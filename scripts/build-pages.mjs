@@ -21,7 +21,7 @@ const assets = new Set([
     lab-sampled-voices.js lab-style-picker.js lab-style-sample.js lab-synth-controls.js media-genres.js
     mixture-rock.js motif-tray.js neo-shibuya.js nineties-studies.js otto-home.css otto-home.html otto-home.js
     recent-studies.js research-study.js research-styles.js rhythm-palette.css rhythm-palette.js rnb-pop-genres.js
-    salamander-preview.js sample-melody.js scene-genres.js sixties-additions.js touhou-column.js ui-catalog.css
+    salamander-preview.js sample-melody.js scene-genres.js sixties-additions.js tens-studies.js touhou-column.js ui-catalog.css
     vocal-j-rnb-chorus.js`.split(/\s+/).map(file => 'experiments/' + file),
 ])
 

@@ -16753,5 +16753,626 @@
         "note": "初期録音を集めた復刻盤、収録曲別クレジット。"
       }
     ]
+  },
+  {
+    "id": "screen-pop-2010s",
+    "periodStart": 2010,
+    "title": "2010年代後半の映画・ドラマ主題歌",
+    "summary": "2018〜19年の映像主題歌を、歌の周りに伴奏が広がっていく過程から聴く。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "映画と連続ドラマから出会う歌",
+            "body": "2018年に米津玄師の「Lemon」がTBS系『アンナチュラル』の主題歌として発表された。翌年の「Pretender」は映画『コンフィデンスマンJP ロマンス編』、「白日」は日本テレビ系『イノセンス 冤罪弁護士』の主題歌。映像の外でも繰り返し聴かれたこの3曲を、歌の周りにどんな順序で音が加わるかに注目して比べたい。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "Official髭男dism",
+            "body": "冒頭のギターの反復を耳に残したまま、歌と低音が入るところを追う。語尾が伸びる間に和音が変わり、サビではスネアの拍を頼りに歌の細かい譜割りを聴ける。［1］",
+            "track": {
+              "title": "Pretender",
+              "year": 2019,
+              "url": "https://www.youtube.com/watch?v=TQ8WlA2GXbk"
+            }
+          },
+          {
+            "title": "King Gnu",
+            "body": "冒頭は高い声と鍵盤から始まる。別の音域の声とリズム隊が加わると同じ歌ものでも重心が変わる。二人が交代する場所と声が重なる場所を聴き分けたい。［2］",
+            "track": {
+              "title": "白日",
+              "year": 2019,
+              "url": "https://www.youtube.com/watch?v=ony539T074w"
+            }
+          },
+          {
+            "title": "米津玄師",
+            "body": "歌の切れ目に返る短い声のような音が、伴奏の隙間を際立たせる。サビに入ったら、歌の長い音の下で低音がどこへ進み、ドラムがどこで拍を保つかに注目する。［3］",
+            "track": {
+              "title": "Lemon",
+              "year": 2018,
+              "url": "https://www.youtube.com/watch?v=SX_ViT4Ra7k"
+            }
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "映像の外で繰り返し聴かれた曲",
+            "body": "2019年のBillboard JAPAN年間Hot 100に3曲とも入った。公開年をまたいで「Lemon」が年間総合首位になったことからも、放送・上映の時期とチャートで聴かれる期間の違いが見える。［4］"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "title": "Ottoの8小節",
+        "body": "92 BPM。1小節目の3拍目で鍵盤とベースをDm7へ移す。前半はスネアを控え、5小節目から2拍・4拍のバックビートと8分のハットを加える。最終小節はGsus4からGへ。"
+      }
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "ノーダウト",
+          "year": 2018,
+          "artist": "Official髭男dism",
+          "url": "https://www.youtube.com/watch?v=EHw005ZqCXk"
+        },
+        {
+          "title": "宿命",
+          "year": 2019,
+          "artist": "Official髭男dism",
+          "url": "https://www.youtube.com/watch?v=-kgOFJG881I"
+        },
+        {
+          "title": "イエスタデイ",
+          "year": 2019,
+          "artist": "Official髭男dism",
+          "url": "https://www.youtube.com/watch?v=DuMqFknYHBs"
+        },
+        {
+          "title": "飛行艇",
+          "year": 2019,
+          "artist": "King Gnu",
+          "url": "https://www.youtube.com/watch?v=MSv7NbfbtU8"
+        },
+        {
+          "title": "傘",
+          "year": 2019,
+          "artist": "King Gnu",
+          "url": "https://www.youtube.com/watch?v=g4_nRpHotMo"
+        },
+        {
+          "title": "馬と鹿",
+          "year": 2019,
+          "artist": "米津玄師",
+          "url": "https://reissuerecords.net/special/umatoshika/"
+        },
+        {
+          "title": "Flamingo",
+          "year": 2018,
+          "artist": "米津玄師",
+          "url": "https://www.youtube.com/watch?v=Uh6dkL1M9DM"
+        }
+      ]
+    },
+    "profiles": {
+      "Official髭男dism": {
+        "overview": "2012年に島根で結成。2018年にドラマ主題歌「ノーダウト」でメジャーデビューし、翌年に映画主題歌「Pretender」を発表。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "Pretender",
+            "url": "https://www.youtube.com/watch?v=TQ8WlA2GXbk",
+            "note": "映画『コンフィデンスマンJP ロマンス編』主題歌。"
+          },
+          {
+            "title": "ノーダウト",
+            "url": "https://www.youtube.com/watch?v=EHw005ZqCXk",
+            "note": ""
+          },
+          {
+            "title": "宿命",
+            "url": "https://www.youtube.com/watch?v=-kgOFJG881I",
+            "note": ""
+          },
+          {
+            "title": "イエスタデイ",
+            "url": "https://www.youtube.com/watch?v=DuMqFknYHBs",
+            "note": ""
+          }
+        ]
+      },
+      "King Gnu": {
+        "overview": "常田大希、井口理、新井和輝、勢喜遊による4人組。2019年の「白日」では、二人の声と鍵盤、リズム隊の役割の違いが聴ける。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "白日",
+            "url": "https://www.youtube.com/watch?v=ony539T074w",
+            "note": "日本テレビ系『イノセンス 冤罪弁護士』主題歌。"
+          },
+          {
+            "title": "飛行艇",
+            "url": "https://www.youtube.com/watch?v=MSv7NbfbtU8",
+            "note": ""
+          },
+          {
+            "title": "傘",
+            "url": "https://www.youtube.com/watch?v=g4_nRpHotMo",
+            "note": ""
+          }
+        ]
+      },
+      "米津玄師": {
+        "overview": "ハチ名義でボーカロイド曲を発表したのち、米津玄師名義で自ら歌う作品を制作。2018年に「Lemon」、2019年に「馬と鹿」を発表した。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "Lemon",
+            "url": "https://www.youtube.com/watch?v=SX_ViT4Ra7k",
+            "note": "TBS系『アンナチュラル』主題歌。"
+          },
+          {
+            "title": "馬と鹿",
+            "url": "https://reissuerecords.net/special/umatoshika/",
+            "note": ""
+          },
+          {
+            "title": "Flamingo",
+            "url": "https://www.youtube.com/watch?v=Uh6dkL1M9DM",
+            "note": ""
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］ポニーキャニオン「Pretender」",
+        "url": "https://pretender.ponycanyon.co.jp/",
+        "note": "発売日、映画での起用、公式映像。"
+      },
+      {
+        "title": "［2］King Gnu公式「白日」",
+        "url": "https://kinggnu.jp/music/hakujitsu/",
+        "note": "配信日とドラマ主題歌の情報。"
+      },
+      {
+        "title": "［3］REISSUE RECORDS「Lemon」",
+        "url": "https://reissuerecords.net/discography/lemon/",
+        "note": "発売日とドラマ主題歌の情報。"
+      },
+      {
+        "title": "［4］Billboard JAPAN 2019年 年間Hot 100",
+        "url": "https://www.billboard-japan.com/charts/detail?a=hot100_year&year=2019",
+        "note": "同年の年間総合順位。"
+      },
+      {
+        "title": "［5］Official髭男dism 公式プロフィール",
+        "url": "https://higedan.com/feature/profile_of",
+        "note": "結成からの略歴。"
+      },
+      {
+        "title": "［6］米津玄師 公式プロフィール",
+        "url": "https://reissuerecords.net/profile/",
+        "note": "ハチ名義を含む略歴。"
+      }
+    ]
+  },
+  {
+    "id": "dance-rock-2010s",
+    "periodStart": 2010,
+    "title": "2010年代のダンスロック",
+    "summary": "四つ打ちや跳ねるベース、短いギターの反復を使った2010年代のバンド曲を聴く。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "バンドの演奏で踊れる拍を作る",
+            "body": "サカナクションは電子音とバンド演奏を行き来し、「夜の踊り子」を経て2015年に「新宝島」を発表した。フレデリックの「オドループ」では同じ短いフレーズを繰り返す力、UNISON SQUARE GARDENの「シュガーソングとビターステップ」では三人の打点のずれが踊れる感触を作る。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "サカナクション",
+            "body": "冒頭でシンセの反復が目印になり、歌が入ってからも低音とドラムが拍を示す。反復する音型と歌の動きが、どこで揃い、どこですれ違うかを聴く。［1］",
+            "track": {
+              "title": "新宝島",
+              "year": 2015,
+              "url": "https://www.youtube.com/watch?v=LIlZCmETvsY"
+            }
+          },
+          {
+            "title": "フレデリック",
+            "body": "短いギターの反復を拾ったら、歌が細かく動く間もベースとドラムの足取りを追う。歌のフレーズまで反復し始めると、同じ拍でも聴こえ方が変わる。［2］",
+            "track": {
+              "title": "オドループ",
+              "year": 2014,
+              "url": "https://www.youtube.com/watch?v=PCp2iXA1uLE"
+            }
+          },
+          {
+            "title": "UNISON SQUARE GARDEN",
+            "body": "ギター、ベース、ドラムの三つが同じタイミングで止まり、次の瞬間にはベースが歌の裏を走る。キックの回数より、三人が揃う場所と別々に動く場所に注目するとグルーヴを追いやすい。［3］",
+            "track": {
+              "title": "シュガーソングとビターステップ",
+              "year": 2015,
+              "url": "https://www.youtube.com/watch?v=ERLEeGVWYxg"
+            }
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "映画・アニメ・ミュージックビデオで届いた曲",
+            "body": "「新宝島」は映画、『血界戦線』では「シュガーソングとビターステップ」がエンディングで流れた。「オドループ」は踊りを前面に出したミュージックビデオでも公開された。三曲は入り口が異なる一方、どれも音の反復や身体の動きに注意を向けて聴ける。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "title": "Ottoの8小節",
+        "body": "128 BPM。生ドラムの四つ打ちに短いルートと裏拍のオクターブを重ね、クリーンギターの二音を16分の位置で返す。4・8小節目はベースの裏を減らして頭のキックにつなぐ。"
+      }
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "アイデンティティ",
+          "year": 2010,
+          "artist": "サカナクション",
+          "url": "https://www.jvcmusic.co.jp/-/Discography/A020936/VICL-64991.html"
+        },
+        {
+          "title": "夜の踊り子",
+          "year": 2012,
+          "artist": "サカナクション",
+          "url": "https://www.jvcmusic.co.jp/-/Discography/A020936/VIZL-488.html"
+        },
+        {
+          "title": "ミュージック",
+          "year": 2013,
+          "artist": "サカナクション",
+          "url": "https://www.youtube.com/watch?v=iVstp5Ozw2o"
+        },
+        {
+          "title": "ディスコプール",
+          "year": 2014,
+          "artist": "フレデリック",
+          "url": "https://frederic-official.com/discography/detail/7/"
+        },
+        {
+          "title": "オンリーワンダー",
+          "year": 2016,
+          "artist": "フレデリック",
+          "url": "https://www.youtube.com/watch?v=oCrwzN6eb4Q"
+        },
+        {
+          "title": "桜のあと (all quartets lead to the?)",
+          "year": 2013,
+          "artist": "UNISON SQUARE GARDEN",
+          "url": "https://www.youtube.com/watch?v=nNf_zW-tTrg"
+        },
+        {
+          "title": "オリオンをなぞる",
+          "year": 2011,
+          "artist": "UNISON SQUARE GARDEN",
+          "url": "https://www.youtube.com/watch?v=Lw5o2pSrVbQ"
+        }
+      ]
+    },
+    "profiles": {
+      "サカナクション": {
+        "overview": "山口一郎を中心とするバンド。生演奏に電子音を組み合わせ、「夜の踊り子」「ミュージック」「新宝島」などで異なる低音とリズムの組み合わせを聴かせる。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "新宝島",
+            "url": "https://www.youtube.com/watch?v=LIlZCmETvsY",
+            "note": "映画『バクマン。』主題歌。"
+          },
+          {
+            "title": "アイデンティティ",
+            "url": "https://www.jvcmusic.co.jp/-/Discography/A020936/VICL-64991.html",
+            "note": ""
+          },
+          {
+            "title": "夜の踊り子",
+            "url": "https://www.jvcmusic.co.jp/-/Discography/A020936/VIZL-488.html",
+            "note": ""
+          },
+          {
+            "title": "ミュージック",
+            "url": "https://www.youtube.com/watch?v=iVstp5Ozw2o",
+            "note": ""
+          }
+        ]
+      },
+      "フレデリック": {
+        "overview": "三原健司と三原康司らによるバンド。2014年のミニアルバム『oddloop』に「オドループ」と「ディスコプール」を収録。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "オドループ",
+            "url": "https://www.youtube.com/watch?v=PCp2iXA1uLE",
+            "note": "ミニアルバム『oddloop』収録。"
+          },
+          {
+            "title": "ディスコプール",
+            "url": "https://frederic-official.com/discography/detail/7/",
+            "note": ""
+          },
+          {
+            "title": "オンリーワンダー",
+            "url": "https://www.youtube.com/watch?v=oCrwzN6eb4Q",
+            "note": ""
+          }
+        ]
+      },
+      "UNISON SQUARE GARDEN": {
+        "overview": "斎藤宏介、田淵智也、鈴木貴雄のスリーピース。「シュガーソングとビターステップ」は2015年発表の10枚目のシングル。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "シュガーソングとビターステップ",
+            "url": "https://www.youtube.com/watch?v=ERLEeGVWYxg",
+            "note": "テレビアニメ『血界戦線』エンディングテーマ。"
+          },
+          {
+            "title": "桜のあと (all quartets lead to the?)",
+            "url": "https://www.youtube.com/watch?v=nNf_zW-tTrg",
+            "note": ""
+          },
+          {
+            "title": "オリオンをなぞる",
+            "url": "https://www.youtube.com/watch?v=Lw5o2pSrVbQ",
+            "note": ""
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］ビクターエンタテインメント「新宝島」",
+        "url": "https://www.jvcmusic.co.jp/-/Discography/A020936/VIZL-885.html",
+        "note": "発売日と映画での起用。"
+      },
+      {
+        "title": "［2］フレデリック公式『oddloop』",
+        "url": "https://frederic-official.com/discography/detail/7/",
+        "note": "「オドループ」の収録と発売情報。"
+      },
+      {
+        "title": "［3］UNISON SQUARE GARDEN公式「シュガーソングとビターステップ」",
+        "url": "https://unison-s-g.com/disco/detail.html?id=2931",
+        "note": "発売日とアニメでの起用。"
+      },
+      {
+        "title": "［4］ビクターエンタテインメント『魚図鑑』",
+        "url": "https://www.jvcmusic.co.jp/-/Discography/A020936/VICL-64991.html",
+        "note": "サカナクションの近縁曲。"
+      }
+    ]
+  },
+  {
+    "id": "net-guitar-pop-2010s",
+    "periodStart": 2010,
+    "title": "2010年代のボカロ・ネット発ギターポップ",
+    "summary": "動画投稿を出発点にした作り手たちが、歌声とギターをどう組み合わせたかを聴く。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "投稿サイトの作り手が人の声で曲を届ける",
+            "body": "米津玄師はハチ名義でボーカロイド曲を発表した後、自ら歌う作品も制作した。2017年にはEveが自作曲の「ドラマツルギー」を公開し、n-bunaとsuisによるヨルシカも作品を発表し始めた。同じ時期に、作り手本人の歌と、ボーカリストと組む編成が並んでいた。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "米津玄師",
+            "body": "歌が入ってからも、ギターとドラムの8分の流れが速さの目印になる。サビでは伴奏が前へ進む上で、歌がどこで長く伸びるかを聴く。［1］",
+            "track": {
+              "title": "ピースサイン",
+              "year": 2017,
+              "url": "https://www.youtube.com/watch?v=9aJVr5tTTWk"
+            }
+          },
+          {
+            "title": "Eve",
+            "body": "短く詰まった歌の音と、次のまとまりまで伸びる音を交互に追う。ギターとドラムは歌が詰まる場所にも拍の輪郭を残し、声だけを追うと見失いやすい小節の頭を示す。［2］",
+            "track": {
+              "title": "ドラマツルギー",
+              "year": 2017,
+              "url": "https://www.youtube.com/watch?v=jJzw1h5CR-I"
+            }
+          },
+          {
+            "title": "ヨルシカ",
+            "body": "冒頭のギターは音を伸ばし切らず、次の打音まで隙間を残す。suisの声が入り、ギターが歌を避けて返す場所と、歌と一緒に前へ出る場所を聴く。［3］",
+            "track": {
+              "title": "ただ君に晴れ",
+              "year": 2018,
+              "url": "https://www.youtube.com/watch?v=-VKIqrvVOpo"
+            }
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "動画とアニメの両方から聴かれた",
+            "body": "「ピースサイン」はテレビアニメのオープニングで流れ、Eveとヨルシカは曲をミュージックビデオとして公開した。Eveは2017年公開の「ドラマツルギー」が1億再生に達したことを2021年に公式サイトで報告している。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "title": "Ottoの8小節",
+        "body": "158 BPM。前半に短い単音ギターを置き、5小節目から歪ませた和音と8分ベースを重ねる。終盤はGsus4をGへ動かし、次の頭までキックとベースを残す。"
+      }
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "LOSER",
+          "year": 2016,
+          "artist": "米津玄師",
+          "url": "https://www.youtube.com/watch?v=Dx_fKPBPYUI"
+        },
+        {
+          "title": "ナンセンス文学",
+          "year": 2017,
+          "artist": "Eve",
+          "url": "https://www.youtube.com/watch?v=OskXF3s0UT8"
+        },
+        {
+          "title": "アウトサイダー",
+          "year": 2018,
+          "artist": "Eve",
+          "url": "https://www.youtube.com/watch?v=GMPjNA_fCj4"
+        },
+        {
+          "title": "トーキョーゲットー",
+          "year": 2018,
+          "artist": "Eve",
+          "url": "https://www.youtube.com/watch?v=PvzBWFGEz8M"
+        },
+        {
+          "title": "ヒッチコック",
+          "year": 2018,
+          "artist": "ヨルシカ",
+          "url": "https://www.youtube.com/watch?v=t7MBzMP4OzY"
+        },
+        {
+          "title": "藍二乗",
+          "year": 2018,
+          "artist": "ヨルシカ",
+          "url": "https://www.youtube.com/watch?v=4MoRLTAJY_0"
+        },
+        {
+          "title": "だから僕は音楽を辞めた",
+          "year": 2019,
+          "artist": "ヨルシカ",
+          "url": "https://www.youtube.com/watch?v=KTZ-y85Erus"
+        }
+      ]
+    },
+    "profiles": {
+      "米津玄師": {
+        "overview": "ハチ名義で動画サイトにボーカロイド曲を発表し、米津玄師名義の作品では自ら歌う。2017年の「ピースサイン」はアルバム『BOOTLEG』にも収録。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "ピースサイン",
+            "url": "https://www.youtube.com/watch?v=9aJVr5tTTWk",
+            "note": "テレビアニメ『僕のヒーローアカデミア』オープニングテーマ。"
+          },
+          {
+            "title": "LOSER",
+            "url": "https://www.youtube.com/watch?v=Dx_fKPBPYUI",
+            "note": ""
+          }
+        ]
+      },
+      "Eve": {
+        "overview": "動画投稿で活動を広げ、2017年の『文化』では全曲の作詞・作曲を手がけた。「ドラマツルギー」のMVも同年に公開。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "ドラマツルギー",
+            "url": "https://www.youtube.com/watch?v=jJzw1h5CR-I",
+            "note": "アルバム『文化』収録。"
+          },
+          {
+            "title": "ナンセンス文学",
+            "url": "https://www.youtube.com/watch?v=OskXF3s0UT8",
+            "note": ""
+          },
+          {
+            "title": "アウトサイダー",
+            "url": "https://www.youtube.com/watch?v=GMPjNA_fCj4",
+            "note": ""
+          },
+          {
+            "title": "トーキョーゲットー",
+            "url": "https://www.youtube.com/watch?v=PvzBWFGEz8M",
+            "note": ""
+          }
+        ]
+      },
+      "ヨルシカ": {
+        "overview": "ボーカロイド曲を発表してきたn-bunaと、ボーカルのsuisによるバンド。2018年に2枚目のミニアルバムを発表。",
+        "aliases": [],
+        "tracks": [
+          {
+            "title": "ただ君に晴れ",
+            "url": "https://www.youtube.com/watch?v=-VKIqrvVOpo",
+            "note": "ミニアルバム『負け犬にアンコールはいらない』収録。"
+          },
+          {
+            "title": "ヒッチコック",
+            "url": "https://www.youtube.com/watch?v=t7MBzMP4OzY",
+            "note": ""
+          },
+          {
+            "title": "藍二乗",
+            "url": "https://www.youtube.com/watch?v=4MoRLTAJY_0",
+            "note": ""
+          },
+          {
+            "title": "だから僕は音楽を辞めた",
+            "url": "https://www.youtube.com/watch?v=KTZ-y85Erus",
+            "note": ""
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］米津玄師「ピースサイン」公式MV",
+        "url": "https://www.youtube.com/watch?v=9aJVr5tTTWk",
+        "note": "2017年の録音とアニメでの起用。"
+      },
+      {
+        "title": "［2］Eve公式「ドラマツルギー」Live Film公開告知",
+        "url": "https://eveofficial.com/news/202106302200323849.html",
+        "note": "2017年のMV公開日と再生に関する告知。"
+      },
+      {
+        "title": "［3］ヨルシカ公式「ただ君に晴れ」MV告知",
+        "url": "https://yorushika.com/news/detail/10294",
+        "note": "収録作とn-buna・suisのクレジット。"
+      },
+      {
+        "title": "［4］米津玄師 公式プロフィール",
+        "url": "https://reissuerecords.net/profile/",
+        "note": "ハチ名義からの略歴。"
+      },
+      {
+        "title": "［5］Eve 公式ディスコグラフィー",
+        "url": "https://eveofficial.com/discography/",
+        "note": "『文化』と後続作品。"
+      }
+    ]
   }
 ]

@@ -370,9 +370,7 @@ export function mountTutorial(root, navigate) {
     const scoreGoal = totalBars / 2
     const sessionSlide = lesson.session && isSessionSlide(state.value.bar)
     const connectedRhythm = sessionSlide || state.value.bar >= (lesson.settings?.connectFromBar ?? Infinity)
-    const rhythmLane = lesson.freePitch && !connectedRhythm
     const durationRow = (/** @type {number} */ duration) => duration >= 2 ? 3 : duration >= 1 ? 2 : duration >= .5 ? 0 : 1
-    const visibleRows = [...new Set(notes.map(note => durationRow(note.duration)))].sort((a,b) => a-b)
     const advanced = currentLesson().settings?.course === 'songs'
     const notationScale = advanced ? (lesson.meter ?? 4) / 2 : 1
     const gridBeats = lesson.meter === 3 ? 6 : lesson.pickupBeats ? 8 : 4

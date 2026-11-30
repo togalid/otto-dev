@@ -4,7 +4,10 @@ import { planBassPattern, bassToneOffset, bassArticulation, swungBassBeat } from
 import { backingEvents, planBackingBar, backingAttacks } from './backing.js'
 import { rhythmPatterns, drumPadSound } from './rhythm.js'
 import { ornamentEvents } from './ornaments.js'
-import { bassHarmonyNotes, voicePhrase, chordNotes, defaultProgression } from './music.js'
+import { bassHarmonyNotes, voicePhrase, chordNotes, defaultProgression, rootPitch } from './music.js'
+import { studioResearchGenres, studioResearchPatterns } from './studio-research-styles.js'
+
+const researchGenres = new Map(studioResearchGenres.map(genre => [genre.id, genre]))
 
 export const ottoAccompanimentStyles = {
   drums: [
@@ -310,6 +313,8 @@ export class Progression {
   studioBass = () => undefined
   /** @type {Progression['studioMelody']} */
   studioBacking = () => undefined
+  /** @type {(bar:number)=>boolean} */
+  isStudioBackingPageEdited = () => false
   /** @type {Progression['studioMelody']} */
   studioDrums = () => undefined
   /** @type {{id:string,pattern:string,voice:{ready():Promise<void>,silence():void,schedule(event:import('./ornaments.js').OrnamentEvent,time:number,seconds:number):void}}[]} */
@@ -627,6 +632,11 @@ export class Progression {
       this.scheduledSections.set(this.nextAbsoluteBar, {section, bar:this.nextStep})
       this.scheduledSections.delete(this.nextAbsoluteBar - 64)
       const score = this.sections[section]
+      const style = this.styleForSection(section) ?? this.genre
+      const research = Object.hasOwn(studioResearchPatterns, style) ? studioResearchPatterns[style] : undefined
+      const researchGenre = researchGenres.get(style)
+      const researchBar = Math.max(0, this.nextStep - (score.startBar ?? 0))
+      const researchBeatScale = this.beatsPerBar / 4
       const chord = score.slots[this.nextStep]
       const barKey = this.keyForBar(this.nextStep, section)
       const startBeat = this.startBeat
@@ -672,11 +682,25 @@ export class Progression {
       const gridStart = this.nextStep * 4 + startBeat * gridLength / this.beatsPerBar
       const gridEnd = this.nextStep * 4 + gridLength
       const backingScore = this.studioBacking()
-      const hasWrittenBacking = backingScore?.some(note =>
+      const researchBacking = research && !customBacking && chordMode !== 'manual' && chordMode !== 'otto' &&
+        this.backing === (researchGenre?.backing === 'bass-chord' ? 'quarters' : researchGenre?.backing)
+        ? research.backing : undefined
+      const barBacking = backingScore?.filter(note =>
         note.beat < gridEnd && note.beat + note.duration > this.nextStep * 4
       )
-      const recordedBacking = (this.stylePatternsForSection(section) || (score.partSettings?.['chord-backing'] && this.backing !== 'whole')) && !hasWrittenBacking ? undefined : backingScore
-      if (recordedBacking && hasWrittenBacking) {
+      // A new Studio score displays a whole-bar chord guide. Preserve explicit page
+      // techniques and edited/pitched notes, but let a style replace that guide.
+      const editedBackingPage = this.isStudioBackingPageEdited(this.nextStep)
+      const defaultBacking = researchBacking && barBacking?.length === 1 && barBacking[0].unpitched &&
+        barBacking[0].beat === this.nextStep * 4 && barBacking[0].duration === 4 &&
+        !barBacking[0].backingTechnique && !editedBackingPage
+      const hasWrittenBacking = barBacking?.length && !defaultBacking
+      const recordedBacking = (researchBacking || this.stylePatternsForSection(section) ||
+        (score.partSettings?.['chord-backing'] && this.backing !== 'whole')) && !hasWrittenBacking
+        ? undefined : backingScore
+      if (editedBackingPage && !hasWrittenBacking) {
+        // An explicit empty page stays silent.
+      } else if (recordedBacking && hasWrittenBacking) {
         if (chordMode !== 'manual') this.scheduleStudioAccompaniment(gridLength === 2 ? recordedBacking.map(note => ({...note, duration:Math.min(note.duration, Math.max(0, gridEnd - note.beat))})) : recordedBacking, gridStart, gridEnd, duration / gridLength, false, beat => chordAt((beat - this.nextStep * 4) * this.beatsPerBar / gridLength).notes)
       } else if (recordedBacking !== undefined) {
         // Sustain the same sounding chord across changes and measure boundaries.
@@ -704,7 +728,7 @@ export class Progression {
             if (end < meter || bar + 1 >= this.barCount()) break
             bar++
             if (this.songMode && this.barSettings[bar]?.skip) break
-            if (recordedBacking.some(note => note.beat < (bar + 1) * 4 && note.beat + note.duration > bar * 4)) break
+            if (this.isStudioBackingPageEdited(bar) || recordedBacking.some(note => note.beat < (bar + 1) * 4 && note.beat + note.duration > bar * 4)) break
             const followingSection = this.songMode ? this.songSectionAt(bar) : section
             if (followingSection !== section && this.stylePatternsForSection(followingSection)) break
             const following = this.sections[followingSection].slots[bar]
@@ -715,6 +739,19 @@ export class Progression {
             playBacking(change.notes, time, length, 1, chordWeights(change.notes, change.chord, barKey), change.chord)
             this.backingSustainUntil = time + length
           }
+        }
+      } else if (researchBacking) {
+        for (const event of researchBacking[researchBar % researchBacking.length]) {
+          const beat = event.beat * researchBeatScale
+          if (beat < startBeat) continue
+          const harmonyBeat = (event.harmonyBeat ?? event.beat) * researchBeatScale
+          const {chord, notes} = chordAt(harmonyBeat)
+          const root = 48 + (rootPitch(chord) + barKey + 12) % 12
+          const pitches = event.power ? [root, root + 7] : event.tone !== undefined
+            ? [notes[event.tone % notes.length]] : event.maxNotes ? notes.slice(-event.maxNotes) : notes
+          const length = Math.min(event.duration * researchBeatScale, nextChange(harmonyBeat) - beat) * 60 / this.bpm
+          playBacking(pitches, this.nextTime + (beat - startBeat) * 60 / this.bpm, length, event.velocity,
+            chordWeights(pitches, chord, barKey), chord)
         }
       } else {
         for (const event of planBackingBar({
@@ -727,7 +764,7 @@ export class Progression {
             chordWeights(event.notes, event.chord, barKey), event.chord)
         }
       }
-      this.scheduleStudioMelody(this.styleForSection(section) ?? this.genre, startBeat, duration)
+      this.scheduleStudioMelody(style, startBeat, duration)
       if (this.melody && this.melodyPattern) {
         for (const change of changes) {
           const end = nextChange(change.beat)
@@ -775,6 +812,19 @@ export class Progression {
           if (pitch || accent || length) drums?.hitAt(sound, time, hit.velocity, length, pitch, accent)
           else drums?.hitAt(sound, time, hit.velocity)
         }
+      } else if (research && !ottoDrumPattern && !this.drumSteps && this.rhythm === researchGenre?.rhythm) {
+        const hits = research.drums[researchBar % research.drums.length]
+        const timedHits = this.drumRate === 1
+          ? hits.map(hit => ({...hit, beat:hit.beat * researchBeatScale}))
+          : drumEventsAtRate(hits.map(hit => ({...hit, beat:hit.beat * researchBeatScale})), this.beatsPerBar,
+            this.nextStep, this.beatsPerBar, this.drumRate)
+        for (const hit of timedHits) {
+          if (hit.beat < startBeat || hit.beat >= this.beatsPerBar) continue
+          const time = this.nextTime + (hit.beat - startBeat) * 60 / this.bpm
+          if (drums) this.queuePadHit(time, {part:'drums', sound:hit.sound, duration:hit.duration})
+          drums?.hitAt(hit.sound, time, hit.velocity, hit.duration, hit.pitch ?? this.drumPitch[hit.sound],
+            this.drumAccents.includes(Math.round(hit.beat * 4)))
+        }
       } else {
         // Synth envelopes require monotonically increasing scheduled times.
         const hits = !ottoDrumPattern && this.drumSteps
@@ -814,6 +864,27 @@ export class Progression {
             bass.playAt(pitch, time,
               Math.min(note.duration, 32 - note.beat) * duration / this.beatsPerBar,
               bassMode === 'otto' && beat % 1 !== 0 ? note.velocity * .76 : note.velocity)
+          })
+        }
+      } else if (research && !ottoBassPattern && bassPattern === researchGenre?.bassPattern) {
+        const events = research.bass[researchBar % research.bass.length]
+        const nextBar = (this.nextStep + 1) % this.barCount(section)
+        const nextSection = this.songMode ? this.songSectionAt(nextBar) : nextBar === 0 ? this.sectionAfter(section) : section
+        const nextRoot = bassHarmonyNotes(this.sections[nextSection].slots[nextBar], this.keyForBar(nextBar, nextSection))[0]
+        for (const event of events) {
+          const beat = event.beat * researchBeatScale
+          if (!bass || beat < startBeat) continue
+          const harmonyBeat = (event.harmonyBeat ?? event.beat) * researchBeatScale
+          const rootNote = event.nextRoot ? nextRoot : chordAt(harmonyBeat).bassNotes[0]
+          const root = 36 + ((rootNote % 12) + 12) % 12
+          const time = this.nextTime + (beat - startBeat) * 60 / this.bpm
+          const length = Math.min(event.duration * researchBeatScale, nextChange(harmonyBeat) - beat)
+          const articulation = bassArticulation(length, event.velocity, this.bassLength, this.bassDynamics)
+          const seconds = Math.min(articulation.duration, length) * 60 / this.bpm
+          this.scheduleBass(time, root, offset => {
+            const pitch = root + event.offset + offset
+            this.queuePadHit(time, {part:'bass', midi:pitch})
+            bass.playAt(pitch, time, seconds, articulation.velocity, event.slide === undefined ? undefined : root + event.slide + offset)
           })
         }
       } else {

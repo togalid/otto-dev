@@ -48,7 +48,6 @@ export function mountScorePad(actions) {
  const next=dock.querySelector('.next')
  let bar=0,beat=0,section=0
  /** @type {{bar:number,beat:number,section:number,original:string}|null} */
- let voicingTarget=null
 
  /** @type {{section:number, bar:number, beat:number, before:(string|null)[][], after:(string|null)[][], detached:number[], backing?:unknown, group?:number}[]} */
  const history=[]

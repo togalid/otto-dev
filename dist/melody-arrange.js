@@ -1,7 +1,9 @@
+import { copyNotePage, createScoreEditHistory, notesInBeatRange, pasteNotePage, replaceBeatRange } from './studio-score-edit.js'
+import { renderTupletNotation } from './studio-score-tuplet.js'
 import { studioPagePresetGroups } from './presets.js'
 import { studioScorePages, studioPageForBar } from './studio-score-pages.js'
-import { desktopApi } from './desktop-platform.js'
-import { rhythmScaleChoices, rhythmPatterns, rhythmPalette, rhythmPaletteChoice, rhythmPaletteButton, isOmittedMelodyPattern, noteIcon, restIcon, rhythmDisplaySegments, rhythmPreviewGlyph, rhythmButtonNotation, tupletWrittenDuration, tupletButtonNotation } from './studio-rhythm.js'
+import { studioLayout } from './desktop-platform.js'
+import { rhythmScaleChoices, rhythmPatterns, rhythmPalette, rhythmPaletteChoice, rhythmPaletteButton, isOmittedMelodyPattern, noteIcon, restIcon, rhythmDisplaySegments, rhythmPreviewGlyph, rhythmButtonNotation, tupletButtonNotation } from './studio-rhythm.js'
 import { encodeScoreMidi } from './score-midi.js'
 import { studioPitchRange, defaultDrumNotes, pageTechniqueSource } from './studio-style.js'
 import * as Vue from './vendor/vue.runtime.esm-browser.prod.js'
@@ -86,7 +88,7 @@ const clefs = [
 ]
 const clefIndex = ref(isBass ? 2 : 0)
 const desktopPages = options.desktopPages
-const drumScore = isDrums && !!desktopPages && (!desktopPages.ranges || !!desktopApi)
+const drumScore = isDrums && !!desktopPages && (!desktopPages.ranges || !!studioLayout)
 if (drumScore) host.classList.add('studio-drum-score-editor')
 const drumDetailOpen = ref(false)
 const totalBars = () => Math.max(desktopPages ? 1 : 4, options.barCount?.() ?? 4)
@@ -123,7 +125,7 @@ bass.setVolume(.45)
 drums.setVolume(.23)
 
 if (options.empty) original.length = 0
-/** @typedef {{beat:number,length:number,midi:number,role?:'R',backingTechnique?:'hold'|'strumUp'|'strumDown'|'arpeggio'|'arpeggioDown',unpitched?:boolean,notationSplit?:number,tuplet?:3|5|6|7|9|11,tupletRest?:number,tupletPitches?:Array<number|null>}} ArrangeNote */
+/** @typedef {import('./studio-score-edit.js').ArrangeNote} ArrangeNote */
 
 /** @param {ArrangeNote} note */
 function validNotationSplit({notationSplit, length}) {
@@ -180,7 +182,7 @@ function previousPitchedNote(beat) {
 
 const selected = ref(-1)
 const tupletSlot = ref(0)
-const showNoteBars = ref(!host.classList.contains('studio-melody-editor') || (!desktopApi && !!options.part))
+const showNoteBars = ref(!host.classList.contains('studio-melody-editor') || (!studioLayout && !!options.part))
 const selection = ref(/** @type {number[]} */ ([]))
 const selectionBox = ref(/** @type {{left:number,top:number,right:number,bottom:number}|null} */ (null))
 /** @type {{pointer:number,x:number,y:number}|null} */
@@ -397,9 +399,8 @@ function stopPlaybackPosition() {
   scheduledBars.length = 0
   position.value = -Infinity
 }
-/** @typedef {{notes:ArrangeNote[],cursor:number|null,selected:number,selection:number[],tupletSlot:number,page:number,swingStep:number,bassTechniques:Record<number,string>,backingPageInheritance?:{detached:number[]}}} EditSnapshot */
-const history = ref(/** @type {EditSnapshot[]} */ ([]))
-const redoHistory = /** @type {EditSnapshot[]} */ ([])
+/** @typedef {import('./studio-score-edit.js').EditSnapshot} EditSnapshot */
+const history = createScoreEditHistory(captureEdit, restoreEdit)
 
 function exportMidi() {
   const bytes = encodeScoreMidi(notes.value.flatMap(soundingEvents).map(note => ({...note, midi:soundingMidi(note)})), bpm.value, -pickupStart)
@@ -427,9 +428,7 @@ function captureEdit() {
 
 /** @param {Pick<EditSnapshot, 'cursor'|'selected'|'selection'|'tupletSlot'>} [priorSelection] */
 function remember(priorSelection) {
-  history.value.push({...captureEdit(), ...priorSelection})
-  if (history.value.length > 100) history.value.shift()
-  redoHistory.length = 0
+  history.remember(priorSelection)
 }
 
 /** @param {EditSnapshot} snapshot */
@@ -451,10 +450,7 @@ function restoreEdit(snapshot) {
 
 function undo() {
   if (drag?.backingMove) clearDrag()
-  const previous = history.value.pop()
-  if (!previous) return
-  redoHistory.push(captureEdit())
-  restoreEdit(previous)
+  if (!history.undo()) return
   if (options.sharedBackingPage?.() !== undefined) {
     void nextTick(() => {
       const score = document.querySelector('#detail-melody .arrange-score')
@@ -545,29 +541,10 @@ function techniquePageNotes(source, page) {
   return notesInBeatRange(source, start, start + beatsPerTechniquePage)
 }
 
-/** @param {ArrangeNote[]} source @param {number} start @param {number} end */
-function notesInBeatRange(source, start, end) {
-  return source.flatMap(note => {
-    const beat = Math.max(start, note.beat)
-    const length = Math.min(end, note.beat + note.length) - beat
-    return length > 0 ? [{...note, beat, length}] : []
-  })
-}
-
 /** @param {typeof notes.value} source @param {number} page @param {typeof notes.value} replacement */
 function replaceTechniquePage(source, page, replacement) {
   const start = page * beatsPerTechniquePage
   return replaceBeatRange(source, start, start + beatsPerTechniquePage, replacement)
-}
-
-/** @param {ArrangeNote[]} source @param {number} start @param {number} end @param {ArrangeNote[]} replacement */
-function replaceBeatRange(source, start, end, replacement) {
-  const retained = source.flatMap(note => {
-    const noteEnd = note.beat + note.length
-    if (noteEnd <= start || note.beat >= end) return [note]
-    return [note.beat < start ? {...note, length:start - note.beat} : null, noteEnd > end ? {...note, beat:end, length:noteEnd - end} : null].filter(note => note !== null)
-  })
-  return [...retained, ...replacement].sort((a,b) => a.beat - b.beat)
 }
 
 /** @type {typeof notes.value} */
@@ -806,23 +783,15 @@ function scoreTechniquePicker({pages, index}) {
 
 function copyPage() {
   const [start, end] = pageBounds()
-  copiedPage.value = {
-    length:end - start,
-    notes:notesInBeatRange(notes.value, start, end).map(note => ({...note, beat:note.beat - start})),
-  }
+  copiedPage.value = copyNotePage(notes.value, start, end)
 }
 
 function pastePage() {
   const page = copiedPage.value
   if (!page) return
   const [start, end] = pageBounds()
-  const targetEnd = Math.min(end, start + page.length)
-  const pasted = page.notes.flatMap(note => {
-    const beat = start + note.beat
-    return beat < targetEnd ? [{...note, beat, length:Math.min(note.length, targetEnd - beat)}] : []
-  })
   remember()
-  notes.value = replaceBeatRange(notes.value, start, targetEnd, pasted)
+  notes.value = pasteNotePage(notes.value, start, end, page)
   selectNote(-1)
 }
 
@@ -864,10 +833,7 @@ function clearPage() {
 }
 
 function redo() {
-  const next = redoHistory.pop()
-  if (!next) return
-  history.value.push(captureEdit())
-  restoreEdit(next)
+  history.redo()
 }
 
 /** @param {Event} event */
@@ -1787,7 +1753,7 @@ function drumScoreNavigation() {
     h('div', {class:'arrange-rhythm-toolbar studio-drum-page-actions'}, [
       h('button', {type:'button', class:'melody-deep-toggle', disabled:!notes.value.some(note => note.beat >= start && note.beat < end), onClick:clearPage}, 'シートを消す'),
       renderClearAllNotes(),
-      h('button', {type:'button', class:'melody-deep-toggle', disabled:history.value.length === 0, onClick:undo}, undoLabel()),
+      h('button', {type:'button', class:'melody-deep-toggle', disabled:history.length === 0, onClick:undo}, undoLabel()),
     ]),
     h('section', {id:'studio-drum-step-editor', class:'tutorial-navigation arrange-drum-navigation',
       hidden:!drumDetailOpen.value, 'aria-label':'ドラムのステップシーケンサー'},
@@ -1822,7 +1788,7 @@ function drumNavigation() {
     ]),
     h('div', {class:'arrange-drum-edit-actions'}, [
       h('button', {type:'button', 'aria-label':'0小節目を編集', 'aria-pressed':drumBar.value < 0, onClick:()=>selectDrumBar(-1)}, '0小節目'),
-      h('button', {type:'button', class:'arrange-drum-undo', disabled:history.value.length === 0, onClick:undo}, undoLabel()),
+      h('button', {type:'button', class:'arrange-drum-undo', disabled:history.length === 0, onClick:undo}, undoLabel()),
     ]),
     ...drumGrid(drumBar.value < 0 ? -1 : bar),
   ])
@@ -1895,40 +1861,6 @@ function insertRhythm(insertionStart, durations, phraseLength, selectedNote, tup
   }
   if (tieNext && (durations.at(-1) ?? 0) > 0) pendingRhythmTie.value = stepCursor.value
   swingStep.value = 0
-}
-
-/** @param {number} length @param {3|5|6|7|9|11} count @param {number} midi @param {number} clefOffset @param {number} [rest] @param {Array<number|null>} [pitches] @param {number} [active] @param {boolean} [unpitched] @param {ReturnType<typeof scoreBeamLayout>} [sharedBeam] */
-function tupletNotation(length, count, midi, clefOffset, rest = -1, pitches, active = -1, unpitched = false, sharedBeam) {
-  const nominal = tupletWrittenDuration(length,count)
-  const headScale = count >= 11 ? .55 : count >= 9 ? .62 : count >= 6 ? .72 : 1
-  /** @type {Array<[number, number]>} */
-  const beams = []
-  const offsets = Array.from({length:count}, (_, i) => (scoreStaffStep(midi) - scoreStaffStep(pitches?.[i] ?? midi)) * 3)
-  const topOffset = Math.min(...offsets)
-  if (nominal < 1) {
-    for (let start = 0; start < count;) {
-      if (start === rest) { start++; continue }
-      /** @type {number} */
-      let end = start + 1
-      while (end < count && end !== rest) end++
-      if (end - start > 1) beams.push([start, end - 1])
-      start = end
-    }
-  }
-  return [
-    ...Array.from({length:count}, (_, index) => {
-      const pitch = pitches?.[index] ?? midi
-      const offset = offsets[index]
-      const beamed = !!sharedBeam || beams.some(([start,end]) => index >= start && index <= end)
-      return h('span', {
-        class:['arrange-tuplet-symbol', {'arrange-tuplet-slot-active':index === active}],
-        style:{left:`${index * 100 / count}%`, marginTop:`calc(${offset}px * var(--tutorial-staff-scale))`, width:`${100 / count}%`},
-      }, [index === rest ? h('span', {class:'arrange-tuplet-rest'}, [restIcon(nominal)]) : tutorialPitchSymbol({midi:pitch, duration:nominal, beam:beamed, headScale, slash:isBacking && unpitched, unpitched:!isBacking && (pitches ? pitches[index] === null : unpitched), stemLength:sharedBeam?.stemLengths[index] ?? (beamed ? 17 + offset - topOffset : undefined), stemDown:sharedBeam?.down ?? false, ledgerOffsets:scoreLedgerOffsets(pitch, clefOffset)})])
-    }),
-    ...(sharedBeam ? [] : beams).map(([start,end]) => h('span', {class:['arrange-tuplet-beam', {'arrange-tuplet-beam-double':nominal < .5, 'arrange-tuplet-beam-triple':nominal < .25}], style:{marginTop:`calc(${topOffset}px * var(--tutorial-staff-scale))`,marginLeft:`${start * 100 / count}%`,width:`${(end - start) * 100 / count}%`}})),
-    (nominal >= 1 || rest >= 0) ? h('span', {class:'arrange-tuplet-bracket', style:{marginTop:`calc(${topOffset}px * var(--tutorial-staff-scale))`,width:`${(count - 1) * 100 / count}%`}}) : null,
-    h('span', {class:'arrange-tuplet-number', style:{marginTop:`calc(${topOffset}px * var(--tutorial-staff-scale))`,left:`${(count - 1) * 50 / count}%`}}, String(count)),
-  ]
 }
 
 /** @param {ArrangeNote} note */
@@ -2355,7 +2287,7 @@ function renderStaff(referenceBar) {
         if (sharedPreview.tuplet && sharedPreview.start >= start && end <= start + laneBeats) {
           return [h('span', {class:'arrange-rhythm-preview arrange-tuplet-preview studio-backing-preview', 'aria-hidden':'true',
             style:{left:`${(sharedPreview.start - start) * percent}%`, width:`${(end - sharedPreview.start) * percent}%`, top:noteTop(71)}},
-          tupletNotation(end - sharedPreview.start, sharedPreview.tuplet, 71, clef.stepOffset, sharedPreview.rest, undefined, undefined, true))]
+          renderTupletNotation(isBacking, end - sharedPreview.start, sharedPreview.tuplet, 71, clef.stepOffset, sharedPreview.rest, undefined, undefined, true))]
         }
         let current = sharedPreview.start
         const segments = rhythmDisplaySegments(sharedPreview.durations)
@@ -2410,7 +2342,7 @@ function renderStaff(referenceBar) {
         if (previewTuplet.value && previewStart >= start && end <= start + laneBeats) {
           return [h('span', {class:'arrange-rhythm-preview arrange-tuplet-preview', 'aria-hidden':'true',
             style:{left:`${(previewStart - start) * percent}%`, width:`${(end - previewStart) * percent}%`, top:noteTop(previewMidi)}},
-          tupletNotation(end - previewStart, previewTuplet.value, previewMidi, clef.stepOffset, previewTupletRest.value))]
+          renderTupletNotation(isBacking, end - previewStart, previewTuplet.value, previewMidi, clef.stepOffset, previewTupletRest.value))]
         }
         const pattern = previewSegments.map(segment => segment.duration)
         return pattern.flatMap((duration, index) => {
@@ -2580,9 +2512,9 @@ function renderStaff(referenceBar) {
             ...dragEvents(index, null),
           }, [
             scoreAccidental(sign),
-            previewGroup ? h('span', {class:'arrange-placed-ledgers'}, [tutorialPitchSymbol({midi:staffMidi(index), duration:segmentEnd - segmentStart, ledgerOffsets:scoreLedgerOffsets(staffMidi(index), clef.stepOffset)})]) : notes.value[index].tuplet ? h('span', {class:'arrange-tuplet-content', style:sharedTupletBeam ? {right:0} : undefined,'aria-hidden':'true'}, tupletNotation(segmentEnd - segmentStart, notes.value[index].tuplet, staffMidi(index), clef.stepOffset, notes.value[index].tupletRest, tupletDisplayPitches(notes.value[index]), selected.value === index ? tupletSlot.value : -1, unpitched, sharedTupletBeam)) : isDrums ? h('span', {class:['arrange-drum-symbol', {'arrange-drum-cymbal':[2,3,5,7].includes(midi)}], 'aria-hidden':'true'}, [h('span', {class:'arrange-drum-head'}), h('span', {class:'arrange-drum-stem'}), segmentEnd - segmentStart <= .5 ? h('span', {class:'arrange-drum-flag'}) : null, segmentEnd - segmentStart <= .25 ? h('span', {class:'arrange-drum-flag arrange-drum-flag-second'}) : null]) : tutorialPitchSymbol({midi:staffMidi(index), duration:segmentEnd - segmentStart, beam:!!group, stemDown:isBacking && unpitched ? false : stemDown, slash:isBacking && unpitched, unpitched:!isBacking && unpitched, stemLength:beamLayout && group ? beamLayout.stemLengths[group.indexOf(beamIndex)] : undefined, ledgerOffsets:scoreLedgerOffsets(staffMidi(index), clef.stepOffset)}),
+            previewGroup ? h('span', {class:'arrange-placed-ledgers'}, [tutorialPitchSymbol({midi:staffMidi(index), duration:segmentEnd - segmentStart, ledgerOffsets:scoreLedgerOffsets(staffMidi(index), clef.stepOffset)})]) : notes.value[index].tuplet ? h('span', {class:'arrange-tuplet-content', style:sharedTupletBeam ? {right:0} : undefined,'aria-hidden':'true'}, renderTupletNotation(isBacking, segmentEnd - segmentStart, notes.value[index].tuplet, staffMidi(index), clef.stepOffset, notes.value[index].tupletRest, tupletDisplayPitches(notes.value[index]), selected.value === index ? tupletSlot.value : -1, unpitched, sharedTupletBeam)) : isDrums ? h('span', {class:['arrange-drum-symbol', {'arrange-drum-cymbal':[2,3,5,7].includes(midi)}], 'aria-hidden':'true'}, [h('span', {class:'arrange-drum-head'}), h('span', {class:'arrange-drum-stem'}), segmentEnd - segmentStart <= .5 ? h('span', {class:'arrange-drum-flag'}) : null, segmentEnd - segmentStart <= .25 ? h('span', {class:'arrange-drum-flag arrange-drum-flag-second'}) : null]) : tutorialPitchSymbol({midi:staffMidi(index), duration:segmentEnd - segmentStart, beam:!!group, stemDown:isBacking && unpitched ? false : stemDown, slash:isBacking && unpitched, unpitched:!isBacking && unpitched, stemLength:beamLayout && group ? beamLayout.stemLengths[group.indexOf(beamIndex)] : undefined, ledgerOffsets:scoreLedgerOffsets(staffMidi(index), clef.stepOffset)}),
             isBacking && notes.value[index].backingTechnique ? h('span', {class:'arrange-note-role', 'aria-hidden':'true'}, ({hold:'白玉',strumUp:'↑',strumDown:'↓',arpeggio:'分散↑',arpeggioDown:'分散↓'})[notes.value[index].backingTechnique]) : null,
-            (desktopApi || !host.classList.contains('studio-melody-editor')) && (!desktopPages || showStudioDegrees.value) && !isAccompaniment && (isBass || !unpitched) && bassDegree(beat, midi) ? h('span', {class:'arrange-note-role', 'aria-hidden':'true'}, bassDegree(beat, midi)) : null,
+            (studioLayout || !host.classList.contains('studio-melody-editor')) && (!desktopPages || showStudioDegrees.value) && !isAccompaniment && (isBass || !unpitched) && bassDegree(beat, midi) ? h('span', {class:'arrange-note-role', 'aria-hidden':'true'}, bassDegree(beat, midi)) : null,
             unpitched ? null : h('span', {class:'tutorial-note-label'}, noteName(midi).replace(/\d+$/, '')),
           ], {beat:segmentStart - start, duration:segmentEnd - segmentStart, laneBeats, top}))
           segmentStart = segmentEnd
@@ -2753,7 +2685,7 @@ const app = createApp({ render: () => [
       h('div', {class:'studio-backing-palette-tools'}, [
         h('button', {type:'button', class:'melody-deep-toggle', disabled:!backingConnectTarget(), 'aria-keyshortcuts':'X', title:'次のブロックにつなぐ (X)', onClick:connectBackingBlocks}, '→繋'),
         h('button', {type:'button', class:'melody-deep-toggle', disabled:selected.value < 0, onClick:deleteSelectedNote}, '音を消す'),
-        h('button', {type:'button', class:'melody-deep-toggle', disabled:history.value.length === 0, onClick:undo}, 'やり直し'),
+        h('button', {type:'button', class:'melody-deep-toggle', disabled:history.length === 0, onClick:undo}, 'やり直し'),
       ]),
       palette,
     ]) : palette,
@@ -2803,7 +2735,7 @@ const app = createApp({ render: () => [
                   notes.value[selected.value]?.beat + notes.value[selected.value]?.length > (Math.floor(notes.value[selected.value]?.beat / 4) + 1) * 4)),
               onClick:untieSelectedNote}, 'タイを解除') : null,
             options.rhythmPalette ? null : rhythmChoices(),
-            isBacking || (studioMelody && desktopApi) ? null : h('button', {type:'button', class:'arrange-clear-page', 'aria-label':desktopPages?.ranges ? '表示中のシートのノートを消す' : '表示中のページのノートを消す', disabled:!notes.value.some(note => { const [start, end] = pageBounds(); return note.beat < end && note.beat + note.length > start }), onClick:clearPage}, 'シートを消す'),
+            isBacking || (studioMelody && studioLayout) ? null : h('button', {type:'button', class:'arrange-clear-page', 'aria-label':desktopPages?.ranges ? '表示中のシートのノートを消す' : '表示中のページのノートを消す', disabled:!notes.value.some(note => { const [start, end] = pageBounds(); return note.beat < end && note.beat + note.length > start }), onClick:clearPage}, 'シートを消す'),
             desktopPages?.ranges ? renderClearAllNotes() : null,
             !options.part && options.desktopPages ? h('button', {type:'button', class:'arrange-page-action', onClick:copyPage}, 'シートコピー') : null,
             !options.part && options.desktopPages ? h('button', {type:'button', class:'arrange-page-action', disabled:!copiedPage.value || pageBounds()[1] <= pageBounds()[0], onClick:pastePage}, 'ペースト') : null,
@@ -2857,14 +2789,14 @@ const app = createApp({ render: () => [
       ]))),
     ]),
     isDrums || options.hideKeyboardControls ? null : h('button', {type:'button', class:'arrange-bar-toggle', 'aria-pressed':showNoteBars.value, onClick:()=>{ showNoteBars.value = !showNoteBars.value }}, 'バー'),
-    desktopApi && desktopPages && !isAccompaniment ? h('button', {type:'button', class:'arrange-bar-toggle', 'aria-pressed':showStudioDegrees.value,
+    studioLayout && desktopPages && !isAccompaniment ? h('button', {type:'button', class:'arrange-bar-toggle', 'aria-pressed':showStudioDegrees.value,
       onClick:()=>{ showStudioDegrees.value = !showStudioDegrees.value }}, '度数') : null,
-    isDrums || (studioMelody && desktopApi) ? null : h('div', {class:'part-mix arrange-record'}, [
+    isDrums || (studioMelody && studioLayout) ? null : h('div', {class:'part-mix arrange-record'}, [
       h('button', {type:'button', class:'mix-button', 'aria-label':partLabel + '入力', title:partLabel + '入力 (R)', 'aria-keyshortcuts':'R', 'aria-pressed':inputEnabled.value, onClick:()=>{ inputEnabled.value = !inputEnabled.value }}, [
         h('span', {'aria-hidden':'true'}, '●'), ' Rec',
       ]),
     ]),
-    isDrums ? null : h('button', {type:'button', class:'arrange-undo', 'aria-keyshortcuts':'Meta+Z', disabled:history.value.length === 0, onClick:undo}, undoLabel()),
+    isDrums ? null : h('button', {type:'button', class:'arrange-undo', 'aria-keyshortcuts':'Meta+Z', disabled:history.length === 0, onClick:undo}, undoLabel()),
   ]),
   isBass ? h('div', {class:'arrange-bass-pads', role:'group', 'aria-label':'ベースの音を選ぶ'}, (() => {
     const beat = notes.value[selected.value]?.beat ?? stepCursor.value ?? playbackStart.value
@@ -2912,8 +2844,7 @@ const handleKey = (/** @type {KeyboardEvent} */ event) => {
     const editable = target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [contenteditable]'))
     const activePart = !workspace || (workspace.getAttribute('data-mixer-part') ?? 'melody') === (options.part ?? 'melody')
     const staffVisible = !host.hidden && !!host.getClientRects().length
-    const rollVisible = studioMelody && !!host.parentElement?.querySelector('.studio-piano-roll:not([hidden])')?.getClientRects().length
-    if (!editable && activePart && (staffVisible || rollVisible) && !host.closest('[data-studio-chord-preview]') &&
+    if (!editable && activePart && staffVisible && !host.closest('[data-studio-chord-preview]') &&
         !workspace?.hasAttribute('data-studio-tone')) {
       event.preventDefault()
       event.stopImmediatePropagation()
@@ -3165,35 +3096,30 @@ return {
       })
     })
     selectNote(-1)
-    return {historyLength:history.value.length, notes:JSON.stringify(notes.value)}
+    return {historyLength:history.length, notes:JSON.stringify(notes.value)}
   },
   /** @param {number} start @param {number} end */
   exportPage(start, end) {
-    return {length:end - start, notes:notesInBeatRange(notes.value, start, end).map(note => ({...note, beat:note.beat - start}))}
+    return copyNotePage(notes.value, start, end)
   },
   /** @param {number} start @param {number} end @param {{length:number,notes:ArrangeNote[]}} page */
   pastePage(start, end, page) {
-    const targetEnd = Math.min(end, start + page.length)
-    const pasted = page.notes.flatMap(note => {
-      const beat = start + note.beat
-      return beat < targetEnd ? [{...note, beat, length:Math.min(note.length, targetEnd - beat)}] : []
-    })
     remember()
     if (backingPageInheritance.value && start > 0 && !backingPageInheritance.value.detached.includes(start / 4)) {
       backingPageInheritance.value.detached.push(start / 4)
     }
-    notes.value = replaceBeatRange(notes.value, start, targetEnd, pasted)
+    notes.value = pasteNotePage(notes.value, start, end, page)
     selectNote(-1)
     syncTechniquePages()
-    return {historyLength:history.value.length, notes:JSON.stringify(notes.value)}
+    return {historyLength:history.length, notes:JSON.stringify(notes.value)}
   },
   /** @param {{historyLength:number,notes:string}} token */
   canUndoPage(token) {
-    return history.value.length === token.historyLength && JSON.stringify(notes.value) === token.notes
+    return history.length === token.historyLength && JSON.stringify(notes.value) === token.notes
   },
   /** @param {{historyLength:number,notes:string}} token */
   undoPageIfUnchanged(token) {
-    if (history.value.length !== token.historyLength || JSON.stringify(notes.value) !== token.notes) return false
+    if (history.length !== token.historyLength || JSON.stringify(notes.value) !== token.notes) return false
     undo()
     return true
   },
@@ -3238,13 +3164,12 @@ return {
     notes.value = saved.map(note => ({beat:note.beat, length:note.duration, midi:note.midi,
       ...(options.rhythmPalette && note.tuplet ? {tuplet:note.tuplet, ...(note.tupletRest !== undefined ? {tupletRest:note.tupletRest} : {}), ...(note.tupletPitches ? {tupletPitches:[...note.tupletPitches]} : {})} : {}), ...(isBass && note.role === 'R' ? {role:note.role} : {}), ...(isBacking && note.backingTechnique ? {backingTechnique:note.backingTechnique} : {}), ...(options.rhythmPalette && note.unpitched ? {unpitched:true} : {}), ...(options.rhythmPalette && note.notationSplit !== undefined ? {notationSplit:note.notationSplit} : {})}))
     swingStep.value = 0
-    history.value = []
+    history.clear()
     backingPageInheritance.value = undefined
     pageTechniques.value = isBacking && !saved.length
       ? Object.fromEntries(Array.from({length:Math.max(0, Math.ceil(totalBars() / 4) - 1)}, (_, index) => [index + 1, 'previous']))
       : {}
     syncTechniquePages()
-    redoHistory.length = 0
     selectNote(-1)
     stepCursor.value = 0
     playbackStart.value = 0
@@ -3299,8 +3224,7 @@ return {
         ...(note.tupletPitches ? {tupletPitches:note.tupletPitches.map(pitch=>pitch === null ? null : pitch+delta)} : {}),
       }
     })
-    history.value = []
-    redoHistory.length = 0
+    history.clear()
     return true
   },
   getPlaybackNotes() {
@@ -3313,46 +3237,8 @@ return {
     })
     return isAccompaniment ? result.sort((a,b) => a.beat - b.beat) : result
   },
-  /** @param {number|undefined} index @param {{beat:number,length:number,midi:number}|null} edit */
-  editPianoRollNote(index, edit) {
-    const note = index === undefined ? undefined : notes.value[index]
-    if (!edit && !note) return
-    if (edit && (edit.midi < minMidi || edit.midi > maxMidi || edit.beat < -4 ||
-      edit.length <= 0 || edit.beat + edit.length > totalBeats())) return
-    if (index !== undefined) selectNote(index)
-    remember()
-    if (!edit && index !== undefined) notes.value.splice(index, 1)
-    else if (edit && note) {
-      if (note.midi !== edit.midi) setFixedPitch(note, edit.midi)
-      note.beat = edit.beat
-      note.length = edit.length
-    } else if (edit) notes.value.push(edit)
-    notes.value.sort((a, b) => a.beat - b.beat)
-    selectNote(-1)
-  },
   clearPage,
   canClearPage,
-  undoPianoRollEdit(redoEdit = false) {
-    if (redoEdit) redo()
-    else undo()
-  },
-  /** @param {number} index @param {'z'|'x'} key */
-  editSelectedRollNote(index, key) {
-    if (!notes.value[index]) return
-    selectNote(index)
-    stepCursor.value = null
-    if (key === 'z') useDuration(notes.value[index].length, true)
-    else extendSelectedOrPrevious()
-  },
-  selectedNoteIndex() { return selected.value },
-  /** @param {number} index */
-  previousNotePitch(index) {
-    const note = notes.value[index]
-    const previous = note && previousPitchedNote(note.beat)
-    return previous ? soundingMidi(previous) : undefined
-  },
-  pitchRange() { return {min:minMidi, max:maxMidi} },
-  playbackPosition() { return position.value },
   getNotes(expandTuplets = false) {
     const result = (expandTuplets ? notes.value.flatMap(soundingEvents) : notes.value).map(note => ({beat:note.beat, duration:note.length, midi:soundingMidi(note), velocity:.8, ...(note.role ? {role:note.role} : {}), ...(note.backingTechnique ? {backingTechnique:note.backingTechnique} : {}), ...(note.unpitched ? {unpitched:true} : {}), ...(!expandTuplets && note.notationSplit !== undefined && note.notationSplit < note.length ? {notationSplit:note.notationSplit} : {}), ...(note.tuplet ? {tuplet:note.tuplet, ...(note.tupletRest !== undefined ? {tupletRest:note.tupletRest} : {}), ...(!expandTuplets && note.tupletPitches ? {tupletPitches:[...note.tupletPitches]} : {})} : {})}))
     return isAccompaniment ? result.sort((a,b) => a.beat - b.beat) : result

@@ -2345,3 +2345,17 @@ main { padding-top: 8px; }
 
 .chord-settings .key-control { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .chord-settings .key-control #key { min-width: 64px; }
+
+#studio-startup:not([hidden]) {
+  display:grid;
+  justify-items:start;
+  gap:12px;
+  max-inline-size:28rem;
+  margin:clamp(24px, 8vh, 88px) auto;
+  inline-size:calc(100% - 32px);
+  box-sizing:border-box;
+}
+
+#studio-startup :is(h1, p, .appearance-open) { margin:0; }
+
+#studio-startup[hidden] { display:none; }

@@ -10,7 +10,8 @@
     "build:pages": "node scripts/build-pages.mjs",
     "build:web": "node scripts/build-web.mjs",
     "test": "node --test tests/*.test.mjs",
-    "typecheck": "../node_modules/.bin/tsc -p jsconfig.json",
+    "typecheck": "tsc -p jsconfig.json",
+    "style:research": "node scripts/sync-studio-research-styles.mjs && node scripts/sync-genre-index.mjs",
     "style:default": "node scripts/set-style-default.mjs",
     "melody:preset": "node scripts/set-melody-preset.mjs",
     "drum:kits": "node scripts/sync-drum-kits.mjs"
@@ -19,6 +20,9 @@
     "tone": "15.1.22"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.4"
+    "@tauri-apps/cli": "^2.12.4",
+    "@vue/runtime-dom": "3.5.41",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3"
   }
 }

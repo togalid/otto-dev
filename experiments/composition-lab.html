@@ -10,36 +10,9 @@
   <link rel="stylesheet" href="./composition-lab.css?layout=2">
   <link rel="stylesheet" href="./rhythm-palette.css?tray=3">
 
-  <link rel="stylesheet" href="./lab-rack.css?meters=1">
-  <script type="importmap">
-    {
-      "imports": {
-        "../dist/rhythm.js": "../dist/rhythm.js?percussion=2",
-        "../dist/groove.js": "../dist/groove.js?bassFilter=3",
-        "../dist/tone-engine.js": "../dist/tone-engine.js?percussion=3",
-        "./vocal-j-rnb-chorus.js": "./vocal-j-rnb-chorus.js?arrangement=6",
-        "./research-study.js": "./research-study.js?percussion=2",
-        "./lab-sampled-voices.js": "./lab-sampled-voices.js?guitar=7",
-        "./lab-chord-symbol.js": "./lab-chord-symbol.js?slash=1",
-        "./nineties-studies.js": "./nineties-studies.js?score=13",
-        "./salamander-preview.js": "./salamander-preview.js?mix=2",
-        "./lab-band-parts.js": "./lab-band-parts.js?parts=4",
-        "./rnb-pop-genres.js": "./rnb-pop-genres.js?sample=2",
-        "./neo-shibuya.js": "./neo-shibuya.js?score=7",
-        "./research-styles.js": "./research-styles.js?references=9",
-        "./lab-chorus.js": "./lab-chorus.js?voices=8",
-        "./lab-bass-tone.js": "./lab-bass-tone.js?layers=18",
-        "./media-genres.js": "./media-genres.js?references=3",
-        "./scene-genres.js": "./scene-genres.js?references=5",
-        "./dance-genres.js": "./dance-genres.js?bassFilter=3",
-        "../dist/audio.js": "../dist/audio.js?labVoices=2",
-        "../dist/timbres.js": "../dist/timbres.js?labVoices=1",
-        "./lab-style-sample.js": "./lab-style-sample.js?score=11",
-        "./motif-tray.js": "./motif-tray.js?tray=2"
-      }
-    }
-  </script>
-  <script type="module" src="./composition-lab.js?style=30"></script>
+  <link rel="stylesheet" href="./lab-rack.css?power=2">
+  <script src="./research-import-map.js"></script>
+  <script type="module" src="./composition-lab.js?style=33"></script>
 </head>
 <body data-app-mode="free">
   <main class="catalog">
@@ -48,8 +21,10 @@
       <nav class="catalog-row" aria-label="Ottoのナビゲーション">
         <a href="./otto-home.html">トップ</a>
         <a id="library-link" href="./genre-research.html">ジャンル研究</a>
+        <button type="button" id="lab-open-studio" class="melody-deep-toggle">作曲スタジオに引き継ぐ</button>
       </nav>
     </header>
+    <div id="lab-studio-status" role="status"></div>
     <section id="idea-d" class="catalog-card lab-workspace" aria-label="作曲の実験室"></section>
   </main>
 </body>

@@ -207,7 +207,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
         response.push(...developingSolo(pitches,from,phraseBeats()-from,turnIndex))
       }
     }
-    const styled=response.filter((note,index)=>personality!=='gentle'||index%3!==2).map((note,index)=>({...note,
+    const styled=response.filter((_,index)=>personality!=='gentle'||index%3!==2).map((note,index)=>({...note,
       duration:note.duration,
       level:personality==='gentle'?.65:personality==='classical'?(index%4===0?.9:.7):note.level,
       at:personality==='jazz'&&index%2===1?Math.round((note.at+.25)*4)/4:note.at,
@@ -505,7 +505,7 @@ export function mountBuddy(source, mountView = mountBuddyView) {
     else if (labMode.value) value = 'all-pc'
     if (!Object.hasOwn(modeLines,value)) throw new RangeError('Unknown session mode')
     if (mode === value) return
-    held.forEach((note, step) => release(step))
+    held.forEach((_, step) => release(step))
     partner.silence()
     mode = value
     firstEcho = false

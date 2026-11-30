@@ -59,6 +59,7 @@ export async function captureStudioMidi(source,part,volume=1) {
   player.studioMelody = () => source.studioMelody()
   player.studioBass = () => source.studioBass()
   player.studioBacking = () => source.studioBacking()
+  player.isStudioBackingPageEdited = bar => source.isStudioBackingPageEdited(bar)
   player.studioDrums = () => source.studioDrums()
   player.ornaments = source.ornaments.map(({id,pattern})=>({id,pattern,voice:{
     ready:async()=>{},silence(){},schedule(event,time,length){

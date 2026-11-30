@@ -2,7 +2,7 @@ import { ottoLiveArrangement } from './otto-live.js'
 import { barMeters, maxChordBeats } from './progression.js'
 import { decodeStudioAccompaniment } from './studio-style.js'
 import { chordConfig } from './music.js'
-import { genres } from './groove.js'
+import { studioGenres as genres } from './studio-genres.js'
 
 // Updated by npm run style:default.
 /** @type {Record<string, string>} */

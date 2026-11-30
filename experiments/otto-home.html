@@ -7,7 +7,7 @@
   <title>Otto — 音であそぼう</title>
   <link rel="stylesheet" href="../dist/style.css">
   <link rel="stylesheet" href="../dist/skins.css">
-  <link rel="stylesheet" href="./otto-home.css?layout=2">
+  <link rel="stylesheet" href="./otto-home.css?layout=3">
   <script type="module" src="../dist/skins.js"></script>
   <script type="module" src="./otto-home.js"></script>
   <script type="module" src="./home-midi.js"></script>
@@ -15,6 +15,7 @@
 <body data-app-mode="menu">
   <main id="mode-menu" class="mode-screen" aria-labelledby="mode-menu-title">
     <div class="mode-home-actions">
+      <a class="appearance-open home-studio-link" href="../dist/index.html?studio=1">作曲スタジオを開く</a>
       <button id="mode-appearance" type="button" aria-haspopup="dialog" aria-controls="appearance-dialog">外観</button>
     </div>
     <div class="home-stage">
@@ -26,7 +27,7 @@
       <p class="home-invite">きいて、まねして、夢中になろう。</p>
     </div>
     <div id="mode-selection"></div>
-    <noscript><nav><a href="../dist/tutorial-web.html">チュートリアル</a> · <a href="./genre-research.html">ジャンル研究</a> · <a href="./composition-lab.html">実験室</a></nav></noscript>
+    <noscript><nav><a href="../dist/tutorial-web.html">チュートリアル</a> · <a href="./genre-research.html">ジャンル研究</a> · <a href="./composition-lab.html">実験室</a> · <a href="../dist/index.html?studio=1">作曲スタジオ</a></nav></noscript>
     <div class="home-credits"><a class="settings-credits" href="https://github.com/togalid/otto">Otto © 2026 そそろ</a></div>
   </main>
   <dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title" aria-describedby="appearance-description"></dialog>

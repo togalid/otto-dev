@@ -274,7 +274,7 @@ export function mountQuickMixer({
           fieldsRevision.value++
         },
         (index) => playAccompanimentPad(part, index),
-        syncBackingPad,
+        undefined,
         modeHost,
       )
       quickPlay.append(view.element)
@@ -465,7 +465,7 @@ export function mountQuickMixer({
         }),
       ]) : null
       const bassTonePanel = h('section',{id:'bass-tone-settings',hidden:!bassToneOpen.value,style:'grid-column:1 / -1'},electricPanel ? [electricPanel] : [h('div',{class:'tone-editor synth-editor'},[
-        h('fieldset',{class:'synth-osc'},[h('legend','OSC'),h('div',{class:'synth-osc-bank'},[bass.oscillators[0]].map((osc,index)=>{
+        h('fieldset',{class:'synth-osc'},[h('legend','OSC'),h('div',{class:'synth-osc-bank'},[bass.oscillators[0]].map(osc=>{
           if (!waveIds.includes(osc.waveform) || osc.waveform === 'off') osc.waveform = 'sawtooth'
           const waveIndex=waveIds.indexOf(osc.waveform)
           const indicator=h('svg',{class:'synth-wave-icon',viewBox:'0 0 40 20',role:'img','aria-label':waveforms[waveIndex]},[h('path',{d:['','M3 10 C8 -1 12 -1 17 10 S26 21 31 10 S35 1 37 3','M3 17 L11 3 L19 17 L27 3 L35 17','M3 17 L15 3 L15 17 L27 3 L27 17 L37 5','M3 16 V4 H12 V16 H22 V4 H32 V16 H37'][waveIndex],fill:'none',stroke:'currentColor','stroke-width':2.8,'stroke-linecap':'round','stroke-linejoin':'round'})])

@@ -14,7 +14,7 @@ export const webRoutes = new Map([
   ['/index.html', ['tutorial-web.html', 'text/html']],
   ['/tutorial-web.js', ['tutorial-web.js', 'text/javascript']],
   ...tutorialAssets.map(file => [`/${file}`, [file, 'text/javascript']]),
-  ...['style.css', 'skins.css'].map(file => [`/${file}`, [file, 'text/css']]),
+  ...['style.css', 'skins.css', 'skins-foundation.css', 'skins-mixer.css', 'skins-tutorial.css', 'skins-studio.css'].map(file => [`/${file}`, [file, 'text/css']]),
   ['/vendor/Bravura.otf', ['vendor/Bravura.otf', 'font/otf']],
   ...['BRAVURA', 'VUE', 'TONE'].map(name => {
     const file = `vendor/${name}-LICENSE.txt`

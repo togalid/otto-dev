@@ -5,6 +5,10 @@
 export const desktopApi = typeof window === 'undefined' ? undefined :
   /** @type {Window & {__TAURI__?:DesktopApi}} */ (window).__TAURI__
 
+// The web entrance uses the Studio editor with browser MIDI and file APIs.
+const entry = typeof window === 'undefined' ? null : new URLSearchParams(window.location?.search)
+export const studioLayout = Boolean(desktopApi || entry?.get('studio') === '1' || entry?.has('lab'))
+
 /**
  * @param {(id:string, data:number[], receivedAt:number)=>void} receive
  * @param {(ports:string[])=>void} refresh

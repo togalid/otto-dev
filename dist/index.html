@@ -9,14 +9,18 @@
       content="音楽理論はいりません。カラフルなパッドをタップして、音で遊ぶ小さな音楽の実験室。"
     />
     <title>oto — 音であそぼう</title>
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?studio-start=2" />
     <link rel="stylesheet" href="./skins.css" />
-    <link rel="stylesheet" href="./piano-roll.css" />
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./studio-entry.js?studio-start=2"></script>
     <script type="module" src="./skins.js"></script>
   </head>
   <body data-app-mode="free">
-    <div class="shell">
+    <section id="studio-startup" class="instrument" aria-labelledby="studio-startup-title">
+      <h1 id="studio-startup-title">OttoStudio</h1>
+      <p role="status">作曲スタジオを開いています…</p>
+      <a class="appearance-open" href="../experiments/otto-home.html">Ottoトップへ</a>
+    </section>
+    <div class="shell" hidden inert>
       <header class="player-header">
         <div class="player-left"><div class="player-brand">
         <a class="logo" href="./" aria-label="Otto ホーム">

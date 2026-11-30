@@ -68,3 +68,8 @@ export function setLabBassTone(bass, style) {
   Object.assign(bass.lfo, {rate:tone.rate ?? 2.4, depth:tone.sweep ?? 0, cutoff:true, resonanceDepth:tone.resonanceDepth ?? 0})
   if (bass.timbre === 'synth') bass.applyToneSettings()
 }
+
+/** @param {string} style @param {string} kit */
+export function labDrumBaseVolume(style, kit) {
+  return labDanceMix[style]?.drumLevel ?? (kit === 'house-core' ? .74 : .35)
+}

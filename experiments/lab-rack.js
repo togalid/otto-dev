@@ -89,7 +89,11 @@ export function mountLabRack(panel, list, setSolo, setMute, readLevel) {
     identity.append(brand,name,engravedMark(part))
     identity.setAttribute('aria-label', label+'の詳細を開く')
     const patch = row.querySelector(':scope > .lab-voice-picker') ?? document.createElement('div')
-    if (!patch.parentElement) patch.textContent = 'リズムキット'
+    if (!patch.parentElement) {
+      const caption = document.createElement('span')
+      caption.textContent = 'リズムキット'
+      patch.append(caption)
+    }
     patch.classList.add('rack-patch')
     technique.classList.add('rack-technique')
     level.classList.add('rack-level')
@@ -256,4 +260,105 @@ export function mountLabRack(panel, list, setSolo, setMute, readLevel) {
   window.addEventListener('pageshow', syncMeters)
   syncMeters()
 
+}
+
+
+/** @param {HTMLElement} partList @param {(part:string)=>void} onVolumeChange */
+export function mountLabRackControls(partList, onVolumeChange) {
+  /** @type {Map<string, HTMLInputElement>} */
+  const mixer = new Map()
+  const orderStatus = document.createElement('span')
+  orderStatus.className = 'lab-order-status'
+  orderStatus.setAttribute('role', 'status')
+  partList.after(orderStatus)
+
+  /** @type {HTMLLIElement | null} */
+  let draggedPart = null
+  /** @type {HTMLLIElement | null} */
+  let dropTarget = null
+
+  function clearPartDrop() {
+    dropTarget?.removeAttribute('data-part-drop')
+    dropTarget = null
+  }
+
+  /** @param {HTMLLIElement} row */
+  function announcePartPosition(row) {
+    const position = Array.from(partList.children).indexOf(row) + 1
+    orderStatus.textContent = `${row.querySelector('strong')?.textContent}を${position}番目に移動しました。`
+  }
+
+  for (const row of Array.from(partList.children)) {
+    if (!(row instanceof HTMLLIElement)) continue
+    const heading = row.querySelector('strong')
+    if (!heading) continue
+    const part = row.dataset.mixPart
+    if (part) {
+      const label = document.createElement('label')
+      label.className = 'lab-part-volume'
+      label.innerHTML = '<span>音量</span><input type="range" min="0" max="125" value="100"><output>100%</output>'
+      const slider = label.querySelector('input')
+      const value = label.querySelector('output')
+      if (slider && value) {
+        mixer.set(part, slider)
+        slider.setAttribute('aria-label', `${heading.textContent}の音量`)
+        slider.setAttribute('aria-valuetext', value.value)
+        slider.addEventListener('input', () => {
+          value.value = `${slider.value}%`
+          slider.setAttribute('aria-valuetext', value.value)
+          onVolumeChange(part)
+        })
+        row.insertBefore(label, row.querySelector('details'))
+      }
+    }
+    heading.classList.add('lab-part-handle')
+    heading.draggable = true
+    heading.tabIndex = 0
+    heading.title = 'ドラッグまたは上下キーで並べ替え'
+    heading.setAttribute('aria-label', `${heading.textContent}の表示位置を並べ替え（上下キー）`)
+    heading.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+      event.preventDefault()
+      const up = event.key === 'ArrowUp'
+      const neighbor = up ? row.previousElementSibling : row.nextElementSibling
+      if (!neighbor) return
+      if (up) neighbor.before(row)
+      else neighbor.after(row)
+      heading.focus()
+      announcePartPosition(row)
+    })
+    heading.addEventListener('dragstart', event => {
+      if (!event.dataTransfer) return
+      draggedPart = row
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', heading.textContent ?? '')
+      event.dataTransfer.setDragImage(row, 16, 16)
+    })
+    heading.addEventListener('dragend', () => {
+      draggedPart = null
+      clearPartDrop()
+    })
+    row.addEventListener('dragover', event => {
+      clearPartDrop()
+      if (!draggedPart || draggedPart === row || !event.dataTransfer) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'move'
+      const bounds = row.getBoundingClientRect()
+      row.dataset.partDrop = event.clientY < bounds.top + bounds.height / 2 ? 'before' : 'after'
+      dropTarget = row
+    })
+    row.addEventListener('dragleave', event => {
+      if (dropTarget === row && !(event.relatedTarget instanceof Node && row.contains(event.relatedTarget))) clearPartDrop()
+    })
+    row.addEventListener('drop', event => {
+      if (!draggedPart || dropTarget !== row) return
+      event.preventDefault()
+      if (row.dataset.partDrop === 'before') row.before(draggedPart)
+      else row.after(draggedPart)
+      announcePartPosition(draggedPart)
+      clearPartDrop()
+      draggedPart = null
+    })
+  }
+  return mixer
 }

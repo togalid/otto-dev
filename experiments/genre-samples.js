@@ -1,13 +1,13 @@
-import { setLabBassTone, labDanceMix } from './lab-bass-tone.js'
+import { setLabBassTone, labDanceMix, labDrumBaseVolume } from './lab-bass-tone.js'
 import { chorusPreset, chorusPitches, chorusVolume } from './lab-chorus.js'
 import { createBackingEffects } from './backing-effects.js'
 import { audioContext, Instrument } from '../dist/audio.js'
 import { BassSynth } from '../dist/groove.js'
 import { DrumSynth } from '../dist/rhythm.js'
 import { sampledKits, loadLabDrumSamples } from './lab-drum-samples.js'
-import { createRecordedGuitarAmp, drivenGuitar, playGuitarStroke, sampledBass, sampledBacking } from './lab-sampled-voices.js'
+import { isSampledLabLead, sampledLabLead, createRecordedGuitarAmp, drivenGuitar, playGuitarStroke, sampledBass, sampledBacking } from './lab-sampled-voices.js'
 import { isGuitarVoice, isKitHit, layeredGuitarEvents, stringEvents } from './lab-band-parts.js'
-import { grooveAt } from './groove-profiles.js'
+import {bassBarEvents, compingEvent, drumEvent, melodyGate} from './lab-bar-events.js'
 import { researchStyles, isResearchStyle } from './research-styles.js'
 import { styleBacking, styleBass, styleDrums, touhouPattern, touhouVoices } from './lab-style-sample.js'
 
@@ -107,11 +107,12 @@ export function createGenrePreview(onState) {
       backingEffects.tempo(seconds)
       melody.output = melodyEffects.input
       keys.output = backingEffects.input
-      const pianoLead = voices.voice === 'salamander'
-      if (pianoLead && !samplers.has('melody-piano')) samplers.set('melody-piano', sampledBacking(context, 'salamander', melodyEffects.input))
-      const lead = pianoLead ? samplers.get('melody-piano') : melody
+      const sampledLead = isSampledLabLead(voices.voice)
+      const leadKey = 'lead/' + voices.voice
+      if (sampledLead && !samplers.has(leadKey)) samplers.set(leadKey, sampledLabLead(context, voices.voice, melodyEffects.input))
+      const lead = sampledLead ? samplers.get(leadKey) : melody
       melody.supersawSpread = mix?.spread ?? 15
-      if (!pianoLead) melody.setTimbre(voices.voice)
+      if (!sampledLead) melody.setTimbre(voices.voice)
       const backingId = voices.backing
       const guitar = isGuitarVoice(backingId)
       const ampEnabled = style === 'melodic-punk' && guitarSound !== 'room'
@@ -153,7 +154,7 @@ export function createGenrePreview(onState) {
       if (request !== generation) return
       melodyEffects.active(true)
       backingEffects.active(true)
-      drums.setVolume(mix?.drumLevel ?? (kit === 'house-core' ? .74 : .35))
+      drums.setVolume(labDrumBaseVolume(style, kit))
       drums.samplesEnabled = !!samples
       if (samples) drums.samples = samples
       else drums.timbre = kit
@@ -173,7 +174,7 @@ export function createGenrePreview(onState) {
         const drumHits = styleDrums(pattern, touhou, bar)
         for (const [beat, pitch, length, , velocity] of pattern.melody[bar]) {
           const time = next + beat * seconds
-          const gate = length * (authored?.fixedMelody ? 1 : .9) * seconds
+          const gate = melodyGate(length, !!authored?.fixedMelody) * seconds
           lead?.playAt([pitch], time, gate, velocity)
           if (choir) {
             const chord = harmony(beat)
@@ -181,13 +182,12 @@ export function createGenrePreview(onState) {
             if (pitches.length) chorus.playAt(pitches, time, gate, (velocity ?? .85) * (choir.velocityScale ?? .8))
           }
         }
-        for (const [stroke, {beat, length, velocity, notes}] of styleBacking(pattern, touhou, harmony, bar).entries()) {
-          const groove = grooveAt(backingFeel, 'hat', beat * 2)
-          const time = next + groove.beat * seconds
-          const level = Math.min(1, velocity * groove.strength)
+        const backingEvents = styleBacking(pattern, touhou, harmony, bar).map(compingEvent(backingFeel))
+        for (const {stroke, beat, sourceBeat, length, velocity:level, notes} of backingEvents) {
+          const time = next + beat * seconds
           if (guitar) {
             const player = sampledKeys
-            if (player) playGuitarStroke(player, backingId, style, notes, stroke, time, length * seconds, level, true, undefined, harmony(beat).notes)
+            if (player) playGuitarStroke(player, backingId, style, notes, stroke, time, length * seconds, level, true, undefined, harmony(sourceBeat).notes)
             if (amp && wide && length * seconds >= .09) {
               playGuitarStroke(amp.second, 'black', style, [...notes].reverse(), stroke, time + .009, length * seconds * .87, level, true, .045)
             }
@@ -200,24 +200,22 @@ export function createGenrePreview(onState) {
           }
         }
         if (extraGuitar && guitarPlayer) {
-          for (const [stroke, event] of layeredGuitarEvents(extraGuitar, bar, harmony).entries()) {
-            const groove = grooveAt(backingFeel, 'hat', event.beat * 2)
-            playGuitarStroke(guitarPlayer, extraGuitar.voice, style, event.notes, stroke,
-              next + groove.beat * seconds, event.length * seconds, Math.min(1, event.velocity * groove.strength), true, extraGuitar.release ?? .045)
+          const guitarEvents = layeredGuitarEvents(extraGuitar, bar, harmony).map(compingEvent(backingFeel))
+          for (const {stroke, notes, beat, length, velocity} of guitarEvents) {
+            playGuitarStroke(guitarPlayer, extraGuitar.voice, style, notes, stroke,
+              next + beat * seconds, length * seconds, velocity, true, extraGuitar.release ?? .045)
           }
         }
-        for (const [pulse, pitch, length, level = .72, slideFrom] of styleBass(pattern, style, bar, harmony, pattern.roots[following])) {
-          const followsKick = drumHits.some(hit => hit.sound === 'kick' && hit.pulse === pulse)
-          const {beat, strength} = grooveAt(voices.bassFeel === 'follow' ? voices.drumFeel : voices.bassFeel, followsKick ? 'kick' : 'hat', pulse)
+        const bassLine = styleBass(pattern, style, bar, harmony, pattern.roots[following])
+        const bassFeel = voices.bassFeel === 'follow' ? voices.drumFeel : voices.bassFeel
+        for (const {pitch, beat, duration:length, velocity, slideFrom} of bassBarEvents(bassLine, drumHits, bassFeel)) {
           const time = next + beat * seconds
-          const velocity = Math.min(1, level * strength)
           if (bassPlayer) bassPlayer.playAt([pitch], time, length * seconds, velocity, {release:mix?.bassRelease})
           else bass.playAt(pitch, time, length * seconds, velocity, slideFrom)
         }
-        for (const hit of drumHits) {
-          const {beat, strength} = grooveAt(voices.drumFeel, hit.sound, hit.pulse)
-          const performer = isKitHit(hit.sound) ? drums : percussion
-          performer.hitAt(hit.sound, next + beat * seconds, hit.velocity * strength, hit.duration, hit.pitch)
+        for (const {beat, sound, velocity, duration, pitch} of drumHits.map(drumEvent(voices.drumFeel))) {
+          const performer = isKitHit(sound) ? drums : percussion
+          performer.hitAt(sound, next + beat * seconds, velocity, duration, pitch)
         }
         next += seconds * 4
         bar = following

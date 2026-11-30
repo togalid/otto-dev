@@ -22,7 +22,7 @@ test('public Web serves tutorial lessons and rejects Studio entry points and API
     assert.equal(res.status, 200)
     assert.match(res.body.toString(), /src="\.\/tutorial-web\.js"/)
   }
-  for (const path of ['/tutorial-web.js', '/tutorial-view.js', '/drum-tutorial.js', '/composition-tutorial.js']) {
+  for (const path of ['/tutorial-web.js', '/tutorial-view.js', '/drum-tutorial.js', '/composition-tutorial.js', '/composition-accompaniment.js', '/backing.js']) {
     const res = response()
     await serve(request(path, {}, 'HEAD'), res)
     assert.equal(res.status, 200)

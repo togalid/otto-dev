@@ -22,7 +22,7 @@ OttoStudioではメロディ・コード進行・伴奏パートを編集でき�
 | Shared score navigation, pagination for melody, bass, backing, chord and drums, lanes, note rendering and editing adapters | `score-navigation.js`, `tutorial-view.js`, `melody-arrange.js` | `score-navigation`, `tutorial`, browser |
 | Tutorial curriculum, eight-bar clock, dedicated lesson UI | `tutorial.js`, `tutorial-view.js`; mode lifecycle in `tutorial-web.js` | `tests/tutorial.test.mjs`, browser |
 | Drum tutorial, mirrored Beat course, staged rhythm practice and sessions | `drum-tutorial.js`; category navigation in `tutorial-web.js` | `drum-tutorial`, browser |
-| Two-bar composition tutorial and draft playback | `composition-tutorial.js`; mode lifecycle in `tutorial-web.js` | browser |
+| Two-bar composition tutorial and style accompaniment | `composition-tutorial.js` owns editing and loop playback, `composition-accompaniment.js` plans the backing events, `tutorial-web.js` owns course navigation | browser |
 | Shared tutorial score, stamp and count label | `tutorial-view.js`; count sound in `tutorial.js` | `tests/tutorial.test.mjs`, browser |
 | Instrument and chord choice menus | `choice-menu.js`, `part-steppers.js` | browser |
 | Melody arrangement octave control | `part-steppers.js` (`octaveControl`), `melody-arrange.js` | browser |

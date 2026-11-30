@@ -1,7 +1,7 @@
 const tutorialAssets = [
   'skins.js', 'appearance-dialog.js',
   'tutorial.js', 'tutorial-view.js', 'tutorial-course-menu.js',
-  'drum-tutorial.js', 'composition-tutorial.js', 'selection-stage.js', 'tempo-knob.js',
+  'drum-tutorial.js', 'composition-tutorial.js', 'composition-accompaniment.js', 'backing.js', 'selection-stage.js', 'tempo-knob.js',
   'audio.js', 'tone-engine.js', 'timbres.js', 'groove.js', 'rhythm.js',
   'music.js', 'chord-harmony.js', 'chord-voicing.js', 'presets.js', 'physiguitar-bass.js',
   'keyboard.js', 'desktop-platform.js', 'score-navigation.js',

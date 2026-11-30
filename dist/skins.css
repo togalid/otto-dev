@@ -5065,7 +5065,16 @@ body[data-app-mode="free"]:has(#studio-restart:not([hidden])) .player-brand .log
 .composition-note[data-active] { background:var(--oto-selection); color:var(--oto-selection-ink); }
 .composition-choices, .composition-keys { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .composition-choices button { display:grid; justify-items:center; gap:4px; padding-inline:4px; }
-.composition-choices button span { font-size:26px; line-height:1.3; }
+.composition-choices .tutorial-slide-symbol { height:30px; }
+.composition-choices .tutorial-note-symbol { width:20px; height:30px; }
+.composition-note .tutorial-note-symbol { width:13px; height:20px; }
+.composition-style { display:grid; justify-items:start; gap:8px; }
+.composition-style .segmented-control input {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
+}
+.composition-style .segmented-control label > span { min-height:36px; }
+.composition-style .segmented-control input:focus-visible + span { box-shadow:inset 0 -2px var(--oto-accent),var(--oto-raised); }
+.composition-style-status:not(:empty) { color:var(--oto-muted); font-size:13px; }
 .composition-keys { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
 .composition-keys button { display:grid; align-content:end; min-height:clamp(104px,24vw,156px); border-radius:0 0 7px 7px; }
 .composition-actions { display:flex; flex-wrap:wrap; gap:8px; }

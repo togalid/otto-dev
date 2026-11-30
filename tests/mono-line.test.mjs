@@ -18,6 +18,16 @@ test('touching notes stay legato while an actual rest starts a new attack',()=>{
   mono.tick(6)
   assert.deepEqual(events,[false,true,false])
 })
+test('a delayed clock skips fully expired notes and still starts an audible note', () => {
+  const events = []
+  const mono = new MonoLine((...args) => events.push(['on', ...args]), time => events.push(['off', time]))
+  mono.noteOn(60, 1, .8, .2)
+  mono.noteOn(62, 1.25, .8, .5)
+  mono.noteOn(64, 1.5, .8, 1)
+  mono.tick(1.8, 1.75)
+  mono.tick(3)
+  assert.deepEqual(events, [['on', 64, 1.75, .8, false], ['off', 2.5]])
+})
 test('mono melody builds one voice, delays vibrato, and clears pending notes on silence',()=>{
   const actions=[],depth=[]
   class Voice {

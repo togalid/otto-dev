@@ -88,16 +88,22 @@ export class MonoLine {
   }
   /** @param {number} id @param {number} time */
   noteOff(id,time) { this.events.push({id,midi:0,time,level:0,on:false}) }
-  /** @param {number} horizon */
-  tick(horizon) {
+  /** @param {number} horizon @param {number} earliestTime */
+  tick(horizon, earliestTime = -Infinity) {
     this.events.sort((a,b)=>a.time-b.time || Number(b.on)-Number(a.on) || a.id-b.id)
     while (this.events.length && this.events[0].time <= horizon) {
       const event = this.events.shift()
       if (!event) break
       if (event.on) {
-        this.attack(event.midi,event.time,event.level,this.current !== 0)
+        // A stalled timer can deliver a whole note after it has ended.
+        if (event.time < earliestTime && this.events.some(next =>
+          next.id === event.id && !next.on && next.time <= earliestTime)) continue
+        this.attack(event.midi,Math.max(event.time,earliestTime),event.level,this.current !== 0)
         this.current = event.id
-      } else if (this.current === event.id) { this.release(event.time); this.current = 0 }
+      } else if (this.current === event.id) {
+        this.release(Math.max(event.time,earliestTime))
+        this.current = 0
+      }
     }
   }
 }
@@ -390,7 +396,10 @@ export class Instrument {
     }
   }
   flushMono() {
-    if (this.context) this.mono?.tick(this.context.currentTime + .08)
+    if (this.context) {
+      const now = this.context.currentTime
+      this.mono?.tick(now + .08, now + .005)
+    }
     if (this.mono?.events.length) {
       if (!this.monoTimer) this.monoTimer = setInterval(()=>this.flushMono(),5)
     } else { clearInterval(this.monoTimer); this.monoTimer = undefined }

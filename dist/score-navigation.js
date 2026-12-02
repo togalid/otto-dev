@@ -97,8 +97,8 @@ export function scoreLedgerOffsets(midi, stepOffset = 0) {
 }
 
 export function scoreTrebleClefGlyph() {
-  // Scale uniformly around the G-line anchor at y=39.
-  return h('text', {x:2, y:47, 'font-size':46, transform:'translate(2 39) scale(1.55) translate(-2 -39)'}, '𝄞')
+  // Bravura anchors its G clef on the second staff line.
+  return h('text', {x:2, y:39, class:'arrange-treble-glyph'}, '\uE050')
 }
 
 export function tutorialStaffLines() {

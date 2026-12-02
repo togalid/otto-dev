@@ -44,7 +44,7 @@ import { genres } from './groove.js'
 import { midiKey, pianoWhiteLabel } from './keyboard.js'
 import { bindTempoKnob } from './main-controls.js'
 import { drumPadNames, drumPadState, drumPadPlayable, octaveControl } from './part-steppers.js'
-import { scoreNavigation, scorePagination, scoreNote, scoreAccidental, scoreAccidentalGlyph, scoreAccidentalForNote, scoreKeyFifths, scoreKeySignature, scoreKeyedNotes, scoreRhythmGroups, scoreBeamLayout, scoreTrebleTop, scoreStaffStep, scoreStemDown, scoreLedgerOffsets, tutorialStaffLines, tutorialPitchSymbol } from './score-navigation.js'
+import { scoreNavigation, scorePagination, scoreNote, scoreAccidental, scoreAccidentalGlyph, scoreAccidentalForNote, scoreKeyFifths, scoreKeySignature, scoreKeyedNotes, scoreRhythmGroups, scoreBeamLayout, scoreTrebleClefGlyph, scoreTrebleTop, scoreStaffStep, scoreStemDown, scoreLedgerOffsets, tutorialStaffLines, tutorialPitchSymbol } from './score-navigation.js'
 
 /**
  * @param {HTMLElement} host
@@ -2365,7 +2365,7 @@ function renderStaff(referenceBar) {
           h('circle', {cx:6, cy:39, r:3.5}),
           h('circle', {cx:24, cy:34.5, r:1.6}),
           h('circle', {cx:24, cy:43.5, r:1.6}),
-        ]) : h('text', {x:2, y:39, class:'arrange-treble-glyph'}, '\uE050'),
+        ]) : scoreTrebleClefGlyph(),
         clef.octave ? h('text', {x:clef.bass ? 8 : 11, y:clef.bass ? 65 : 1, 'font-size':10}, '8') : null,
       ])]) : null,
       ...[signature, change].flatMap((entries, group) => entries.map(({midi, sign}, index) =>

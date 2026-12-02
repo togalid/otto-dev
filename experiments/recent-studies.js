@@ -210,7 +210,7 @@ export const styles = [
   // 短い連打から長いフックへ。ハットの弱打だけを少し後ろへ置く。
   study({
     id:'japanese-rap-2000s',
-    title:'日本語ラップ・2000年代のヒップホップ',
+    title:'日本語ラップ・ヒップホップ',
     bpm:100,
     chords:['Am7','Am7','Dm7','E7','Am7','Am7','Dm7','E7'],
     variants:[
@@ -288,7 +288,7 @@ export const styles = [
   // 冒頭の単音リフから、後半は持続する和音へ切り替える。
   study({
     id:'guitar-rock-2000s',
-    title:'2000年代のギターロック',
+    title:'ギターロック',
     bpm:156,
     chords:['D','G','Bm','A','G','A','D','A'],
     variants:[

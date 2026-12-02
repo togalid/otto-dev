@@ -1,5 +1,3 @@
-import {sharedMelody} from './sample-melody.js'
-
 const seikoCatalog = 'https://www.seikomatsuda.co.jp/discography/detail/21'
 const blueLagoon = 'https://sp.universal-music.co.jp/matsuda-seiko/40th/'
 const akinaFilms = 'https://wmg.jp/akina/news/89381'
@@ -50,7 +48,6 @@ const bassEighths = [[0,0,.42,.9],[1,0,.25,.61],[2,0,.38,.81],[3,12,.29,.73],
   [4,0,.42,.89],[5,0,.25,.63],[6,7,.33,.77],[7,0,.36,.69]]
 /** @type {{fixedMelody?:boolean,chordChanges?:{bar:number,beat:number,symbol:string,root:number,notes:number[]}[],backingByBar?:number[][][],bassByBar?:number[][][],kicksByBar?:number[][],hatsByBar?:number[][],openHatsByBar?:number[][]}} */
 const sections = {
-  fixedMelody:true,
   chordChanges:[{bar:0,beat:2,symbol:'Dm7',root:38,notes:[57,60,62]}],
   backingByBar:[verseKeys,[[0,.69,.7],[1.75,.22,.61],[2.25,.44,.64],[3.5,.32,.8,2]],
     verseKeys,[[0,.55,.72],[1.75,.23,.61],[2.5,.42,.64]],
@@ -74,8 +71,17 @@ export const pattern = {
   backing:[[0,.64,.76],[1.5,.24,.67],[2,.63,.74],[2.75,.16,.54],[3.5,.29,.81]],
   bass:[[0,0,.42],[1,0,.25],[2,0,.38],[3,12,.29],[4,0,.42],[5,0,.25],[6,7,.33],[7,0,.36]],
   kicks:[0,3,4,7], snares:[2,6],
-  melody:sharedMelody.map(bar => bar.map(([beat,pitch,gate]) =>
-    /** @type {import('./lab-phrase-arrange.js').Note} */ ([beat,pitch,gate,false,.83]))),
+  melody:[
+    [[.5,64,.36,.82],[1,67,.39,.87],[1.5,69,.43,.9],[2,72,.82,.92],[3,69,.61,.88]],
+    [[0,67,.72,.91],[1,71,.42,.84],[1.5,74,.42,.88],[2,76,.88,.93],[3,74,.62,.87]],
+    [[.5,69,.36,.81],[1,72,.43,.88],[1.5,74,.42,.91],[2,77,.8,.96],[3,74,.57,.86]],
+    [[0,75,.87,.93],[1,72,.37,.83],[2,68,.45,.91],[2.75,72,.57,.87]],
+    [[0,76,.78,.95],[1,76,.39,.83],[1.5,79,.39,.91],[2,81,.99,.96],[3.5,76,.32,.85]],
+    [[0,76,.67,.94],[1,72,.39,.83],[1.5,79,.74,.94],[2.5,76,.43,.87],[3,72,.63,.9]],
+    [[0,77,.77,.95],[1,77,.38,.83],[1.5,81,.37,.91],[2,82,.94,.96],[3.5,77,.32,.83]],
+    [[0,76,.72,.93],[1,74,.42,.86],[1.5,71,.34,.84],[2,68,.82,.95],[3,71,.61,.88]],
+  ].map(bar => bar.map(([beat,pitch,gate,velocity]) =>
+    /** @type {import('./lab-phrase-arrange.js').Note} */ ([beat,pitch,gate,false,velocity]))),
 }
 
 export const title = "アイドル歌謡"

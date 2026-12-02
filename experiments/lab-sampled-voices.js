@@ -43,6 +43,19 @@ export function sampledBacking(context, id, output) {
       : createSalamanderPreview(context, guitarFiles, .19, output)
 }
 
+/** @param {string} id */
+export const isSampledLabLead = id => id === 'salamander' || id === 'black'
+
+/** @param {BaseAudioContext} context @param {string} id @param {AudioNode} output @param {number} pianoGain */
+export function sampledLabLead(context, id, output, pianoGain = .24) {
+  if (id === 'salamander') return createSalamanderPreview(context, undefined, pianoGain, output)
+  const guitar = sampledBacking(context, id, output)
+  return {...guitar,
+    playAt: /** @type {typeof guitar.playAt} */ ((notes, time, duration, velocity) =>
+      guitar.playAt(notes, time, duration, velocity, {offset:.018, attack:.003, release:.045})),
+  }
+}
+
 /** @param {AudioContext} context @param {AudioNode} output */
 export function createRecordedGuitarAmp(context, output) {
   function channel() {

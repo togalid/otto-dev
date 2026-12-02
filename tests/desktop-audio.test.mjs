@@ -27,3 +27,18 @@ test('native audio uses binary IPC and forwards the active Stem abort', async ()
     delete globalThis.__TAURI__
   }
 })
+
+test('browser audio loads bundled samples without using retired local HTTP endpoints', async t => {
+  const requests = []
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests.push(url)
+    return new Response(Uint8Array.of(0, 1))
+  })
+  const {loadLocalDrumKits, loadDrumSample, requestStemSeparation} = await import('../dist/desktop-audio.js?browser')
+  assert.deepEqual(await loadLocalDrumKits(), [])
+  await assert.rejects(loadDrumSample({id:'local'}, 'Kick.wav'), /デスクトップ版/)
+  await assert.rejects(requestStemSeparation(new ArrayBuffer(44), new AbortController().signal), /デスクトップ版/)
+  assert.deepEqual(requests, [])
+  assert.deepEqual(new Uint8Array(await loadDrumSample({id:'bundled', bundled:true}, 'Kick 01.wav')), Uint8Array.of(0, 1))
+  assert.equal(requests[0].pathname.split('/').slice(-2).join('/'), 'bundled/Kick%2001.wav')
+})

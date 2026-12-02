@@ -2,7 +2,7 @@ import {study, voices, motif} from './research-study.js'
 
 const eighths = [0,1,2,3,4,5,6,7]
 const rap = study({
-  id:'japanese-rap-early-1990s',title:'90年代前半の日本語ラップ',bpm:93,
+  id:'japanese-rap-early-1990s',title:'日本語ラップ',bpm:93,
   chords:'Am7 Dm7 Am7 Dm7 Am7 Dm7 Am7 Dm7'.split(' '),
   variants:[['一つのループに留まる','Am7 Am7 Am7 Am7 Am7 Am7 Am7 Am7']],
   voices:voices('lead-round','electric','big-little','electronic'),
@@ -28,7 +28,7 @@ const rap = study({
 
 const shimmer = [[0,1.64,.62],[1.75,.55,.42],[2.5,1.34,.59]]
 const shoe = study({
-  id:'shoegaze-early-1990s',title:'90年代前半のシューゲイザー',bpm:108,
+  id:'shoegaze-early-1990s',title:'シューゲイザー',bpm:108,
   chords:'Cmaj7 Em7 Fmaj9 Cmaj7 Am7 Em7 Fmaj9 Cmaj7'.split(' '),
   variants:[['上声を保ち、低音を遅らせる','Cmaj7 Cmaj7 Fmaj9 Fmaj9 Am7 Em7 Fmaj9 Cmaj7']],
   voices:voices('lead-bowed','green','big-little','black-pearl'),

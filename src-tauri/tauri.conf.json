@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "identifier": "jp.sosoro.otto",
   "build": {
+    "beforeDevCommand": "node scripts/research-audio-assets.mjs",
+    "beforeBuildCommand": "node scripts/research-audio-assets.mjs",
     "frontendDist": "../dist"
   },
   "app": {

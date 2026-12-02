@@ -1,6 +1,11 @@
 import { createApp, h } from './vendor/vue.runtime.esm-browser.prod.js'
 import { styleOrnaments } from './style-ornaments.js'
 import { ornamentParts, ornamentPatterns } from './ornaments.js'
+import { studioResearchPatterns } from './studio-research-styles.js'
+
+const researchOrnaments = ornamentParts.map(part => ({
+  id:part.id, timbre:part.timbres[0].id, pattern:'off', volume:.2,
+}))
 
 /** Mount the ornament parts after the basic parts. @param {{id:string,pattern:string,voice:{setTimbre:(id:string)=>void,silence:()=>void}}[]} tracks
  * @param {ReturnType<import('./part-settings.js').createPartSettings>} partSettings */
@@ -48,7 +53,7 @@ export function mountOrnaments(tracks, partSettings) {
   })
   /** @param {string} styleId */
   return function setStyle(styleId) {
-    const settings = styleOrnaments[styleId]
+    const settings = styleOrnaments[styleId] ?? (Object.hasOwn(studioResearchPatterns, styleId) ? researchOrnaments : undefined)
     if (!settings) throw new RangeError('Unknown arrangement style')
     for (const setting of settings) {
       const track = tracks.find(track => track.id === setting.id)

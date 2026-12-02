@@ -272,13 +272,21 @@ export function rhythmPaletteChoice(direction, scale) {
   return {durations, label, phraseLength, pairIndex, group:pairDurations.length === 1 ? 4 : pairDurations.every(duration => Math.abs(duration) % .5 === 0) ? 8 : 16}
 }
 
+// Selection and playback update the buttons, but their notation only changes with the rhythm.
+/** @param {{values:string, spacing?:number}} props */
+function PaletteNotation({values, spacing}) {
+  return h('span', {class:'arrange-rhythm-notation', 'aria-hidden':'true'},
+    rhythmButtonNotation(values.split(',').map(Number), spacing))
+}
+
 /** @param {ReturnType<typeof rhythmPaletteChoice>} choice @param {Record<string, unknown>} props @param {number} [spacing] */
 export function rhythmPaletteButton(choice, props, spacing) {
   const {durations, label, phraseLength, pairIndex, group} = choice
+  const values = durations.join(',')
   return h('button', {
     type:'button', class:'arrange-swing-step', 'aria-label':label,
     'data-starts-with-rest':durations[0] < 0, 'data-rhythm-group':group,
     'data-rhythm-pair':pairIndex, 'data-rhythm-length':phraseLength,
-    'data-rhythm-values':durations.join(','), ...props,
-  }, [h('span', {class:'arrange-rhythm-notation', 'aria-hidden':'true'}, rhythmButtonNotation(durations, spacing))])
+    'data-rhythm-values':values, ...props,
+  }, [h(PaletteNotation, {values, spacing})])
 }

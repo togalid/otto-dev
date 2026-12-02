@@ -1,5 +1,5 @@
 import { renameStudioSong, deleteStudioSong, isSameStudioDirectory, listStudioSongs, readStudioPosition, readStudioSong, rememberedStudioDirectory, studioDirectoryPicker, writeStudioPosition, writeStudioSong } from './studio-song-files.js'
-import { desktopApi } from './desktop-platform.js'
+import { studioLayout } from './desktop-platform.js'
 import { decodeStudioStyle } from './studio-style.js'
 
 /** @typedef {import('./studio-song-files.js').StudioDirectory} StudioDirectory */
@@ -108,10 +108,10 @@ export function mountStudioSongs(actions) {
     saveButton.disabled = busy || !directory
     name.disabled = busy || !directory
     closeButton.disabled = busy
-    launcher.disabled = busy || !desktopApi
+    launcher.disabled = busy || !studioLayout
     saveButton.textContent = saveDraft ? '保存' : '作成'
     saveButton.hidden = !name.value.trim()
-    saveMenu.hidden = !desktopApi
+    saveMenu.hidden = !studioLayout
     headerSave.setAttribute('aria-disabled', String(busy))
     overwrite.disabled = rename.disabled = busy || !directory || !file
     saveAs.disabled = busy
@@ -413,7 +413,7 @@ export function mountStudioSongs(actions) {
   closeButton.addEventListener('click', () => dialog.close())
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault() })
   function openLibrary(forSave = false) {
-    if (!desktopApi) return
+    if (!studioLayout) return
     if (dialog.open || busy) return
     saveDraft = forSave
     projectView = 'choose'
@@ -471,6 +471,7 @@ export function mountStudioSongs(actions) {
   void initialized.catch(() => {})
   updateControls()
   return {
+    ready: initialized,
     /** @param {string} json */
     async importArrangement(json) {
       if (busy) return false
@@ -495,7 +496,7 @@ export function mountStudioSongs(actions) {
     enter() {
       if (started) return
       started = true
-      void run(async () => {
+      return run(async () => {
         await initialized
         if (studioDirectoryPicker) {
           try { remembered = await rememberedStudioDirectory() }

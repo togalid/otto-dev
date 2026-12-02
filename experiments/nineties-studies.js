@@ -52,7 +52,7 @@ const pulseVerse = [[0,.23,.73],[.75,.16,.62],[1.5,.19,.71],[2,.26,.7],[2.75,.14
 const pulseHook = [[0,1.43,.83],[1.5,.38,.64],[2,1.86,.78]]
 const offbeatSaw = [[1,0,.28,.81],[3,0,.28,.74],[5,12,.22,.69],[6.5,0,.16,.56],[7,0,.28,.77]]
 const komuro = study({
-  id:'komuro-dance-pop', title:'小室系ダンスポップ・90年代のダンスボーカル', bpm:128,
+  id:'komuro-dance-pop', title:'小室系ダンスポップ・ダンスボーカル', bpm:128,
   chords:'Am G F G C G F E7'.split(' '),variants:[['サビを短調へ','Am G F G Am G F E7'],['前半をラに留める','Am Am F G C G F E7']],
   voices:voices('lead-supersaw','pulse-stack','synth','house-core'),
   improv:{scale:'a-minor',timing:'anticipate',count:6},
@@ -74,7 +74,7 @@ const pickedVerse = strums(.18,.78).map((hit,i) => [...hit,[0,1,0,2][i%4]])
 const wideStrings = [[0,1.28,.94],[1.5,.22,.67],[2,.87,.88],[3,.23,.73],[3.5,.22,.7]]
 const visualBass = [[0,0,.86],[2,0,.42],[3,7,.39],[4,0,.85],[6,0,.46],[7,12,.38]]
 const visual = study({
-  id:'visual-kei-rock',title:'90年代後半のヴィジュアル系・メロディックロック',bpm:148,
+  id:'visual-kei-rock',title:'ヴィジュアル系・メロディックロック',bpm:148,
   chords:'Am F C G F G Am E7'.split(' '),variants:[['サビを短調から','Am F C G Am G Am E7'],['属和音を引く','Am F C G F G Am Em']],voices:voices('lead-bowed','black','big-little','black-pearl'),
   improv:{scale:'a-minor',timing:'straight',count:5},motifs:[motif('裏拍から3音、長く着地',[-.5,.5,.5,.5,1]),motif('サビの長音から8分で返す',[2,.5,.5,1])],
   backing:[pickedVerse,pickedVerse,pickedVerse,pickedVerse.slice(0,7),wideStrings,wideStrings,wideStrings,[[0,1.47,.85],[1.5,.24,.71],[2,1.46,.83]]],
@@ -119,7 +119,7 @@ const folk = study({
 
 // The supplied MIDI anticipates three sustained notes on beat four-and.
 const sampleMelody = study({
-  id:'singer-songwriter-pop-90s',title:'90年代末のシンガーソングライター・ポップ',bpm:74,
+  id:'singer-songwriter-pop-90s',title:'シンガーソングライター・ポップ',bpm:74,
   chords:'C Cmaj7/E Fmaj7 A♭maj7/B♭ Am7 D7 Dm9 G7'.split(' '),
   chordChanges:[{bar:0,beat:2,symbol:'Dm7'},{bar:7,beat:3,symbol:'Gadd9'}],
   variants:[],

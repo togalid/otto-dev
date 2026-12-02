@@ -6,7 +6,7 @@ The browser loads authored native ES modules from `dist/`. The transport, score,
 
 `app.js` composes controls, instruments, progression, and Otto. Musical events use the AudioContext clock and look-ahead scheduling. Visual work must never become the audio clock. The reference track uses the same AudioContext, starts at the scheduled backing bar time plus a shared source offset, and uses the part mixer for volume, mute, and solo. Large reference analysis belongs off the UI thread; worker output is accepted only for the current file/selection.
 
-公開 Web はチュートリアル専用の入口からレッスンと共通の演奏処理を読み込む。公開物は `npm run build:web` で `web-dist/` へ出力する。通常のWeb開発サーバーも同じチュートリアル用ファイル一覧を使う。StudioはTauriから起動する。
+チュートリアル単体版は `npm run build:web` で `web-dist/` へ出力する。通常のWeb開発サーバーも同じチュートリアル用ファイル一覧を使う。GitHub Pages用の `pages-dist/` にはOttoのトップ、ジャンル研究、実験室、ブラウザー版Studioも含まれる。Tauriはネイティブ版Studioを起動する。
 
 OttoStudioではメロディ・コード進行・伴奏パートを編集できる。伴奏再生とOttoとのセッションは編集中のスタイルの試聴に使う。Webのチュートリアルでは、お手本を聴いて演奏や作曲を練習できる。
 
@@ -14,15 +14,16 @@ OttoStudioではメロディ・コード進行・伴奏パートを編集でき�
 
 | Change | Read first | Focused tests |
 | --- | --- | --- |
-| ローカル版のトップとナビゲーション | `experiments/otto-home.html` がチュートリアル、ジャンル研究、実験室の共通入口。チュートリアルと同じ選択部品を使い、トップでMIDI接続と外観を設定する。許可済みのMIDI入力は同一オリジンの各演奏画面で復帰する。研究からは記事の試奏を実験室に渡し、実験室からは適用中の研究スタイルの記事へ戻る。東方の試奏IDは `touhou`、記事IDは `touhou-early-windows` | トップの3つの入口、研究 → 実験室 → 同じ記事、実験室でプリセットを切り替えたあとのリンクを確認 |
-| 実験室のジャンル研究 | `experiments/genre-research.js` が研究資料とコラムを表示。`genre-reports.json` に表示年代、コラム、人物プロフィールと比較試奏の選択肢、`research-styles.js` に登録した各ジャンルの定義に試奏用のコラム・出典・8小節の譜面、`genre-samples.js` に試聴と案Dへの引き継ぎを置く。`research-study.js` は試奏用の和音をボイシングに変換する。拍の途中で和音が変わる場合は `pattern.chordChanges` に小節・拍・コード名と発音用の音高を持ち、試奏と案Dの編集初期値で共有する。両画面は `lab-style-sample.js` の譜面と `lab-chorus.js` のコーラスを共有する | 90年代後半・2000年代のグループ化したコラムでは、旧スタイル側にコラムが残る場合も、記事データの追加曲と番号付き出典を表示する。人物名からプロフィールを開き、本文の出典番号から該当資料へ移動する。A/Bの切り替え → 選んだ試奏を案Dに引き継ぐ。東方選択 → 案Dに東方スタイルと冒頭の音価2枠を引き継ぐ → 枠の入れ替え・取り外し・タイを試聴 |
+| ローカル版のトップとナビゲーション | `experiments/otto-home.html` がチュートリアル、ジャンル研究、実験室、Studioの共通入口。チュートリアルと同じ選択部品を使い、トップでMIDI接続と外観を設定する。許可済みのMIDI入力は同一オリジンの各演奏画面で復帰する。研究からは記事の試奏を実験室に渡し、実験室からは適用中の研究スタイルの記事へ戻る。東方の試奏IDは `touhou`、記事IDは `touhou-early-windows` | トップの4つの入口、研究 → 実験室 → 同じ記事、実験室でプリセットを切り替えたあとのリンクを確認 |
+| 実験室のジャンル研究 | `experiments/genre-research.js` が研究資料とコラムを表示。`genre-reports.json` に表示年代、コラム、人物プロフィールと比較試奏の選択肢、`research-styles.js` に登録した各ジャンルの定義に試奏用のコラム・出典・8小節の譜面、`genre-samples.js` に試聴と案Dへの引き継ぎを置く。`research-study.js` は試奏用の和音をボイシングに変換する。拍の途中で和音が変わる場合は `pattern.chordChanges` に小節・拍・コード名と発音用の音高を持ち、試奏と案Dの編集初期値で共有する。両画面は `lab-style-sample.js` の譜面、`lab-bar-events.js` の打点・強弱・音価処理、`lab-chorus.js` のコーラスを共有する | 90年代後半・2000年代のグループ化したコラムでは、旧スタイル側にコラムが残る場合も、記事データの追加曲と番号付き出典を表示する。人物名からプロフィールを開き、本文の出典番号から該当資料へ移動する。A/Bの切り替え → 選んだ試奏を案Dに引き継ぐ。東方選択 → 案Dに東方スタイルと冒頭の音価2枠を引き継ぐ → 枠の入れ替え・取り外し・タイを試聴 |
 | Public Web entry and publication | `tutorial-web.html`, `tutorial-web.js`, `server/routes.mjs` (`webRoutes`), `scripts/build-web.mjs` | Public preview, static output |
-| ギター音源の聴き比べ | `experiments/guitar-comparison.js` が現行Greenと実演素材を同じ譜面でオフライン描画し、平均レベルを揃えて試聴する。実演素材のライセンスと加工は `experiments/samples/backing-guitar/ATTRIBUTION.md` | ストラムとカッティングを選び、現行・実演の再生と切り替えをブラウザーで確認 |
+| 開発用のギター音源の聴き比べ（ローカル直接アクセス） | `experiments/guitar-comparison.js` が現行Greenと実演素材を同じ譜面でオフライン描画し、平均レベルを揃えて試聴する。実演素材のライセンスと加工は `experiments/samples/backing-guitar/ATTRIBUTION.md` | ストラムとカッティングを選び、現行・実演の再生と切り替えをブラウザーで確認 |
 | Tutorial course selection shared by local and Web | `tutorial-course-menu.js`, `selection-stage.js` | Component catalog, start a course in each affected runtime |
 | Shared score navigation, pagination for melody, bass, backing, chord and drums, lanes, note rendering and editing adapters | `score-navigation.js`, `tutorial-view.js`, `melody-arrange.js` | `score-navigation`, `tutorial`, browser |
 | Tutorial curriculum, eight-bar clock, dedicated lesson UI | `tutorial.js`, `tutorial-view.js`; mode lifecycle in `tutorial-web.js` | `tests/tutorial.test.mjs`, browser |
 | Drum tutorial, mirrored Beat course, staged rhythm practice and sessions | `drum-tutorial.js`; category navigation in `tutorial-web.js` | `drum-tutorial`, browser |
-| Two-bar composition tutorial and style accompaniment | `composition-tutorial.js` owns editing and loop playback, `composition-accompaniment.js` plans the backing events, `tutorial-web.js` owns course navigation | browser |
+| Studio tutorial, two-bar study and Studio handoff | `studio-tutorial.js` mounts from the tutorial menu, uses Studio rhythm buttons and shared staff notation, and passes the finished study through the existing same-tab Studio import on the full site | Browser: choose durations, pitches, chords and genre, then open Studio or finish on the standalone tutorial site |
+| Two-bar composition tutorial, genre accompaniment, completion and export | `composition-tutorial.js` owns editing and loop playback, `composition-accompaniment.js` plans backing events, for built-in styles and MIDI export. For research genres, composition, harmony and Studio tutorials use `tutorial-band.js` to pass lesson notes and chords to the genre preview renderer in `experiments/genre-samples.js`. The Web and desktop builds package its modules and samples with `scripts/research-audio-assets.mjs`, `tutorial-view.js` provides the shared header and Otto companion, `composition-export.js` writes MIDI with the shared encoder and captures one playback pass for MP3, `tutorial-web.js` owns course navigation | browser |
 | Shared tutorial score, stamp and count label | `tutorial-view.js`; count sound in `tutorial.js` | `tests/tutorial.test.mjs`, browser |
 | Instrument and chord choice menus | `choice-menu.js`, `part-steppers.js` | browser |
 | Melody arrangement octave control | `part-steppers.js` (`octaveControl`), `melody-arrange.js` | browser |
@@ -53,8 +54,8 @@ OttoStudioではメロディ・コード進行・伴奏パートを編集でき�
 | Mobile score editor | `score-pad.js`, mobile toolbar in `chord-grid.js` | browser |
 | Reference audio playback and import lifecycle | `reference-player.js` | `reference-player`, browser |
 | Reference import processing and PCM encoding | `reference-import.js`, analysis worker modules | `reference-import`, `reference-player` |
-| File serving/stems | `server.mjs`, `server/` | server tests |
-| Appearance | `appearance-dialog.js`, `skins.js`, `style.css`, `skins.css` | browser |
+| Static Web serving and package assembly | `server.mjs`, `server/routes.mjs`, `scripts/copy-static-assets.mjs` | server tests, both static builds |
+| Appearance | `appearance-dialog.js`, `skins.js`, `style.css`; `skins.css` loads foundation, mixer, tutorial and Studio styles in cascade order | browser |
 | Portable settings | `arrangement-file.js`, browser control rules and events in `arrangement-controls.js`, application order in `app.js`, legacy section migration and defaults in `song-score.js` | `arrangement-file`, `app-settings`, `song-score` |
 | Score MIDI encoding and download | `score-midi.js`, download wiring in `melody-arrange.js` | `score-midi` |
 
@@ -119,7 +120,9 @@ Automatic Otto selection takes precedence over section-restored melody modes. Se
 
 案Dの鍵盤とギターは同じ小節・コードを読み、音色、奏法、音量、再生のオン・オフをそれぞれ持つ。従来のスタイルでギターをバッキングに指定していた譜面は、ギター側で同じフレーズを再生する。鍵盤にギターを重ねるスタイルは `ResearchPattern.guitar` に音色と小節ごとの打点を記述できる。`lab-band-parts.js` が奏法の打点を作り、実験室とジャンル試奏が共有する。パーカッションはドラムと再生クロックを共有し、それぞれの音量と停止処理を持つ。ストリングスとブラスは実験室の任意パート。スタイルに小節別の弦の打点がある場合は、ジャンル試奏と案Dが共有する。
 
-ブラウザーでは案Dを開き、鍵盤のみ、ギターのみ、両方の順に切り替える。ドラムをオフにしてシェーカー、コンガ、ウインドチャイムを選び、打楽器が単独で出ることを確認する。J-R&Bでは、研究ページの試奏と案Dでエレピ、三声、シェーカーと4・8小節目の休符を照合する。
+論理小節は `lab-bar-planner.js` が組み立て、実験室の再生とStudioへの引き継ぎで共有する。 `lab-rack.js` はラック操作と並べ替え、`lab-recording.js` は録音入力・取り消し、`lab-playback-clock.js` はオーディオクロックによる小節予約の間隔と停止を担当する。 `composition-idea-d.js` は各部品と音源をつなぐ。
+
+ブラウザーでは実験室を開き、鍵盤のみ、ギターのみ、両方の順に切り替える。ドラムをオフにしてシェーカー、コンガ、ウインドチャイムを選び、打楽器が単独で出ることを確認する。J-R&Bでは、研究ページの試奏と案Dでエレピ、三声、シェーカーと4・8小節目の休符を照合する。
 
 ## View composition contract
 
@@ -153,9 +156,11 @@ Large preset/timbre tables are mostly data and are lower priority. Do not migrat
 
 ## Selection lobby
 
+The home screen links directly to the browser Studio at `dist/index.html?studio=1`. The workspace starts hidden in the HTML. `studio-entry.js` reveals it after the song and editor have initialized, including any startup restore, and displays a startup message when a module fails to load. The lab can also start an unsaved Studio song. It resolves its current controls and harmony using the same bar planners as playback, writes the score and rack settings under a unique same-tab sessionStorage key, and passes the key in the URL. `studio-lab-song.js` maps the snapshot onto Studio’s four editable parts and the version-1 song format. Studio consumes the key after a successful import and reports sound substitutions or lab-only layers. The browser uses the Studio layout with browser MIDI and file APIs. Native commands remain specific to Tauri.
+
 The Web tutorial uses the shared Vue selector in `selection-stage.js`. Browsing changes the course preview, and a separate confirmation starts the selected course. Course entries live in `tutorial-course-menu.js`.
 
-`arrangement-selects.js` owns the internal accompaniment selection and chord progression controls. `studio-songs.js` owns Studio song actions, unsaved-change confirmation, and session restore. `studio-song-files.js` stores the folder handle in IndexedDB and keeps song, source audio, and session files in that folder. Studio songs retain chord notation and the optional numeric degree overlay; session metadata remembers the selected chord notation and the backing view when it is active, while older session files retain the default view. The older settings dialog still imports and exports arrangement-only JSON.
+`arrangement-selects.js` owns the internal accompaniment selection and chord progression controls. `studio-genres.js` adds the research styles to the existing Studio selector, including saved sheet settings. Run `npm run style:research` after updating genre research to regenerate the Studio catalog and the ID/period index. The Lab loads `genre-index.json` for its style picker. The library loads the article material from `genre-reports.json`. Both browser pages use `research-import-map.js` for shared module versions. Studio uses the sheet’s existing harmony and authored notes. For generated parts, compare two research styles from different eras, then save and reopen the song to check the selected style. `studio-songs.js` owns Studio song actions, unsaved-change confirmation, and session restore. `studio-song-files.js` stores the folder handle in IndexedDB and keeps song, source audio, and session files in that folder. Studio songs retain chord notation and the optional numeric degree overlay; session metadata remembers the selected chord notation and the backing view when it is active, while older session files retain the default view. The legacy settings dialog still imports and exports arrangement-only JSON. `studio-project.js` owns the version-1 song envelope and restore order and connects that dialog and the Lab transfer to the Studio song APIs. `studio-timbre-fallbacks.js` maps Lab sounds to Studio voices and retains the context-specific lead defaults for style presets and draft imports.
 
 スタイルのメロディプリセットは `scripts/set-melody-preset.mjs` でMIDIから登録し、`dist/melody-presets.js` のノートを `progression.js` が伴奏と一緒に予約します。
 
@@ -168,7 +173,7 @@ The Studio drum kit UI lives in `quick-mixer.js`. `DrumSynth` in `rhythm.js` own
 
 Studio drum display order and WAV slot labels share the layout in `rhythm.js`. Display positions are separate from the pad IDs stored in version-1 scores.
 
-Bundled drum kits are listed in `dist/drum-kit-manifest.js` and served from `dist/samples/` by both static hosting and the development server. `npm run drum:kits` copies the source WAVs and regenerates the manifest. Local drum kits are also discovered from folders under `~/Desktop/Otto用素材/電子ドラムサンプル/` by `server/drum-kits.mjs`. The existing drum timbre control selects a kit. `app.js` loads and decodes the files together, with a generation guard for changes while loading. Arrangement settings store the folder name, not audio files; static hosting only exposes bundled kits.
+Bundled drum kits are listed in `dist/drum-kit-manifest.js` and ship with Tauri and GitHub Pages under `dist/samples/`. `npm run drum:kits` discovers kit folders using `server/drum-kits.mjs`, copies the WAVs, and regenerates the manifest. Tauri independently discovers local kits under `~/Desktop/Otto用素材/電子ドラムサンプル/` and serves them through native commands. The existing drum timbre control selects a kit. `app.js` loads and decodes the files together, with a generation guard for changes while loading. Arrangement settings store the folder name, not audio files; static hosting only exposes bundled kits.
 
 
 ## Desktop host
@@ -209,4 +214,4 @@ bar and only schedules attacks at or after the start time.
 
 Studio sheets reuse the first sheet’s style until another style is chosen for that sheet. Selecting the first sheet’s style again restores inheritance. Sheet-local score data and bar overrides are stored with their sheet.
 
-The Studio melody view defaults to staff notation. Its piano-roll view shares the selected sheet and uses the same melody notes and edit history through `melody-arrange.js`; `piano-roll.js` also serves composition experiment B and the UI catalog.
+The Studio melody editor uses staff notation through `melody-arrange.js`. `studio-score-edit.js` owns note-range transforms, clipboard and edit history. `studio-score-tuplet.js` renders tuplets. The UI catalog still demonstrates `piano-roll.js`.

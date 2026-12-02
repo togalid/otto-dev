@@ -1,9 +1,3 @@
-.lab-ideas {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 16px 0;
-}
-
 .lab-workspace {
   min-block-size: 50vh;
 }
@@ -18,59 +12,6 @@
 
 .lab-workspace input[type="number"] {
   inline-size: 5em;
-}
-
-.lab-bars {
-  display: grid;
-  gap: 8px;
-  padding-inline-start: 2em;
-}
-
-.lab-bars {
-  padding-inline-start: 0;
-}
-
-.lab-ruler {
-  display: grid;
-  gap: 4px;
-  font-size: .8rem;
-}
-
-.lab-ruler div {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.lab-track {
-  display: flex;
-  margin-block-start: 4px;
-  background: var(--oto-case-low);
-  border-radius: 7px;
-}
-
-.lab-slot {
-  flex: 0 0 auto;
-  min-inline-size: 0;
-  box-sizing: border-box;
-  min-block-size: 44px;
-  padding: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  border: 1px solid var(--oto-case-low);
-  border-radius: 7px;
-  color: var(--oto-display-ink);
-  background: var(--oto-key);
-  font: inherit;
-}
-
-.lab-slot[data-kind="empty"] {
-  background: var(--oto-case);
-}
-
-.lab-slot[aria-pressed="true"],
-.lab-slot:focus-visible {
-  background: var(--oto-selection);
-  color: var(--oto-selection-ink);
 }
 
 .lab-style-parts {
@@ -97,19 +38,6 @@
 .lab-style-parts strong {
   flex: 0 0 6em;
 }
-
-.lab-saved-chords {
-  flex-basis: 100%;
-  padding-block-end: 8px;
-}
-
-.lab-saved-chords[hidden] {
-  display: none;
-}
-
-.lab-chord-sequence h3 { margin-block: 0 8px; }
-.lab-chord-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-end: 8px; }
-.lab-chord-slot { flex: 1 1 25%; }
 
 #idea-d .lab-style-parts li {
   padding-block: 8px;

@@ -125,10 +125,11 @@ const notes = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C']
 /** Mount the accompaniment surface with the same shared controls as the mixer.
  * @param {'drums'|'bass'|'chord'} part @param {'auto'|'manual'|'otto'} initialMode
  * @param {SVGElement|null} face @param {(mode:'auto'|'manual'|'otto')=>void} setMode
- * @param {(index:number)=>void} play @param {()=>void} [onFrameLoad]
+ * @param {(index:number)=>void} play
+ * @param {()=>void} [_legacyFrameLoad] retained for callers of the former iframe-backed view
  * @param {HTMLElement} [headingHost]
  */
-export function mountAccompanimentPlay(part, initialMode, face, setMode, play, onFrameLoad, headingHost) {
+export function mountAccompanimentPlay(part, initialMode, face, setMode, play, _legacyFrameLoad, headingHost) {
   const element = document.createElement('div')
   element.className = 'accompaniment-play'
   const mode = ref(initialMode)
@@ -183,7 +184,7 @@ export function accompanimentPlay(part, mode, face, setMode, play) {
   return mountAccompanimentPlay(part, mode, face, setMode, play).element
 }
 
-/** @param {Element} element @returns {import('vue').VNode} */
+/** @param {Element} element @returns {import('./vendor/vue.runtime.esm-browser.prod.js').VNode} */
 function optionView(element) {
   const attributes = Object.fromEntries(Array.from(element.attributes, attribute => [attribute.name, attribute.value]))
   return element instanceof HTMLOptGroupElement

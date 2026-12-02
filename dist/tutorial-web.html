@@ -7,8 +7,8 @@
   <meta name="description" content="Ottoのお手本を聴いて、鍵盤とパッドで音やリズムを練習しよう。">
   <title>Otto — チュートリアル</title>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./skins.css">
-  <script type="module" src="./tutorial-web.js"></script>
+  <link rel="stylesheet" href="./skins.css?v=keyboard-labels">
+  <script type="module" src="./tutorial-web.js?v=resume"></script>
   <script type="module" src="./skins.js"></script>
 </head>
 <body data-app-mode="categories">
@@ -24,6 +24,8 @@
   <section id="tutorial-menu" class="tutorial-screen" aria-label="メロディ編" tabindex="-1" hidden></section>
   <section id="tutorial-beats" class="tutorial-screen drum-tutorial" aria-label="ビート編" tabindex="-1" hidden></section>
   <section id="tutorial-composition" class="tutorial-screen composition-tutorial" aria-labelledby="composition-title" hidden></section>
+  <section id="tutorial-harmony" class="tutorial-screen composition-tutorial" aria-label="作曲編 2" hidden></section>
+  <section id="studio-study" class="tutorial-screen composition-tutorial" aria-label="Studio編" hidden></section>
   <dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title" aria-describedby="appearance-description"></dialog>
 </body>
 </html>

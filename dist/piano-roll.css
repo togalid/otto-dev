@@ -81,16 +81,3 @@
 .roll-chord-lane .lab-slot[data-kind="note"] { padding-inline-end: min(8px, 25%); }
 #idea-c .roll-layout { min-inline-size: 24rem; }
 #idea-c [data-roll] { display: grid; gap: 8px; min-inline-size: 0; margin-block-end: 8px; }
-
-.studio-melody-view { margin-block: 8px; }
-.studio-melody-view[hidden], .studio-piano-roll[hidden] { display: none; }
-.studio-piano-roll { display: grid; gap: 8px; min-inline-size: 0; }
-.studio-piano-roll .roll-layout { min-inline-size: calc(3rem + var(--roll-bars) * 9rem); }
-#detail-melody > .studio-melody-editor[hidden] { display: none; }
-
-.studio-melody-view-tools:not([hidden]) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}

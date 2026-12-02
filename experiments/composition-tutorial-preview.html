@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otto · 作曲編の仮組み</title>
+  <link rel="stylesheet" href="../dist/style.css">
+  <link rel="stylesheet" href="../dist/skins.css">
+  <script type="module" src="../dist/skins.js"></script>
+  <style>
+    .composition-style .tutorial-selector { width: min(100%, 28rem); }
+    .composition-style select { appearance: auto; }
+  </style>
+</head>
+<body data-app-mode="composition-tutorial">
+  <main id="preview" class="tutorial-screen composition-tutorial" aria-labelledby="composition-title"></main>
+  <script type="module">
+    import { TutorialCompanion, TutorialHeader } from '../dist/tutorial-view.js'
+    import { studioResearchGenres } from '../dist/studio-research-styles.js'
+    import { createApp, h, nextTick, ref } from '../dist/vendor/vue.runtime.esm-browser.prod.js'
+
+    const complete = ref(false)
+    const genre = ref('solo')
+    const groups = new Map()
+    for (const entry of studioResearchGenres) {
+      const label = entry.group.replace('ジャンル研究 · ', '')
+      if (!groups.has(label)) groups.set(label, [])
+      groups.get(label).push(entry)
+    }
+    const heading = () => document.getElementById('composition-title')
+    function showCompletion(value) {
+      complete.value = value
+      void nextTick(() => value ? heading()?.focus() : document.getElementById('preview-genre')?.focus())
+    }
+    const action = (label, onClick) => h('button', {type:'button', onClick}, label)
+
+    createApp({render: () => [
+      h(TutorialHeader, {
+        onBack: () => location.assign('../dist/tutorial-web.html'),
+        content: h('h1', {id:'composition-title', class:'composition-step-title', tabindex:-1},
+          complete.value ? '作曲編 · 完了' : '作曲編 · 伴奏をつけよう'),
+      }),
+      h(TutorialCompanion, {
+        line: complete.value
+          ? '作曲できたね！ きみのリズムとメロディが、ひとつの曲になったよ。'
+          : 'きみのメロディに伴奏をつけよう。ジャンルを変えると、曲の感じも変わるよ。',
+        announce:true,
+        happy:complete.value,
+        perfect:complete.value,
+        actions: complete.value ? [
+          action('伴奏を選び直す', () => showCompletion(false)),
+          action('チュートリアルへ', () => location.assign('../dist/tutorial-web.html')),
+        ] : undefined,
+      }),
+      h('section', {class:'composition-score', 'aria-label':'2小節のサンプルフレーズ'},
+        [['ド','ミ','ソ','ミ'], ['レ','ド','ミ','ド']].map((notes, i) =>
+          h('div', {class:'composition-bar'}, [
+            h('strong', `${i + 1} 小節`),
+            h('div', {class:'composition-grid'}, notes.map((note, index) =>
+              h('span', {class:'composition-note', style:{gridColumn:`${index * 2 + 1} / span 2`, gridRow:1}}, note))),
+          ]))),
+      complete.value ? null : h('div', {class:'composition-style'}, [
+        h('label', {for:'preview-genre'}, '伴奏ジャンル'),
+        h('div', {class:'tutorial-selector'}, [h('div', {class:'part-choice-picker'}, [
+          h('select', {id:'preview-genre', value:genre.value, onChange:event => { genre.value = event.target.value }}, [
+            h('option', {value:'solo'}, 'メロディだけ'),
+            ...Array.from(groups, ([label, entries]) => h('optgroup', {label},
+              entries.map(entry => h('option', {value:entry.id}, entry.label)))),
+          ]),
+        ])]),
+      ]),
+      complete.value ? null : h('div', {class:'composition-actions'}, [
+        h('button', {type:'button', class:'tutorial-start', onClick:() => showCompletion(true)}, '曲を完成させる'),
+      ]),
+    ]}).mount('#preview')
+  </script>
+</body>
+</html>

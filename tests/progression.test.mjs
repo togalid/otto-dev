@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chords, defaultProgression, barDuration, chordNotes, bassHarmonyNotes } from '../dist/music.js'
 import { Progression } from '../dist/progression.js'
+import { studioResearchGenres, studioResearchPatterns } from '../dist/studio-research-styles.js'
 
 test('navigator reacts to the audible chord and actual key changes', async () => {
   const { navigatorReaction } = await import('../dist/music.js')
@@ -73,6 +74,55 @@ function fixture() {
   )
   return { player, instrument, calls, steps }
 }
+test('research style applies authored accompaniment rhythms to the current score harmony', async () => {
+  const { player, calls } = fixture()
+  const drums = []
+  const bass = []
+  player.drums = {silence() {}, hitAt: (...args) => drums.push(args)}
+  player.bass = {silence() {}, playAt: (...args) => bass.push(args)}
+  const id = 'japan-city-pop-1980s'
+  const genre = studioResearchGenres.find(item => item.id === id)
+  const {drums: drumBars, bass: bassBars, backing} = studioResearchPatterns[id]
+  player.sections[0].style = id
+  player.sections[0].useStylePatterns = true
+  player.rhythm = genre.rhythm
+  player.backing = genre.backing
+  player.bassPattern = genre.bassPattern
+  player.slots[0] = 'C'
+  player.beatSlots[0] = [null, null, 'Dm7', null]
+  player.studioBacking = () => [{beat:0,duration:4,midi:60,velocity:.8,unpitched:true}]
+  player.studioBass = () => []
+  player.studioDrums = () => Array.from({length:4}, (_, beat) => ({beat,duration:.25,midi:0,velocity:.8}))
+  await player.start()
+  player.stop()
+  assert.deepEqual(drums.map(([hit]) => hit), drumBars[0].map(hit => hit.sound))
+  assert.deepEqual(bass.map(([pitch], index) => [
+    pitch, (bassBars[0][index].beat < 2 ? 36 : 38) + bassBars[0][index].offset,
+  ]).filter(([actual, expected]) => actual !== expected), [])
+  assert.equal(bass.length, bassBars[0].length)
+  assert.equal(calls.length, backing[0].length)
+  assert.equal(calls[0][1], .05 + backing[0][0].beat * 60 / player.bpm)
+  assert.equal(player.slots[0], 'C')
+  assert.equal(player.beatSlots[0][2], 'Dm7')
+
+  calls.length = drums.length = bass.length = 0
+  player.studioBacking = () => [{beat:0,duration:.3,midi:60,velocity:.8}]
+  player.studioBass = () => [{beat:0,duration:.3,midi:48,velocity:.8}]
+  player.studioDrums = () => [{beat:0,duration:.3,midi:1,velocity:.8}]
+  await player.start()
+  player.stop()
+  assert.deepEqual(calls.map(([notes]) => notes), [[60]])
+  assert.deepEqual(bass.map(([pitch]) => pitch), [48])
+  assert.deepEqual(drums.map(([hit]) => hit), ['snare'])
+
+  calls.length = 0
+  player.studioBacking = () => []
+  player.isStudioBackingPageEdited = () => true
+  await player.start()
+  player.stop()
+  assert.equal(calls.length, 0)
+})
+
 test('audio scheduling loops eight slots and follows edits and tempo', async () => {
   const { player, instrument, calls, steps } = fixture()
   await player.start()

@@ -45,7 +45,7 @@ export function stringEvents(bars, bar, harmonyAt) {
     .map(event => ({...event, notes:event.notes.slice(-2)}))
 }
 
-/** @param {string} technique @param {number} bar @param {import('./lab-style-sample.js').StyleDrumHit[]} authored */
+/** @param {string} technique @param {number} bar @param {import('./lab-bar-events.js').BarDrumHit[]} authored */
 export function percussionEvents(technique, bar, authored) {
   if (technique === 'style') return authored.filter(hit => !isKitHit(hit.sound))
   if (technique === 'shaker') return [1,1.5,3,5,5.5,7].map(pulse =>

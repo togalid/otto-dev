@@ -26,7 +26,10 @@ export function mountToneRange(host, {label,min,max,step,unit,get,set}, apply) {
   })
   control.append(name,input,output)
   host?.append(control)
-  return render
+  return () => {
+    render()
+    input.defaultValue = input.value
+  }
 }
 
 /** @typedef {'attack'|'decay'|'sustain'|'release'} EnvelopeKey */

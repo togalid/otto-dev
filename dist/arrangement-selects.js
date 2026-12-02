@@ -1,5 +1,5 @@
 import { createApp, h, nextTick, ref } from './vendor/vue.runtime.esm-browser.prod.js'
-import { genres } from './groove.js'
+import { studioGenres as genres } from './studio-genres.js'
 import { presetChoiceIds } from './presets.js'
 import { presetGroups, presetLevel, presets, rootPitch } from './music.js'
 

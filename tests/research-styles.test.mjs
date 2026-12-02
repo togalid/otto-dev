@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {researchStyles} from '../experiments/research-styles.js'
+import {isSampledLabLead} from '../experiments/lab-sampled-voices.js'
 import {isGuitarVoice} from '../experiments/lab-band-parts.js'
 import {sharedMelody} from '../experiments/sample-melody.js'
 import {genreSamples} from '../experiments/genre-samples.js'
@@ -25,17 +26,31 @@ test('every listed research genre has a playable sample and an editor destinatio
   }
 })
 
-test('1960s through 1980s studies keep the source MIDI onsets, pitches and note-offs', () => {
-  for (const {id} of reports.filter(report => report.periodStart >= 1960 && report.periodStart <= 1980)) {
-    const {pattern} = researchStyles[id]
-    assert.equal(pattern.fixedMelody, true, id)
-    const notes = pattern.melody.map(bar => bar.map(([beat, pitch, length]) => [beat, pitch, length]))
-    assert.deepEqual(notes, sharedMelody, id)
-  }
+test('the source MIDI retains its sustained notes at the bar line', () => {
   for (const [bar, pitch] of [[0,79], [2,72], [6,74]]) {
     assert.deepEqual(sharedMelody[bar].at(-1), [3.5, pitch, 2156 / 480])
     assert.deepEqual(sharedMelody[bar + 1], [])
   }
+})
+
+test('1960s through 1980s previews use distinct phrases and era-appropriate lead presets', () => {
+  const vintage = reports.filter(({periodStart}) => periodStart >= 1960 && periodStart <= 1980)
+  const scores = vintage.map(({id}) => {
+    const {pattern, voices} = researchStyles[id]
+    assert.ok(!pattern.fixedMelody, id)
+    assert.notEqual(voices.voice, 'lead-romantic-brass', id)
+    for (const bar of pattern.melody) {
+      assert.ok(bar.every(([beat, , duration], i) => beat + duration <= (bar[i+1]?.[0] ?? 4)), id)
+    }
+    return JSON.stringify(pattern.melody)
+  })
+  assert.equal(new Set(scores).size, vintage.length)
+  assert.equal(researchStyles['surf-instrumental-1960s'].voices.voice, 'black')
+  assert.equal(researchStyles['japan-band-boom-1980s'].voices.voice, 'black')
+  const acid = researchStyles['chicago-acid-house'].pattern.melody
+  assert.deepEqual(acid.flatMap((bar, i) => bar.length ? [] : [i + 1]), [2,6,8])
+  const surfHead = researchStyles['surf-instrumental-1960s'].pattern.melody[0].slice(0,4)
+  assert.deepEqual(surfHead.map(([beat,pitch]) => [beat,pitch]), [[0,64],[.25,64],[.5,64],[.75,64]])
 })
 
 for (const [id, style] of Object.entries(researchStyles)) {
@@ -58,13 +73,14 @@ for (const [id, style] of Object.entries(researchStyles)) {
       assert.ok(styleDrums(style.pattern, false, bar).every(hit => hit.pulse >= 0 && hit.pulse < 8))
     }
     const {voice, backing, drums, bass} = style.voices
-    assert.ok([...melodyTimbres, ...timbres].some(t => t.id === voice) || voice === 'salamander', voice)
+    assert.ok([...melodyTimbres, ...timbres].some(t => t.id === voice) || isSampledLabLead(voice), voice)
     assert.ok(isGuitarVoice(backing) || ['electric','felt','pulse-stack','salamander','akwf'].includes(backing), backing)
     assert.ok(['electric','big-little','akwf-sub','synth'].includes(bass), bass)
     assert.ok(['acoustic','electronic','chip', ...sampledKits.map(k => k.id)].includes(drums), drums)
     assert.ok(Object.hasOwn(improvScales, style.improv.scale))
     assert.ok(Object.hasOwn(improvTimings, style.improv.timing))
     assert.equal(style.motifs.length, 2)
+    assert.ok(style.pattern.melody.some(bar => bar.length > 0))
     for (const [bar, melody] of style.pattern.melody.entries()) {
       if (style.pattern.fixedMelody) {
         const notes = style.pattern.melody.flatMap((row, i) => row.map(([beat, pitch, gate]) => [4*i+beat, pitch, gate]))
@@ -73,7 +89,6 @@ for (const [id, style] of Object.entries(researchStyles)) {
         assert.ok(notes.some(([start, , gate]) => start < 4*(bar+1) && start+gate > 4*bar))
         continue
       }
-      assert.ok(melody.length > 0)
       assert.ok(melody.every(([beat, pitch, length]) => beat >= 0 && length > 0 && beat + length <= 4 && Number.isInteger(pitch)))
     }
   })

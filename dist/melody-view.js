@@ -1,7 +1,7 @@
 import { createApp, h } from './vendor/vue.runtime.esm-browser.prod.js'
-import { genres } from './groove.js'
+import { studioGenres as genres } from './studio-genres.js'
 import { presets, notes, melodyPalette, melodyRole, displayChordParts } from './music.js'
-import { desktopApi } from './desktop-platform.js'
+import { studioLayout } from './desktop-platform.js'
 
 /** Pads depend on harmony, not on each incoming melody note. Keep one current
  * palette and stable DOM references; feedback alone changes while Otto plays.
@@ -313,7 +313,7 @@ export function mountMobileLayout() {
   settings?.before(settingsHome)
   /** @type {HTMLDialogElement|null} */
   let settingsDialog = null
-  if (!desktopApi && settings) {
+  if (!studioLayout && settings) {
     settingsDialog = document.createElement('dialog')
     settingsDialog.className = 'appearance-dialog mobile-tempo-dialog'
     settingsDialog.setAttribute('aria-labelledby', 'mobile-tempo-title')

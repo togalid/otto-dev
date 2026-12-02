@@ -3,16 +3,20 @@ import { mountCompositionTutorial } from './composition-tutorial.js'
 import { mountDrumTutorial } from './drum-tutorial.js'
 import { mountMidiInput } from './keyboard.js'
 import { mountTutorialCourseMenu } from './tutorial-course-menu.js'
-import { mountTutorial } from './tutorial-view.js'
+import { readWebTutorialProgress } from './tutorial-resume.js'
+import { mountTutorial, tutorialTransportShortcut } from './tutorial-view.js'
 
 const courseRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-courses'))
 // The local experiment site includes a shared home; the standalone tutorial has its own entry.
 const hasLocalHome = window.location.pathname.endsWith('/dist/tutorial-web.html')
-if (hasLocalHome) {
+const hasStudio = hasLocalHome || '__TAURI__' in window || Boolean(document.querySelector('meta[name="otto-studio"]'))
+const homeHref = document.querySelector('meta[name="otto-home"]')?.getAttribute('content')
+  ?? (hasLocalHome ? '../experiments/otto-home.html' : '__TAURI__' in window ? './index.html' : null)
+if (homeHref) {
   const home = document.createElement('a')
   home.className = 'mode-back'
-  home.href = '../experiments/otto-home.html'
-  home.textContent = '← トップ'
+  home.href = homeHref
+  home.textContent = '← Ottoトップへ'
   courseRoot.querySelector('.selection-header')?.prepend(home)
 }
 const melodyRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-menu'))
@@ -25,10 +29,20 @@ let melody
 let drums
 /** @type {ReturnType<typeof mountCompositionTutorial> | undefined} */
 let composition
+const harmonyRoot = /** @type {HTMLElement} */ (document.querySelector('#tutorial-harmony'))
+/** @type {ReturnType<typeof import('./harmony-tutorial.js').mountHarmonyTutorial>|undefined} */
+let harmony
+const studioRoot = /** @type {HTMLElement} */ (document.getElementById('studio-study'))
+/** @type {(()=>void)|undefined} */
+let closeStudioStudy
+let navigation = 0
 let active = courseRoot
 
-/** @param {HTMLElement} next @param {string} mode */
-function switchScreen(next, mode) {
+/** @param {HTMLElement} next @param {string} mode @param {boolean} [restore] */
+function switchScreen(next, mode, restore = false) {
+  navigation++
+  if(active===studioRoot){closeStudioStudy?.();closeStudioStudy=undefined}
+  if (active === harmonyRoot) harmony?.stop()
   if (active === melodyRoot) melody?.close()
   if (active === drumRoot) drums?.close()
   if (active === compositionRoot) composition?.stop()
@@ -36,6 +50,12 @@ function switchScreen(next, mode) {
   next.hidden = false
   active = next
   document.body.dataset.appMode = mode
+  const url = new URL(window.location.href)
+  if (mode === 'categories') url.searchParams.delete('course')
+  else url.searchParams.set('course', mode)
+  const state = window.history.state
+  const progress = restore ? readWebTutorialProgress(mode) : undefined
+  window.history.replaceState({...state, ottoTutorial:{course:mode, progress}}, '', url)
   window.scrollTo(0,0)
 }
 
@@ -45,28 +65,67 @@ function backToCourses() {
   if (selectedCourse instanceof HTMLButtonElement) selectedCourse.focus()
 }
 
-/** @param {string} mode @param {number} [index] */
-function startCourse(mode, index) {
+/** @param {string} mode @param {number} [index] @param {boolean} [restore] @param {import('./composition-accompaniment.js').PitchedNote[]} [phrase] */
+function startCourse(mode, index, restore = false, phrase) {
   if (mode === 'tutorial' && index !== undefined) {
     melody ??= mountTutorial(melodyRoot, backToCourses)
-    switchScreen(melodyRoot, mode)
+    switchScreen(melodyRoot, mode, restore)
     melody.open()
     melody.selectLesson(index)
     melodyRoot.focus()
   } else if (mode === 'drum-tutorial') {
     drums ??= mountDrumTutorial(drumRoot, backToCourses)
-    switchScreen(drumRoot, mode)
-    drums.open()
+    switchScreen(drumRoot, mode, restore)
+    drums.open(false, restore ? readWebTutorialProgress(mode) : undefined)
     drumRoot.focus()
+  } else if (mode === 'harmony') {
+    switchScreen(harmonyRoot, mode, restore)
+    if (harmony) { harmony.open(restore,phrase); return }
+    const request = navigation
+    harmonyRoot.textContent = 'レッスンを準備しています…'
+    void import('./harmony-tutorial.js').then(({mountHarmonyTutorial}) => {
+      if (navigation !== request) return
+      harmony = mountHarmonyTutorial(harmonyRoot, backToCourses)
+      harmony.open(restore,phrase)
+    }).catch(() => {
+      if (navigation !== request) return
+      harmonyRoot.textContent = 'レッスンを読み込めませんでした。'
+      const retry = document.createElement('button')
+      retry.textContent = 'メニューに戻る'
+      retry.onclick = backToCourses
+      harmonyRoot.append(retry)
+      retry.focus()
+    })
+  } else if (mode === 'studio-study') {
+    switchScreen(studioRoot, mode, restore)
+    const request = navigation
+    studioRoot.textContent = 'レッスンを準備しています…'
+    void import('./studio-tutorial.js').then(({mountStudioTutorial}) => {
+      if (request === navigation) closeStudioStudy = mountStudioTutorial(studioRoot, backToCourses, hasStudio, restore)
+    }).catch(() => {
+      if (request !== navigation) return
+      studioRoot.textContent = 'レッスンを読み込めませんでした。'
+      const back = document.createElement('button')
+      back.textContent = 'メニューに戻る'
+      back.onclick = backToCourses
+      studioRoot.append(back)
+      back.focus()
+    })
   } else if (mode === 'composition') {
-    composition ??= mountCompositionTutorial(compositionRoot, backToCourses)
-    switchScreen(compositionRoot, mode)
-    composition.open()
+    composition ??= mountCompositionTutorial(compositionRoot, backToCourses, phrase => startCourse('harmony',undefined,false,phrase))
+    switchScreen(compositionRoot, mode, restore)
+    composition.open(restore)
   }
 }
 
 const courseHost = courseRoot.querySelector('.category-selection')
 if (courseHost) mountTutorialCourseMenu(courseHost, startCourse)
+
+const initialCourse = window.history.state?.ottoTutorial?.course ?? new URL(window.location.href).searchParams.get('course')
+if (initialCourse === 'tutorial') startCourse('tutorial', readWebTutorialProgress('tutorial') ?? 0, true)
+else if (['drum-tutorial', 'composition', 'harmony', 'studio-study'].includes(initialCourse)) {
+  startCourse(initialCourse, undefined, true)
+}
 
 mountMidiInput({
   ready: async () => { await audioContext().resume() },
@@ -75,10 +134,10 @@ mountMidiInput({
 }, hasLocalHome ? null : courseRoot.querySelector('.mode-home-actions'))
 
 document.addEventListener('keydown', event => {
-  if (event.key !== ' ' || (active !== melodyRoot && active !== drumRoot)) return
+  if (active === melodyRoot || active === compositionRoot || active === harmonyRoot || active === studioRoot) { tutorialTransportShortcut(event, active); return }
+  if (event.key !== ' ' || active !== drumRoot) return
   if (event.target instanceof Element && event.target.closest('button, input, select, textarea, [contenteditable]')) return
   event.preventDefault()
   if (event.repeat) return
-  if (active === melodyRoot) melody?.advanceMessage()
-  else drums?.advanceMessage()
+  drums?.advanceMessage()
 }, true)

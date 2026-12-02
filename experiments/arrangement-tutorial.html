@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja" data-skin="milk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otto アレンジ編</title>
+  <link rel="stylesheet" href="../dist/style.css">
+  <link rel="stylesheet" href="../dist/skins.css">
+  <link rel="stylesheet" href="./ui-catalog.css">
+  <link rel="stylesheet" href="./composition-lab.css?layout=2">
+  <link rel="stylesheet" href="./rhythm-palette.css?tray=3">
+
+  <link rel="stylesheet" href="./lab-rack.css?layout=3">
+  <script src="./research-import-map.js?titles=1"></script>
+  <script type="module" src="./composition-lab.js?style=33"></script>
+  <script type="module" src="./arrangement-tutorial.js"></script>
+  <style>
+    .arrangement-guide.tutorial-screen {min-height:0;width:100%;margin-bottom:12px}
+    .is-guided .catalog-header, .is-guided .rack-progression,
+    .is-guided .rack-score > :not(:first-child), .is-guided #idea-d > :not(.rack-layout),
+    .is-guided #idea-d .rack-unit:not([data-lesson-part]) {display:none}
+    .is-guided .rack-layout {display:grid;grid-template-columns:minmax(0,1fr)}
+    .is-guided .rack-bank:not(:has([data-lesson-part])) {display:none}
+    .is-guided .rack-score .catalog-row {flex-wrap:wrap}
+    .is-guided .lab-preset-stepper {min-width:0;max-width:100%}
+  </style>
+</head>
+<body data-app-mode="free">
+  <main class="catalog">
+    <header class="catalog-header">
+      <h1>Otto 作曲の実験室</h1>
+      <nav class="catalog-row" aria-label="Ottoのナビゲーション">
+        <a href="./otto-home.html">トップ</a>
+        <a id="library-link" href="./genre-research.html">ジャンル研究</a>
+        <button type="button" id="lab-open-studio" class="melody-deep-toggle">作曲スタジオに引き継ぐ</button>
+      </nav>
+    </header>
+    <div id="lab-studio-status" role="status"></div>
+    <section id="arrangement-guide" class="arrangement-guide tutorial-screen composition-tutorial" aria-label="アレンジ編"></section>
+    <section id="idea-d" class="catalog-card lab-workspace" aria-label="作曲の実験室"></section>
+  </main>
+</body>
+</html>

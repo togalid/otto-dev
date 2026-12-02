@@ -33,7 +33,7 @@ const maxEuro = 'https://avex.jp/max/discography/detail.php?id=1000377'
 const earlyKeys = [[0,1.27,.71],[1.75,.33,.53],[2.75,.67,.64]]
 const lateKeys = [[.5,1.15,.69],[2,.35,.6],[3.25,.31,.49]]
 const late90s = study({
-  id:'late-90s-j-rnb',title:'90年代後半のJ-R&B',bpm:94,
+  id:'late-90s-j-rnb',title:'J-R&B',bpm:94,
   chords:['Am9','Fmaj9','Cmaj9','G7','Am9','Dm9','Fmaj9','G7'],
   variants:[['明るい循環','Cmaj9 Am9 Dm9 G7 Cmaj9 Am9 Fmaj9 G7'],['短調に寄せる','Am9 Am7 Dm9 E7 Am9 Fmaj7 Dm9 E7']],
   voices:voices('lead-round','electric','electric','electronic'),

@@ -1,17 +1,18 @@
 import {studioPagePresetGroups,presetSlots,presetBeatSlots} from '../dist/presets.js'
+import {captureLabStudioMix} from './lab-studio-mix.js'
 import {groupLabStyles} from './lab-style-picker.js'
 import {mountToneRange, ampFields, mountInstrumentTone} from './lab-synth-controls.js'
-import {mountLabRack} from './lab-rack.js'
-import {guitarVoices, isGuitarVoice, isKitHit, guitarComp, layeredGuitarEvents, percussionEvents, stringEvents} from './lab-band-parts.js'
-import { setLabBassTone, labDanceMix } from './lab-bass-tone.js'
+import {mountLabRack, mountLabRackControls} from './lab-rack.js'
+import {guitarVoices, isGuitarVoice, percussionEvents, stringEvents} from './lab-band-parts.js'
+import { setLabBassTone, labDanceMix, labDrumBaseVolume } from './lab-bass-tone.js'
 import { chorusPreset, chorusPitches, chorusVolume } from './lab-chorus.js'
-import { drivenGuitar, playGuitarStroke, sampledBass, sampledBacking } from './lab-sampled-voices.js'
+import { isSampledLabLead, sampledLabLead, drivenGuitar, playGuitarStroke, sampledBass, sampledBacking } from './lab-sampled-voices.js'
 import { researchStyles, isResearchStyle, researchField } from './research-styles.js'
 import { sampledKits, loadLabDrumSamples } from './lab-drum-samples.js'
-import { touhouPattern, touhouVoices, touhouChords, compingEvents, styleDrums, styleBacking, styleBass } from './lab-style-sample.js'
+import { touhouPattern, touhouVoices, touhouChords } from './lab-style-sample.js'
 import { presetChord } from './lab-chord-symbol.js'
 import { recordedChord } from '../dist/chord-harmony.js'
-import { arrangeLabPhrase, phraseStyles } from './lab-phrase-arrange.js'
+import { phraseStyles } from './lab-phrase-arrange.js'
 import { ref } from '../dist/vendor/vue.runtime.esm-browser.prod.js'
 import { mountMotifTray } from './motif-tray.js'
 import { mountRhythmPalette } from './rhythm-palette.js'
@@ -24,19 +25,15 @@ import { mountMelodyVoiceChoice } from '../dist/part-steppers.js'
 import { DrumSynth, rhythmPatterns, sketchDrumTimbre } from '../dist/rhythm.js'
 import { melodyTimbres, timbres } from '../dist/timbres.js'
 
-// Serve the mixer-aware audio modules under fresh URLs on the static lab server.
-const harmonyModuleUrl = '../dist/music.js?labChord=2'
-const {chordConfig, chordFromMidi, chordLabel, chordNotes, rootPitch} = /** @type {typeof import('../dist/music.js')} */ (await import(harmonyModuleUrl))
-const scorePadUrl = '../dist/score-pad.js?labChord=5'
-const {mountScorePad} = /** @type {typeof import('../dist/score-pad.js')} */ (await import(scorePadUrl))
-const effectsModuleUrl = './backing-effects.js?mix=2'
-const samplerModuleUrl = './salamander-preview.js?mix=2'
-const improvModuleUrl = './lab-improv.js?motifSlots=5'
-const [{createBackingEffects}, {createSalamanderPreview}, {fixedPhraseRhythm, improvRhythm, improviseBar, improvDefaults, improvScales}] = await Promise.all([
-  /** @type {Promise<typeof import('./backing-effects.js')>} */ (import(effectsModuleUrl)),
-  /** @type {Promise<typeof import('./salamander-preview.js')>} */ (import(samplerModuleUrl)),
-  /** @type {Promise<typeof import('./lab-improv.js')>} */ (import(improvModuleUrl)),
-])
+import {chordConfig, chordFromMidi, chordLabel, chordNotes, rootPitch} from '../dist/music.js'
+import {mountScorePad} from '../dist/score-pad.js'
+import {createBackingEffects} from './backing-effects.js'
+import {createSalamanderPreview} from './salamander-preview.js'
+import {improvDefaults, improvScales} from './lab-improv.js'
+import {compingEvent, drumEvent} from './lab-bar-events.js'
+import {labBarContext, planLabDrums, planLabMelody, planLabBacking, planLabGuitar, planLabBass} from './lab-bar-planner.js'
+import {mountLabRecording} from './lab-recording.js'
+import {startLabBarClock} from './lab-playback-clock.js'
 
 /** @param {'melody'|'backing'|'guitar'} part */
 function effectControls(part) {
@@ -51,7 +48,7 @@ function effectControls(part) {
 const feelOptions = '<option value="straight">ストレート · 拍どおり</option><option value="rock">ロック · タイトなタイミング</option><option value="funk">ファンク · 強弱のニュアンス</option><option value="funk/purdieshuffle">シャッフル · 跳ねる裏拍</option>'
 
 const sectionParts = [
-  {id:'chorus', label:'コーラス', voices:['lead-glass', 'lead-bowed', 'lead-pulse'], techniques:['見せ場だけ', '長い音に重ねる', '見せ場を3声に']},
+  {id:'chorus', label:'コーラス', voices:['lead-glass', 'lead-bowed', 'lead-pulse', 'lead-marimba'], techniques:['見せ場だけ', '長い音に重ねる', '見せ場を3声に']},
   {id:'brass', label:'ブラス', voices:['saw-brass', 'supersaw'], techniques:['短いヒット', '裏拍で刻む', '長く伸ばす']},
   {id:'strings', label:'ストリングス', voices:['strings', 'pad'], techniques:['コードを伸ばす', '短く刻む', '上声でつなぐ']},
 ]
@@ -67,8 +64,9 @@ function rackOutput(part) {
   return partMeter(rackContext ??= audioContext(), rackChannels[part])
 }
 
-const panel = document.getElementById('idea-d')
-if (!(panel instanceof HTMLElement)) throw new Error('案 D が見つかりません。')
+const workspace = document.getElementById('idea-d')
+if (!(workspace instanceof HTMLElement)) throw new Error('案 D が見つかりません。')
+const panel = workspace
 panel.innerHTML = `
   <div class="catalog-row"><button type="button" data-play class="melody-deep-toggle">ループ再生</button>
     <div class="lab-preset-stepper">
@@ -246,8 +244,7 @@ panel.innerHTML = `
 const partList = panel.querySelector('.lab-style-parts')
 if (!(partList instanceof HTMLElement)) throw new Error('試聴パートが見つかりません。')
 
-/** @type {Map<string, HTMLInputElement>} */
-const mixer = new Map()
+const mixer = mountLabRackControls(partList, updateMix)
 /** @type {string|null} */
 let soloPart = null
 /** @type {Set<string>} */
@@ -257,100 +254,6 @@ const mutedParts = new Set()
 function mixLevel(part) {
   if (mutedParts.has(part) || (soloPart && soloPart !== part)) return 0
   return (mixer.get(part)?.valueAsNumber ?? 100) / 100
-}
-
-const orderStatus = document.createElement('span')
-orderStatus.className = 'lab-order-status'
-orderStatus.setAttribute('role', 'status')
-partList.after(orderStatus)
-
-/** @type {HTMLLIElement | null} */
-let draggedPart = null
-/** @type {HTMLLIElement | null} */
-let dropTarget = null
-
-function clearPartDrop() {
-  dropTarget?.removeAttribute('data-part-drop')
-  dropTarget = null
-}
-
-/** @param {HTMLLIElement} row */
-function announcePartPosition(row) {
-  const position = Array.from(partList?.children ?? []).indexOf(row) + 1
-  orderStatus.textContent = `${row.querySelector('strong')?.textContent}を${position}番目に移動しました。`
-}
-
-for (const row of Array.from(partList.children)) {
-  if (!(row instanceof HTMLLIElement)) continue
-  const heading = row.querySelector('strong')
-  if (!heading) continue
-  const part = row.dataset.mixPart
-  if (part) {
-    const label = document.createElement('label')
-    label.className = 'lab-part-volume'
-    label.innerHTML = '<span>音量</span><input type="range" min="0" max="125" value="100"><output>100%</output>'
-    const slider = label.querySelector('input')
-    const value = label.querySelector('output')
-    if (slider && value) {
-      mixer.set(part, slider)
-      slider.setAttribute('aria-label', `${heading.textContent}の音量`)
-      slider.setAttribute('aria-valuetext', value.value)
-      slider.addEventListener('input', () => {
-        value.value = `${slider.value}%`
-        slider.setAttribute('aria-valuetext', value.value)
-        updateMix(part)
-      })
-      row.insertBefore(label, row.querySelector('details'))
-    }
-  }
-  heading.classList.add('lab-part-handle')
-  heading.draggable = true
-  heading.tabIndex = 0
-  heading.title = 'ドラッグまたは上下キーで並べ替え'
-  heading.setAttribute('aria-label', `${heading.textContent}の表示位置を並べ替え（上下キー）`)
-  heading.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-    event.preventDefault()
-    const up = event.key === 'ArrowUp'
-    const neighbor = up ? row.previousElementSibling : row.nextElementSibling
-    if (!neighbor) return
-    if (up) neighbor.before(row)
-    else neighbor.after(row)
-    heading.focus()
-    announcePartPosition(row)
-  })
-  heading.addEventListener('dragstart', event => {
-    if (!event.dataTransfer) return
-    draggedPart = row
-    event.dataTransfer.effectAllowed = 'move'
-    event.dataTransfer.setData('text/plain', heading.textContent ?? '')
-    event.dataTransfer.setDragImage(row, 16, 16)
-  })
-  heading.addEventListener('dragend', () => {
-    draggedPart = null
-    clearPartDrop()
-  })
-  row.addEventListener('dragover', event => {
-    clearPartDrop()
-    if (!draggedPart || draggedPart === row || !event.dataTransfer) return
-    event.preventDefault()
-    event.dataTransfer.dropEffect = 'move'
-    const bounds = row.getBoundingClientRect()
-    row.dataset.partDrop = event.clientY < bounds.top + bounds.height / 2 ? 'before' : 'after'
-    dropTarget = row
-  })
-  row.addEventListener('dragleave', event => {
-    if (dropTarget === row && !(event.relatedTarget instanceof Node && row.contains(event.relatedTarget))) clearPartDrop()
-  })
-  row.addEventListener('drop', event => {
-    if (!draggedPart || dropTarget !== row) return
-    event.preventDefault()
-    if (row.dataset.partDrop === 'before') row.before(draggedPart)
-    else row.after(draggedPart)
-    announcePartPosition(draggedPart)
-    clearPartDrop()
-    draggedPart = null
-  })
 }
 
 const play = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-play]'))
@@ -442,7 +345,7 @@ for (const [source, part] of /** @type {[HTMLSelectElement, string][]} */ ([
 
 const yamahaC5 = {id:'salamander', label:'Yamaha C5（Salamander）'}
 const voice = voicePicker('[data-voice]', 'メロディ', [
-  ...melodyTimbres, yamahaC5, ...timbres.filter(timbre => timbre.id !== 'piano'),
+  ...melodyTimbres, yamahaC5, {id:'black', label:'Karoryfer Black（リードギター）'}, ...timbres.filter(timbre => timbre.id !== 'piano'),
 ], 'lead-round')
 const kit = voicePicker('[data-kit]', 'ドラム', [
   {id:'acoustic', label:'アコースティック'},
@@ -509,22 +412,29 @@ function isSampledBacking(id) {
   return id === 'salamander' || id === 'akwf'
 }
 const chords = [[60, 64, 67], [57, 60, 64]]
-/** @type {ReturnType<typeof createSalamanderPreview> | undefined} */
-let melodyPiano
-function prepareMelodyPiano() {
-  if (!melodyPiano) {
-    melodyPiano = createSalamanderPreview(audioContext(), undefined, .29, melodyEffects?.input)
-    melodyPiano.setLevel(mixLevel('melody'))
+/** @type {Map<string, ReturnType<typeof sampledLabLead>>} */
+const melodySamples = new Map()
+/** @param {string} id */
+function prepareMelodySample(id) {
+  let player = melodySamples.get(id)
+  if (!player) {
+    const context = audioContext()
+    player = sampledLabLead(context, id, prepareMelodyEffects().input, .29)
+    player.setLevel(mixLevel('melody'))
+    melodySamples.set(id, player)
   }
-  return melodyPiano.ready()
+  return player.ready()
 }
-voice.addEventListener('change', () => {
-  if (voice.value === yamahaC5.id && playing && melodyEnabled.checked) void prepareMelodyPiano().catch(showMelodyPianoError)
-})
-/** @param {unknown} error */
-function showMelodyPianoError(error) {
-  if (playing && voice.value === yamahaC5.id) status.textContent = error instanceof Error ? error.message : 'Yamaha C5を読み込めませんでした。'
+async function loadMelodySample() {
+  const id = voice.value
+  if (!melodyEnabled.checked || !isSampledLabLead(id)) return
+  try {
+    await prepareMelodySample(id)
+  } catch (error) {
+    if (playing && voice.value === id) status.textContent = error instanceof Error ? error.message : 'メロディ音源を読み込めませんでした。'
+  }
 }
+voice.addEventListener('change', () => { if (playing) void loadMelodySample() })
 const melody = new Instrument()
 const melodyPlayer = /** @type {HTMLSelectElement} */ (panel.querySelector('select[data-melody-player]'))
 const melodyPads = panel.querySelector('[data-melody-pads]')
@@ -561,7 +471,7 @@ function motifName(durations, label) {
 function afterMotifEdit() {
   sampleMotifsEdited = true
   if (motifs.value.length && melodyPlayer.value === 'self') {
-    melodyPlayer.value = recordedNotes.length ? 'recorded' : 'otto'
+    melodyPlayer.value = recording.notes.length ? 'recorded' : 'otto'
     showMelodyMode()
   } else if (motifs.value.length && melodyPlayer.value === 'phrase' && arrangement !== 'touhou' && !isResearchStyle(arrangement)) {
     melodyPlayer.value = 'otto'
@@ -646,8 +556,6 @@ function prepareMelodyEffects() {
   melodyEffects.tempo(arrangement ? 60 / progresses[arrangement].bpm : quarter)
   return melodyEffects
 }
-const record = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-melody-rec]'))
-const undoNote = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-melody-undo]'))
 const arrangePhrase = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-phrase-arrange]'))
 const phraseStyle = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-phrase-style]'))
 let arrangeRecorded = false
@@ -655,18 +563,12 @@ phraseStyle.addEventListener('change', () => showArrangementPreview())
 arrangePhrase.addEventListener('click', () => {
   arrangeRecorded = !arrangeRecorded
   if (melodyPlayer.value !== 'recorded' && melodyPlayer.value !== 'otto') {
-    melodyPlayer.value = recordedNotes.length ? 'recorded' : 'otto'
+    melodyPlayer.value = recording.notes.length ? 'recorded' : 'otto'
     showMelodyMode()
   } else {
-    showRecordedNotes()
+    recording.refresh()
   }
 })
-const clearNotes = /** @type {HTMLButtonElement} */ (panel.querySelector('[data-melody-clear]'))
-const order = /** @type {HTMLElement} */ (panel.querySelector('[data-melody-order]'))
-/** @type {number[]} */
-let recordedNotes = []
-/** @type {number[] | null} */
-let draftNotes = null
 let recordedCursor = 0
 const arrangePreview = /** @type {HTMLElement} */ (panel.querySelector('[data-arrange-preview]'))
 const arrangeState = /** @type {HTMLElement} */ (panel.querySelector('[data-arrange-state]'))
@@ -674,19 +576,9 @@ const arrangeOriginal = /** @type {HTMLOutputElement} */ (panel.querySelector('[
 const arrangeResult = /** @type {HTMLOutputElement} */ (panel.querySelector('[data-arrange-result]'))
 const arrangePlayed = /** @type {HTMLElement} */ (panel.querySelector('[data-arrange-played]'))
 
-function recordedRhythm() {
-  const settings = {
-    count:Number(improvCount.value),
-    timing:improvTiming,
-  }
-  const patterns = motifs.value.map(motif => motif.durations)
-  const ties = motifs.value.flatMap((motif, index) => motif.tieBefore ? [index] : [])
-  return improvRhythm(settings, () => .5, patterns, 0, ties)
-}
-
 function showArrangementPreview() {
   const active = arrangeRecorded && ['otto', 'recorded'].includes(melodyPlayer.value)
-  arrangePhrase.disabled = draftNotes !== null || (!recordedNotes.length && !motifs.value.length)
+  arrangePhrase.disabled = recording.draft !== null || (!recording.notes.length && !motifs.value.length)
   arrangePhrase.setAttribute('aria-pressed', String(active))
   arrangePreview.hidden = arrangePhrase.disabled
   if (arrangePreview.hidden) return
@@ -697,144 +589,51 @@ function showArrangementPreview() {
   arrangePlayed.textContent = ''
 }
 
-/** @type {Map<number, HTMLElement>} */
-const keyOrders = new Map()
-
-/** @param {number} index */
-function ordinal(index) {
-  return index < 20 ? String.fromCodePoint(0x2460 + index) : `${index + 1}.`
-}
-
-function showRecordedNotes() {
-  const notes = draftNotes ?? recordedNotes
-  record.setAttribute('aria-pressed', String(draftNotes !== null))
-  record.textContent = draftNotes === null ? 'Rec' : '録音を確定'
-  record.setAttribute('aria-label', draftNotes === null ? 'メロディの音順を録音' : 'メロディの録音を確定')
-  clearNotes.disabled = !notes.length && !recordedNotes.length
-  undoNote.disabled = !notes.length
-  showArrangementPreview()
-  order.textContent = notes.length
-    ? notes.map((midi, index) => `${ordinal(index)} ${midiKey(midi).label}`).join('  ')
-    : draftNotes ? '鍵盤を押して音順を入力' : '鍵盤を押して音順を入力'
-  for (const [midi, marker] of keyOrders) {
-    marker.textContent = notes.flatMap((note, index) => note === midi ? [ordinal(index)] : []).join(' ')
-  }
-}
-
 function showMelodyMode() {
   melody.silence()
   manualMelody.silence()
-  melodyPiano?.silence()
+  melodySamples.forEach(player => player.silence())
   recordedCursor = 0
   const mode = melodyPlayer.value
   improvSettings.hidden = mode !== 'otto' && mode !== 'recorded'
   improvScale.closest('label')?.toggleAttribute('hidden', mode === 'recorded')
   phraseFeel.hidden = mode !== 'phrase'
-  showRecordedNotes()
+  recording.refresh()
 }
 
-function finishMelodyRecording() {
-  if (draftNotes === null) return
-  const notes = draftNotes
-  draftNotes = null
-  if (!notes.length) {
-    showRecordedNotes()
-    return
-  }
-  recordedNotes = notes
-  arrangeRecorded = false
-  melodyPlayer.value = 'recorded'
-  melodyEnabled.checked = true
-  showMelodyMode()
-  if (playing && voice.value === yamahaC5.id) void prepareMelodyPiano().catch(showMelodyPianoError)
-}
-
-record.addEventListener('click', () => {
-  if (draftNotes !== null) {
-    finishMelodyRecording()
-    return
-  }
-  draftNotes = []
-  melody.silence()
-  melodyPiano?.silence()
-  showRecordedNotes()
-})
-undoNote.addEventListener('click', () => {
-  const notes = draftNotes ?? recordedNotes
-  notes.pop()
-  if (!draftNotes) {
-    recordedCursor = 0
-    if (!notes.length) {
-      arrangeRecorded = false
-      melodyPlayer.value = 'otto'
-      showMelodyMode()
-    }
-  }
-  showRecordedNotes()
-})
-clearNotes.addEventListener('click', () => {
-  recordedNotes = []
-  arrangeRecorded = false
-  if (draftNotes) draftNotes = []
-  recordedCursor = 0
-  showRecordedNotes()
-})
-melodyPlayer.addEventListener('change', () => {
-  if (melodyPlayer.value === 'recorded' && draftNotes?.length) finishMelodyRecording()
-  else showMelodyMode()
-})
-
-let whiteKey = 0
-for (let midi = 60; midi <= 72; midi++) {
-  const key = midiKey(midi)
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.className = key.black ? 'lab-mini-black' : 'lab-mini-white'
-  if (key.black) button.style.setProperty('--key-edge', `${whiteKey * 12.5}%`)
-  else whiteKey++
-  button.setAttribute('aria-label', key.label)
-  const marker = document.createElement('span')
-  marker.className = 'lab-mini-order'
-  marker.setAttribute('aria-hidden', 'true')
-  const name = document.createElement('span')
-  name.textContent = key.label
-  button.append(marker, name)
-  keyOrders.set(midi, marker)
-  button.addEventListener('click', async () => {
-    if (draftNotes) {
-      draftNotes.push(midi)
-      showRecordedNotes()
-    } else if (melodyPlayer.value === 'otto' || melodyPlayer.value === 'recorded') {
-      recordedNotes.push(midi)
-      melodyEnabled.checked = true
-      if (melodyPlayer.value === 'otto') {
-        melodyPlayer.value = 'recorded'
-        showMelodyMode()
-        if (playing && voice.value === yamahaC5.id) void prepareMelodyPiano().catch(showMelodyPianoError)
-      } else {
-        showRecordedNotes()
-      }
-    }
+const recording = mountLabRecording(panel, melodyPads, {
+  mode:melodyPlayer,
+  enabled:melodyEnabled,
+  onChange:showArrangementPreview,
+  onModeChange:showMelodyMode,
+  resetArrangement:() => { arrangeRecorded = false },
+  resetCursor:() => { recordedCursor = 0 },
+  onStart() {
+    melody.silence()
+    melodySamples.forEach(player => player.silence())
+  },
+  loadSample() { if (playing) void loadMelodySample() },
+  async audition(midi) {
     try {
       prepareMelodyEffects().active(true)
       await manualMelody.ready()
       if (panel.hidden) return
       const length = melodyTechnique.value === 'short' ? .12 : melodyTechnique.value === 'legato' ? .5 : .28
-      if (voice.value === yamahaC5.id) {
-        await prepareMelodyPiano()
-        if (!panel.hidden && voice.value === yamahaC5.id) {
-          melodyPiano?.playAt([midi], audioContext().currentTime + .01, length)
+      const id = voice.value
+      if (isSampledLabLead(id)) {
+        await prepareMelodySample(id)
+        if (!panel.hidden && voice.value === id) {
+          melodySamples.get(id)?.playAt([midi], audioContext().currentTime + .01, length)
         }
       } else {
-        manualMelody.setTimbre(voice.value)
+        manualMelody.setTimbre(id)
         manualMelody.playAt([midi], audioContext().currentTime + .01, length)
       }
     } catch {
       status.textContent = '音を再生できませんでした。'
     }
-  })
-  melodyPads.append(button)
-}
+  },
+})
 const drums = new DrumSynth(new Instrument())
 const percussion = new DrumSynth(new Instrument(), 'percussion')
 percussion.timbre = 'electronic'
@@ -850,7 +649,7 @@ const bassToneControls = bassTonePanel.querySelector('[data-bass-tone-controls]'
 const bassFilter = bass.toneSettings
 const bassToneFields = [
   ...ampFields(key => bassFilter.amp[key], (key,value) => { bassFilter.amp[key] = value }),
-  {label:'サブベース（−1オクターブ）', min:0, max:75, step:1, unit:'%', get:()=>Math.round(bass.subLevel*100), set:value=>{bass.subLevel=value/100}},
+  {label:'サブベース（−1オクターブ）', min:0, max:75, step:1, unit:'%', get:()=>Math.round(bass.subLevel*100), set:(/** @type {number} */ value)=>{bass.subLevel=value/100}},
   {label:'カットオフ', min:60, max:2200, step:10, unit:' Hz', get:()=>bassFilter.cutoff, set:(/** @type {number} */ value)=>{bassFilter.cutoff=value}},
   {label:'レゾナンス', min:0.5, max:10, step:.1, unit:'', get:()=>bassFilter.resonance, set:(/** @type {number} */ value)=>{bassFilter.resonance=value}},
   {label:'フィルターの開き幅', min:0, max:4, step:.1, unit:' oct', get:()=>bassFilter.filter.amount, set:(/** @type {number} */ value)=>{bassFilter.filter.amount=value}},
@@ -860,7 +659,7 @@ const bassToneFields = [
 ].map(field => mountToneRange(bassToneControls, field, () => bass.applyToneSettings()))
 
 const partTonePanels = [
-  mountInstrumentTone(panel, 'melody', voice, [melody, manualMelody], id => id !== yamahaC5.id),
+  mountInstrumentTone(panel, 'melody', voice, [melody, manualMelody], id => !isSampledLabLead(id)),
   mountInstrumentTone(panel, 'backing', piano, [backing], id => !isSampledBacking(id)),
   ...sections.map(section => mountInstrumentTone(panel,section.id,section.voice,[section.instrument],id => id !== 'vsco')),
 ]
@@ -881,7 +680,6 @@ const bassSamples = new Map()
 const bassStatus = document.createElement('span')
 bassStatus.setAttribute('role', 'status')
 panel.querySelector('[data-bass-voice]')?.after(bassStatus)
-const bassPhrase = [[0,36], [2,36], [3,43], [4,45], [6,45], [7,40]]
 /** @type {Map<string, Promise<Map<number, AudioBuffer>>>} */
 const kitLoads = new Map()
 /** @type {Map<string, Map<number, AudioBuffer>>} */
@@ -987,7 +785,7 @@ function showProgressionChoices() {
     progressionChoice.add(new Option('引き継いだ進行', carriedProgression, false, true))
   }
   const style = arrangement ?? 'custom'
-  const variants = progressionVariants[style] ?? []
+  const variants = arrangement ? progressionVariants[arrangement] ?? [] : []
   if (variants.length) {
     const group = document.createElement('optgroup')
     group.label = 'スタイルのアレンジ'
@@ -1128,8 +926,8 @@ function harmonyForBar(bar) {
 
 let playing = false
 let generation = 0
-/** @type {ReturnType<typeof setInterval> | undefined} */
-let timer
+/** @type {(()=>void)|undefined} */
+let stopClock
 
 /** @param {Section} section */
 function silenceSection(section) {
@@ -1171,10 +969,11 @@ async function loadSection(section) {
 function stop() {
   generation++
   playing = false
-  clearInterval(timer)
+  stopClock?.()
+  stopClock = undefined
   melody.silence()
   manualMelody.silence()
-  melodyPiano?.silence()
+  melodySamples.forEach(player => player.silence())
   sections.forEach(silenceSection)
   effects?.active(false)
   melodyEffects?.active(false)
@@ -1191,8 +990,105 @@ function stop() {
   play.textContent = 'ループ再生'
 }
 
+/** @param {number} bar */
+function barContext(bar) {
+  const current = arrangement ? progresses[arrangement] : null
+  const barCount = activeChords().length
+  return labBarContext({bar, current, barCount, style:arrangement,
+    secondsPerBeat:current ? 60 / current.bpm : quarter,
+    harmony:harmonyForBar(bar), nextHarmony:harmonyForBar((bar + 1) % barCount)})
+}
+
+/** @param {ReturnType<typeof barContext>} ctx @param {number} lastNote @param {number} cursor */
+function barMelody(ctx, lastNote, cursor) {
+  return planLabMelody(ctx, {
+    written: /** @type {import('./lab-phrase-arrange.js').Note[]} */ (ctx.current?.melody[ctx.styleBar] ?? phrase),
+    mode:melodyPlayer.value, retime:sampleMotifsEdited && (arrangement === 'touhou' || isResearchStyle(arrangement)),
+    fitHarmony:!!progressionChoice.value,
+    settings:{scale: /** @type {keyof typeof improvScales} */ (improvScale.value), count:Number(improvCount.value), timing:improvTiming},
+    motifs:motifs.value.map(motif => motif.durations), ties:motifs.value.flatMap((motif, index) => motif.tieBefore ? [index] : []),
+    recordedNotes:recording.notes, arrangeStyle:arrangeRecorded ? /** @type {keyof typeof phraseStyles} */ (phraseStyle.value) : null,
+    articulation:melodyTechnique.value, feel:melodyFeel.value, lastNote, cursor,
+  })
+}
+
+/** @param {ReturnType<typeof barContext>} ctx @param {string} feel */
+function barBacking(ctx, feel) {
+  return planLabBacking(ctx, {feel, technique:technique.value,
+    hasGuitar:isGuitarVoice(arrangement ? presets[arrangement].backing : ''), editedChords:!!progressionChoice.value})
+}
+
+/** @param {ReturnType<typeof barContext>} ctx */
+function barGuitar(ctx) {
+  return planLabGuitar(ctx, {voice:guitarVoice.value, mode:guitarTechnique.value,
+    hasGuitar:isGuitarVoice(arrangement ? presets[arrangement].backing : ''), editedChords:!!progressionChoice.value})
+}
+
+/** @type {Map<number,{key:string,result:ReturnType<typeof barMelody>}>} */
+const heardAdlib = new Map()
+/** @param {ReturnType<typeof barContext>} ctx */
+function adlibKey(ctx) {
+  return JSON.stringify([arrangement, ctx.harmony, improvTiming, improvScale.value, improvCount.value,
+    motifs.value, arrangeRecorded, phraseStyle.value, melodyTechnique.value])
+}
+const hasLabMelody = () => melodyPlayer.value === 'recorded' ? recording.notes.length > 0 : melodyPlayer.value !== 'self'
+
+function studioScore() {
+  const rows = activeChords()
+  /** @type {Record<'melody'|'backing'|'drums'|'bass',import('../dist/studio-style.js').StudioNote[]>} */
+  const score = {melody:[], backing:[], drums:[], bass:[]}
+  let previous = 67
+  let cursor = 0
+  const feel = drumFeel.value
+  const useGuitar = guitarEnabled.checked && mixLevel('guitar') > 0 && (!backingEnabled.checked || !mixLevel('backing'))
+  for (let bar = 0; bar < rows.length; bar++) {
+    const ctx = barContext(bar)
+    const offset = bar * 4
+    if (hasLabMelody()) {
+      const heard = melodyPlayer.value === 'otto' && heardAdlib.get(bar)
+      const result = heard && heard.key === adlibKey(ctx) ? heard.result : barMelody(ctx, previous, cursor)
+      for (const {beat, note, duration} of result.notes) {
+        score.melody.push({beat:Math.max(0, offset + beat + result.timingOffset / ctx.secondsPerBeat), midi:note, duration})
+      }
+      previous = result.notes.at(-1)?.note ?? previous
+      cursor = result.cursor
+    }
+    const {drumHits} = planLabDrums(ctx, drumTechnique.value, hits)
+    for (const hit of drumHits) {
+      const {beat} = drumEvent(feel)(hit)
+      const midi = hit.sound === 'kick' ? 0 : hit.sound === 'snare' ? 1 : (hit.duration ?? 0) >= .2 ? 3 : 2
+      score.drums.push({beat:offset + beat, midi, duration:.25})
+    }
+    for (const {beat, pitch, duration} of planLabBass(ctx, bassFeel.value === 'follow' ? feel : bassFeel.value, drumHits, bassTechnique.value)) {
+      score.bass.push({beat:offset + beat, midi:pitch, duration})
+    }
+    const backingStyle = backingFeel.value === 'follow' ? feel : backingFeel.value
+    const guitarStyle = guitarFeel.value === 'follow' ? feel : guitarFeel.value
+    const events = useGuitar ? barGuitar(ctx).events.map(compingEvent(guitarStyle, ctx.harmony)) : barBacking(ctx, backingStyle)
+    for (const {beat, length, notes} of events) {
+      for (const midi of notes) score.backing.push({beat:offset + beat, midi, duration:length})
+    }
+  }
+  return {style:arrangement ?? 'custom', bpm:arrangement ? progresses[arrangement].bpm : 60 / quarter, rows, ...score}
+}
+
+document.getElementById('lab-open-studio')?.addEventListener('click', event => {
+  event.preventDefault()
+  try {
+    commitPendingChord()
+    recording.finish()
+    const id = crypto.randomUUID()
+    const payload = {...studioScore(), ...captureLabStudioMix(panel, soloPart, arrangement ?? 'custom')}
+    sessionStorage.setItem('otto.lab.' + id, JSON.stringify(payload))
+    location.assign('../dist/index.html?lab=' + id)
+  } catch {
+    const message = document.getElementById('lab-studio-status')
+    if (message) message.textContent = '曲を引き継げませんでした。もう一度お試しください。'
+  }
+})
+
 async function start() {
-  finishMelodyRecording()
+  recording.finish()
   const request = ++generation
   playing = true
   play.textContent = '停止'
@@ -1207,115 +1103,34 @@ async function start() {
     if (request !== generation) return
     const context = audioContext()
     await Promise.all([loadSamples(), loadGuitar(), loadPercussion(), loadDrumKit(), loadBass(), ...sections.map(loadSection),
-      melodyEnabled.checked && voice.value === yamahaC5.id ? prepareMelodyPiano().catch(showMelodyPianoError) : undefined,
+      loadMelodySample(),
     ])
     if (request !== generation) return
     effects.active(backingEnabled.checked)
     melodyEffects?.active(melodyEnabled.checked)
-    let next = context.currentTime + .04
-    let bar = 0
     let lastImprovNote = 67
     recordedCursor = 0
     showArrangementPreview()
-    function schedule() {
-      const now = context.currentTime
-      if (next > now + .05) return
-      if (next < now) next = now + .02
-      const current = arrangement ? progresses[arrangement] : null
-      const secondsPerBeat = current ? 60 / current.bpm : quarter
-      const barCount = activeChords().length
-      bar %= barCount
-      const styleBar = current ? bar % current.melody.length : bar
-      const harmony = harmonyForBar(bar)
-      const nextHarmony = harmonyForBar((bar + 1) % barCount)
-      const touhou = arrangement === 'touhou'
-      const harmonyAt = (/** @type {number} */ beat) => harmony.filter(chord => chord.beat <= beat + 1e-9).at(-1) ?? harmony[0]
-      const chordAt = (/** @type {number} */ beat) => {
-        const {root, notes} = harmonyAt(beat)
-        return [root, ...notes]
-      }
-      const styleDrumHits = current ? styleDrums(current, touhou, styleBar) : hits
-      let drumHits = hits
-      if (drumTechnique.value === 'style') drumHits = styleDrumHits.filter(hit => isKitHit(hit.sound))
-      else if (drumTechnique.value === 'half') {
-        drumHits = [
-          ...hits.filter(hit => hit.sound === 'hat'),
-          ...[0, 3, 5].map(pulse => ({pulse, sound:'kick', velocity:.9})),
-          {pulse:4, sound:'snare', velocity:.95},
-        ]
-      } else if (drumTechnique.value === 'fill' && bar === 3) {
-        drumHits = [
-          ...hits.filter(hit => hit.pulse < 6),
-          ...[.62, .76, .66, .96].map((velocity, step) => ({pulse:6 + step / 2, sound:'snare', velocity})),
-        ]
-      }
-      const hasMelody = melodyPlayer.value === 'recorded' ? recordedNotes.length > 0 : melodyPlayer.value !== 'self'
-      if ((melodyEnabled.checked || chorus.enabled.checked) && hasMelody && draftNotes === null) {
-        const sampledMelody = voice.value === yamahaC5.id
+    stopClock = startLabBarClock(context, () => activeChords().length, (bar, next) => {
+      const ctx = barContext(bar)
+      const {secondsPerBeat, styleBar, harmony, harmonyAt, chordAt} = ctx
+      const {styleDrumHits, drumHits} = planLabDrums(ctx, drumTechnique.value, hits)
+      if ((melodyEnabled.checked || chorus.enabled.checked) && hasLabMelody() && recording.draft === null) {
+        const sampledMelody = isSampledLabLead(voice.value)
         if (!sampledMelody) melody.setTimbre(voice.value)
-        const adlib = melodyPlayer.value === 'otto'
-        const recorded = melodyPlayer.value === 'recorded'
-        const useFixedRhythm = !adlib && !recorded && sampleMotifsEdited && (arrangement === 'touhou' || isResearchStyle(arrangement))
-        const phraseMotifs = adlib || recorded || useFixedRhythm ? motifs.value.map(motif => motif.durations) : []
-        const ties = motifs.value.flatMap((motif, index) => motif.tieBefore ? [index] : [])
-        const settings = {
-          scale: /** @type {keyof typeof improvScales} */ (improvScale.value),
-          count: Number(improvCount.value),
-          timing:improvTiming,
-        }
-        const rhythm = recorded ? recordedRhythm() : []
-        const written = /** @type {import('./lab-phrase-arrange.js').Note[]} */ (current?.melody[styleBar] ?? phrase)
-        const fixed = useFixedRhythm
-          ? fixedPhraseRhythm(written, phraseMotifs, ties)
-          : written
-        const fixedMelody = !adlib && !recorded && isResearchStyle(arrangement) && researchStyles[arrangement].pattern.fixedMelody
-        const original = recorded
-          ? rhythm.map(({beat, length, tied}) => {
-            const pitch = recordedNotes[recordedCursor]
-            recordedCursor = (recordedCursor + 1) % recordedNotes.length
-            return /** @type {import('./lab-phrase-arrange.js').Note} */ ([beat, pitch, length, !!tied])
-          })
-          : adlib
-            ? improviseBar(settings, chordAt, lastImprovNote, Math.random, phraseMotifs, bar, ties)
-            : progressionChoice.value && current && !fixedMelody
-              ? fixed.map((/** @type {import('./lab-phrase-arrange.js').Note} */ note) => {
-                const [beat, pitch, length] = note
-                const {root, notes} = harmonyAt(beat)
-                const chordPitches = new Set([root, ...notes].map(note => note % 12))
-                for (let distance = 0; distance <= 6; distance++) {
-                  if (chordPitches.has((pitch - distance) % 12)) return /** @type {import('./lab-phrase-arrange.js').Note} */ ([beat, pitch - distance, length, note[3], note[4]])
-                  if (chordPitches.has((pitch + distance) % 12)) return /** @type {import('./lab-phrase-arrange.js').Note} */ ([beat, pitch + distance, length, note[3], note[4]])
-                }
-                return note
-              })
-              : fixed
-        const arranged = arrangeRecorded && (adlib || recorded)
-        const notes = arranged ? arrangeLabPhrase(
-          /** @type {import('./lab-phrase-arrange.js').Note[]} */ (original),
-          /** @type {keyof typeof phraseStyles} */ (phraseStyle.value), bar, chordAt,
-          improvScales[settings.scale].pitches, arrangement === 'soul' ? 7 : 0,
-        ) : original
-        if (arranged && bar > 0) {
-          arrangePlayed.textContent = `${bar + 1}小節目 · ${original.length}音 → ${notes.length}音`
-        }
-        lastImprovNote = notes[notes.length - 1]?.[1] ?? lastImprovNote
-        const articulation = melodyTechnique.value
-        const feelOffset = adlib || recorded ? 0 : melodyFeel.value === 'ahead' ? -.02 : melodyFeel.value === 'behind' ? .02 : 0
-        const timingOffset = feelOffset
+        const result = barMelody(ctx, lastImprovNote, recordedCursor)
+        const {notes, timingOffset} = result
+        recordedCursor = result.cursor
+        lastImprovNote = notes.at(-1)?.note ?? lastImprovNote
+        if (result.arranged && bar > 0) arrangePlayed.textContent = `${bar + 1}小節目 · ${result.originalCount}音 → ${notes.length}音`
+        if (melodyPlayer.value === 'otto') heardAdlib.set(bar, {key:adlibKey(ctx), result})
         const chorusEnabled = chorus.enabled.checked
         const chorusStyle = chorusPreset(arrangement)
         if (chorusEnabled) chorus.instrument.setTimbre(chorus.voice.value)
-        notes.forEach(([beat, note, length, tied, velocity], index) => {
-          let duration = length * (tied || (fixedMelody && !useFixedRhythm && articulation === 'style') || (phraseMotifs.length && articulation === 'legato') ? 1 : .9)
-          if (articulation === 'short' && !tied) duration = Math.min(length * .45, .25)
-          if (articulation === 'legato' && !phraseMotifs.length) {
-            const gap = (notes[index + 1]?.[0] ?? 4) - beat
-            // Join neighboring notes while keeping longer rests and bar boundaries.
-            duration = Math.min(gap, gap - length <= .25 && index + 1 < notes.length ? gap : length)
-          }
+        notes.forEach(({beat, note, length, velocity, duration}) => {
           const time = next + beat * secondsPerBeat + timingOffset
           if (melodyEnabled.checked) {
-            if (sampledMelody) melodyPiano?.playAt([note], time, duration * secondsPerBeat, velocity)
+            if (sampledMelody) melodySamples.get(voice.value)?.playAt([note], time, duration * secondsPerBeat, velocity)
             else melody.playAt([note], time, duration * secondsPerBeat, velocity)
           }
           if (chorusEnabled) {
@@ -1333,28 +1148,9 @@ async function start() {
         const id = piano.value
         const player = backingSamples.get(id)
         if (!isSampledBacking(id)) backing?.setTimbre(id)
-        const backingPattern = current?.backingNotesByBar && progressionChoice.value ? {...current,backingNotesByBar:undefined} : current
-        const styleEvents = backingPattern && !isGuitarVoice(presets[arrangement ?? '']?.backing ?? '')
-          ? styleBacking(backingPattern, touhou, harmonyAt, styleBar)
-          : harmony.map(({notes, beat}, index) => ({beat,length:(harmony[index + 1]?.beat ?? 4) - beat - .16,velocity:.78,notes}))
-        const events = technique.value === 'style' ? styleEvents :
-          ['offbeat', 'lounge-comp'].includes(technique.value) ? compingEvents(technique.value, bar, harmonyAt) :
-          harmony.flatMap(({notes, beat:start}, index) => {
-            const span = (harmony[index + 1]?.beat ?? 4) - start
-            if (technique.value === 'hold') return [{beat:start, length:span - .16, velocity:.88, notes}]
-            return Array.from({length:span * 2}, (_, step) => ({
-              beat:start + step * .5,
-              length:technique.value === 'arpeggio' ? .43 : .16,
-              velocity:step % 2 ? .65 : .9,
-              notes:technique.value === 'arpeggio' ? [notes[step % notes.length]] : notes,
-            }))
-          })
-        const performed = events.map((event, stroke) => ({
-          ...event, length:Math.min(event.length, (harmony.find(chord => chord.beat > event.beat)?.beat ?? 4) - event.beat), stroke, ...grooveAt(backingStyle, 'hat', event.beat * 2),
-        })).sort((a, b) => a.beat - b.beat)
-        performed.forEach(({beat, length, velocity, strength, notes}) => {
+        const performed = barBacking(ctx, backingStyle)
+        performed.forEach(({beat, length, velocity:level, notes}) => {
           const time = next + beat * secondsPerBeat
-          const level = Math.min(1, velocity * strength)
           if (player) player.playAt(notes, time, length * secondsPerBeat, level, {release:labDanceMix[arrangement ?? '']?.backingRelease})
           else if (!isSampledBacking(id)) backing?.playAt(notes, time, length * secondsPerBeat, level)
         })
@@ -1362,29 +1158,19 @@ async function start() {
       if (guitarEnabled.checked) {
         const id = guitarVoice.value
         const player = guitarSamples.get(id)
-        const layer = isResearchStyle(arrangement) ? researchStyles[arrangement].pattern.guitar : undefined
-        const legacy = isGuitarVoice(presets[arrangement ?? '']?.backing ?? '')
-        const mode = guitarTechnique.value
-        const guitarPattern = current?.backingNotesByBar && progressionChoice.value
-          ? {...current,backingNotesByBar:undefined} : current
-        const events = mode !== 'style' ? guitarComp(mode, bar, harmonyAt)
-          : layer ? layeredGuitarEvents(layer, styleBar, harmonyAt)
-          : legacy && guitarPattern ? styleBacking(guitarPattern, touhou, harmonyAt, styleBar)
-          : guitarComp(legacy || id !== 'acoustic-guitar' ? 'offbeat' : 'strum', bar, harmonyAt)
+        const {events, layer, mode} = barGuitar(ctx)
         const guitarGroove = guitarFeel.value === 'follow' ? feel : guitarFeel.value
         guitarEffects?.tempo(secondsPerBeat)
-        for (const [stroke, event] of events.entries()) {
-          const end = harmony.find(chord => chord.beat > event.beat)?.beat ?? 4
-          const {beat, strength} = grooveAt(guitarGroove, 'hat', event.beat * 2)
-          if (player) playGuitarStroke(player, id, arrangement, event.notes, stroke, next + beat * secondsPerBeat,
-            Math.min(event.length, end - event.beat) * secondsPerBeat, Math.min(1, event.velocity * strength), true, layer && mode === 'style' ? layer.release ?? .045 : undefined, harmonyAt(event.beat).notes)
+        for (const {notes, stroke, beat, sourceBeat, length, velocity} of events.map(compingEvent(guitarGroove, harmony))) {
+          if (player) playGuitarStroke(player, id, arrangement, notes, stroke, next + beat * secondsPerBeat,
+            length * secondsPerBeat, velocity, true, layer && mode === 'style' ? layer.release ?? .045 : undefined, harmonyAt(sourceBeat).notes)
         }
       }
       if (percussionEnabled.checked && percussion.instrument.engine) {
         const events = percussionEvents(percussionTechnique.value, bar, styleDrumHits)
-          .map(hit => ({hit, ...grooveAt(feel, hit.sound, hit.pulse)})).sort((a,b) => a.beat - b.beat)
-        for (const {hit, beat, strength} of events) {
-          percussion.hitAt(hit.sound, next + beat * secondsPerBeat, hit.velocity * strength, hit.duration, hit.pitch)
+          .map(drumEvent(feel)).sort((a,b) => a.beat - b.beat)
+        for (const {sound, beat, velocity, duration, pitch} of events) {
+          percussion.hitAt(sound, next + beat * secondsPerBeat, velocity, duration, pitch)
         }
       }
       for (const section of sections) {
@@ -1430,28 +1216,9 @@ async function start() {
       }
       if (bassEnabled.checked) {
         const bassStyle = bassFeel.value === 'follow' ? feel : bassFeel.value
-        const styleNotes = current ? styleBass(current, arrangement, styleBar, harmonyAt, nextHarmony[0].root) : bassPhrase.map(([pulse, pitch]) => {
-          const offset = pitch - (pulse < 4 ? 36 : 45)
-          return [pulse, harmonyAt(pulse / 2).root + offset, bassStyle === 'rock' || bassStyle === 'funk' ? .28 : .65]
-        })
-        const notes = bassTechnique.value === 'style' ? styleNotes : harmony.flatMap(({root, beat}, index) => {
-          const span = ((harmony[index + 1]?.beat ?? 4) - beat) * 2
-          const start = beat * 2
-          if (bassTechnique.value === 'hold') return [[start, root, span / 2 - .17]]
-          if (bassTechnique.value === 'connect') {
-            const nextRoot = harmony[index + 1]?.root ?? nextHarmony[0].root
-            return span <= 2 ? [[start, root, .38], [start + 1, nextRoot - 1, .32]]
-              : [[start, root, span / 2 - 1.15], [start + span - 2, nextRoot - 2, .38], [start + span - 1, nextRoot - 1, .32]]
-          }
-          return Array.from({length:span}, (_, step) => [start + step, root, .18])
-        })
-        for (const [pulse, pitch, duration, level = .72, slideFrom] of notes) {
-          const together = drumHits.some(hit => hit.sound === 'kick' && hit.pulse === pulse)
-          const {beat, strength} = grooveAt(bassStyle, together ? 'kick' : 'hat', pulse)
+        for (const {beat, pitch, duration, velocity, slideFrom} of planLabBass(ctx, bassStyle, drumHits, bassTechnique.value)) {
           const time = next + beat * secondsPerBeat
-          const velocity = Math.min(1, level * strength)
-          const boundary = harmony.find(chord => chord.beat * 2 > pulse)?.beat ?? 4
-          const length = Math.min(duration, boundary - pulse / 2) * secondsPerBeat
+          const length = duration * secondsPerBeat
           if (bassVoice.value === 'electric' || bassVoice.value === 'synth') bass.playAt(pitch, time, length, velocity, slideFrom)
           else bassSamples.get(bassVoice.value)?.playAt([pitch], time, length, velocity, {release:labDanceMix[arrangement ?? '']?.bassRelease})
         }
@@ -1459,7 +1226,7 @@ async function start() {
       if (drumsEnabled.checked) {
         const sampledKit = sampledKits.some(item => item.id === kit.value)
         const samples = loadedKits.get(kit.value)
-        const volume = labDanceMix[arrangement ?? '']?.drumLevel ?? (kit.value === 'house-core' ? .74 : .35)
+        const volume = labDrumBaseVolume(arrangement ?? 'custom', kit.value)
         const level = volume * mixLevel('drums')
         if (drums.volume !== level) drums.setVolume(level)
         drums.samplesEnabled = sampledKit
@@ -1467,17 +1234,14 @@ async function start() {
         if (!sampledKit) drums.timbre = kit.value
         drums.quarterSeconds = secondsPerBeat
         if (!sampledKit || samples) {
-          const events = drumHits.map(hit => ({hit, ...grooveAt(feel, hit.sound, hit.pulse)}))
+          const events = drumHits.map(drumEvent(feel))
             .sort((a, b) => a.beat - b.beat)
-          for (const {hit, beat, strength} of events)
-            drums.hitAt(hit.sound, next + beat * secondsPerBeat, (hit.velocity ?? .6) * strength, hit.duration)
+          for (const {sound, beat, velocity, duration} of events)
+            drums.hitAt(sound, next + beat * secondsPerBeat, velocity, duration)
         }
       }
-      next += 4 * secondsPerBeat
-      bar = (bar + 1) % barCount
-    }
-    schedule()
-    timer = setInterval(schedule, 20)
+      return secondsPerBeat
+    })
   } catch {
     if (request !== generation) return
     stop()
@@ -1627,7 +1391,7 @@ function updateMix(part) {
   if (part === 'melody') {
     melody.setVolume(.4 * level)
     manualMelody.setVolume(.4 * level)
-    melodyPiano?.setLevel(level)
+    melodySamples.forEach(player => player.setLevel(level))
   } else if (part === 'backing') {
     effects?.setLevel(level)
   } else if (part === 'guitar') {
@@ -1638,7 +1402,7 @@ function updateMix(part) {
     bass.setVolume(.5 * level)
     bassSamples.forEach(player => player.setLevel(level * (labDanceMix[arrangement ?? '']?.bassLevel ?? 1)))
   } else if (part === 'drums') {
-    drums.setVolume((labDanceMix[arrangement ?? '']?.drumLevel ?? (kit.value === 'house-core' ? .74 : .35)) * level)
+    drums.setVolume(labDrumBaseVolume(arrangement ?? 'custom', kit.value) * level)
   } else {
     const section = sections.find(item => item.id === part)
     section?.instrument.setVolume((section === chorus ? chorusVolume : .52) * level)
@@ -1825,9 +1589,9 @@ melodyEnabled.addEventListener('change', () => {
   if (!melodyEnabled.checked) {
     melody.silence()
     manualMelody.silence()
-    melodyPiano?.silence()
-  } else if (playing && voice.value === yamahaC5.id) {
-    void prepareMelodyPiano().catch(showMelodyPianoError)
+    melodySamples.forEach(player => player.silence())
+  } else if (playing) {
+    void loadMelodySample()
   }
 })
 drumsEnabled.addEventListener('change', () => {
@@ -1843,7 +1607,7 @@ function stopHiddenPlayback() {
   else {
     melodyEffects?.active(false)
     manualMelody.silence()
-    melodyPiano?.silence()
+    melodySamples.forEach(player => player.silence())
   }
 }
 new MutationObserver(() => { if (panel.hidden) stopHiddenPlayback() }).observe(panel, {attributeFilter:['hidden']})

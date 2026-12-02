@@ -7,14 +7,15 @@
   <title>Otto — 音であそぼう</title>
   <link rel="stylesheet" href="../dist/style.css">
   <link rel="stylesheet" href="../dist/skins.css">
-  <link rel="stylesheet" href="./otto-home.css?layout=2">
+  <link rel="stylesheet" href="./otto-home.css?layout=4">
   <script type="module" src="../dist/skins.js"></script>
-  <script type="module" src="./otto-home.js"></script>
+  <script type="module" src="./otto-home.js?layout=4"></script>
   <script type="module" src="./home-midi.js"></script>
 </head>
 <body data-app-mode="menu">
   <main id="mode-menu" class="mode-screen" aria-labelledby="mode-menu-title">
     <div class="mode-home-actions">
+      <button id="mode-about" type="button" aria-haspopup="dialog" aria-controls="about-dialog">Ottoの遊び方</button>
       <button id="mode-appearance" type="button" aria-haspopup="dialog" aria-controls="appearance-dialog">外観</button>
     </div>
     <div class="home-stage">
@@ -26,9 +27,26 @@
       <p class="home-invite">きいて、まねして、夢中になろう。</p>
     </div>
     <div id="mode-selection"></div>
-    <noscript><nav><a href="../dist/tutorial-web.html">チュートリアル</a> · <a href="./genre-research.html">ジャンル研究</a> · <a href="./composition-lab.html">実験室</a></nav></noscript>
+    <noscript><nav><a href="../dist/tutorial-web.html">チュートリアル</a> · <a href="./genre-research.html">ジャンル研究</a> · <a href="./composition-lab.html">実験室</a> · <a href="../dist/index.html?studio=1">作曲スタジオ</a></nav></noscript>
     <div class="home-credits"><a class="settings-credits" href="https://github.com/togalid/otto">Otto © 2026 そそろ</a></div>
   </main>
+  <dialog id="about-dialog" class="appearance-dialog" aria-labelledby="about-title">
+    <form method="dialog" class="dialog-heading">
+      <h2 id="about-title">Ottoについて</h2>
+      <button class="dialog-close" type="submit" aria-label="閉じる" autofocus>×</button>
+    </form>
+    <p class="about-intro">Ottoは、鍵盤やパッドで音を鳴らして遊べる音楽アプリ。チュートリアルで演奏を試したり、作曲スタジオで曲を作ったりできます。</p>
+    <h3>どの端末で遊ぶ？</h3>
+    <ul class="about-devices">
+      <li><span class="talk-avatar" aria-hidden="true" data-look="bow"></span><strong>スマホでも遊べるよ！</strong> 画面の鍵盤をタップして演奏しよう。作曲スタジオも開けるよ。細かい譜面の編集には、大きな画面がおすすめ。</li>
+      <li><span class="talk-avatar" aria-hidden="true" data-look="fringe"></span><strong>タブレットはオススメ！</strong> 画面が広く、鍵盤やパッドをタッチで快適に操作できます。</li>
+      <li><span class="talk-avatar" aria-hidden="true" data-look="beret glasses"></span><strong>PCは超オススメ！</strong> スタジオでショートカットキーが使えて、編集がより快適に。</li>
+      <li><span class="talk-avatar" aria-hidden="true" data-look="headphones"></span><strong>PC＋MIDIキーボードは激オススメ！</strong> 鍵盤を弾きながら、打ち込みもチュートリアルも快適に遊べます。</li>
+    </ul>
+    <h3>演奏を始める</h3>
+    <p>メニューから遊び方を選び、「ここであそぶ」を押します。画面の鍵盤やパッドでも演奏できます。MIDI鍵盤を使う場合は端末に接続し、メニューの「MIDI接続」を押して、ブラウザーが求めた場合はアクセスを許可してください。MIDI接続の可否は端末とブラウザーによって異なります。</p>
+    <p>音が鳴らない場合は、画面の鍵盤を一度押し、端末の音量や消音設定、音の出力先を確認してください。</p>
+  </dialog>
   <dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-title" aria-describedby="appearance-description"></dialog>
 </body>
 </html>

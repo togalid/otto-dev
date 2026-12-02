@@ -1,4 +1,4 @@
-import "./composition-idea-d.js?style=30"
+import "./composition-idea-d.js"
 
 window.addEventListener('keydown', event => {
   if (event.code !== 'Space' || event.defaultPrevented || event.isComposing ||

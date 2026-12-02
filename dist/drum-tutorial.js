@@ -1,3 +1,4 @@
+import { saveWebTutorialProgress } from './tutorial-resume.js'
 import { TutorialCompanion, TutorialSelector, TutorialTempo, TutorialScore, tutorialCountLabel, playTutorialSuccess } from './tutorial-view.js'
 import { createApp, h, ref } from './vendor/vue.runtime.esm-browser.prod.js'
 import { audioContext, Instrument } from './audio.js'
@@ -316,6 +317,7 @@ export function mountDrumTutorial(host,onBack) {
     cancel()
     state.stage = stage
     saveDevelopmentScreen('drum-lesson', String(stage))
+    saveWebTutorialProgress('drum-tutorial', stage)
     state.exercise = 0
     state.tempo = defaultTempo()
     state.introStep = 0
@@ -341,7 +343,7 @@ export function mountDrumTutorial(host,onBack) {
       options:stages.map((stage,i)=>h('option',{value:i},`No.${i+1} · ${stage.title}${i>=5?'（応用）':''}`)),
       onStop:['play','count','loading'].includes(state.phase)?()=>selectStage(state.stage):undefined,
     }),
-    h(TutorialCompanion,{
+    h(TutorialCompanion,{look:'spikes',
       drawing,line:intro?.line ?? (state.phase==='intro' && state.stage===4 && state.exercise===0 ? '右ハイハットと右キック、次に左ハイハットと左キックを一緒に叩こう。4回繰り返してみよう。' : state.phase==='intro' && state.stage===1 && state.exercise===0 ? 'まず右手だけで練習しよう。薬指でハイハット、2拍目と4拍目は中指でスネアも一緒に叩こう。' : state.message),error:state.error,happy:state.phase==='complete',perfect:state.phase==='complete' && state.score===goal(),
       advance:state.phase==='intro'?advanceMessage:undefined,
       hint:state.phase==='intro'?(intro && state.introStep<drumIntro.length-1?`${state.introStep+1} / ${drumIntro.length}　タップして次へ →`:'準備ができたらタップしてスタート →'):undefined,
@@ -383,7 +385,12 @@ export function mountDrumTutorial(host,onBack) {
       h('span',{class:'drum-pad-name'},[padIcon(pad.sound),h('strong',pad.name)]),h('kbd',pad.key.toUpperCase())]))),
   ])}}).mount(host)
   return {
-    open(restore = false){visible=true;const saved=readDevelopmentScreen('drum-lesson');const index=saved === null ? 0 : Number(saved);const stage=restore && Number.isInteger(index) && index>=0 && index<stages.length ? index : 0;selectStage(stage);document.addEventListener('keydown',onKey)},
+    open(restore = false, /** @type {number|undefined} */ webStage){
+      visible=true
+      const index=webStage ?? (restore ? Number(readDevelopmentScreen('drum-lesson')) : 0)
+      selectStage(Number.isInteger(index) && index>=0 && index<stages.length ? index : 0)
+      document.addEventListener('keydown',onKey)
+    },
     close(){visible=false;cancel();document.removeEventListener('keydown',onKey);master?.disconnect();master=undefined},
     advanceMessage,
   }

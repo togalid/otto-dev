@@ -2,7 +2,7 @@ import { readElectricBass } from './physiguitar-bass.js'
 import { chordChoices, recordedChord } from './chord-harmony.js'
 
 export const studioPitchRange = {
-  melody: {min: 36, max: 96},
+  melody: {min: 36, max: 97},
   bass: {min: 24, max: 60},
   backing: {min: 24, max: 96},
   drums: {min: 0, max: 7},

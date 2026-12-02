@@ -1,3 +1,5 @@
+import {ottoDrawing} from './otto-drawing.js'
+import { saveWebTutorialProgress } from './tutorial-resume.js'
 import { scoreNavigation, scoreNote, scoreTrebleClefGlyph, scoreTrebleTop, scoreAccidental, scoreStemDown, scoreBeamConnects, scoreBeamGroupStemDown, tutorialPitchTop, tutorialStaffLines, tutorialSubdivisions, tutorialPitchSymbol } from './score-navigation.js'
 import { capturePianoPointer, pianoKeyAtPointer, pianoWhiteLabel } from './keyboard.js'
 import { createApp, h, ref } from './vendor/vue.runtime.esm-browser.prod.js'
@@ -38,31 +40,17 @@ export function TutorialScore({score,goal}) {
 /** @param {number} remaining */
 export const tutorialCountLabel = remaining => `あと ${remaining} 拍`
 
-const tutorialCompanionDrawing = `<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-  <circle class="buddy-case" cx="14" cy="14" r="11"/>
-  <path class="record-grooves" d="M5.5 10A9 9 0 0 1 12 5.5M22.5 18A9 9 0 0 1 16 22.5"/>
-  <path class="buddy-eyes" d="M10.5 12v3m7-3v3"/>
-  <path class="buddy-happy-eyes" d="M9 14 Q10.5 11.5 12 14 M16 14 Q17.5 11.5 19 14"/>
-  <circle class="record-center" cx="14" cy="15" r="1.2"/>
-  <path class="buddy-error-eyes" d="m9 12 3 3m0-3-3 3m7-3 3 3m0-3-3 3"/>
-  <path class="buddy-error-mouth" d="M12 19h4"/>
-  <path class="record-fringe" d="M8 9q3-5 10-1l2 3q-5-3-12-2z"/>
-  <path class="record-spikes" d="M6 10C7 6 12 4 18 6L22 9L17 8L18 11L13 8L13 11L10 9L8 12Z"/>
-  <path class="record-lashes" d="m9 12-2-1m3 0-1-2m9 3 2-1m-3 0 1-2"/>
-  <g class="record-glasses"><circle cx="10" cy="13" r="3"/><circle cx="18" cy="13" r="3"/><path d="M13 13h2"/></g>
-  <path class="record-beret" d="M5 7q0-6 12-4l1-2 1 1-1 2q6 2 5 5z"/>
-  <path class="record-bow" d="M20 5q-6-6-5 1l5 1q7 4 5-3z"/>
-  <g class="record-headphones"><path d="M3 14V11a11 11 0 0 1 22 0v3"/><rect x="1" y="11" width="4" height="8" rx="2"/><rect x="23" y="11" width="4" height="8" rx="2"/></g>
-  </svg>`
+
 
 /**
- * @param {{drawing:string, line:string, advance?:()=>void, hint?:string, error?:string, actions?:(ReturnType<typeof h>|null)[], perfect?:boolean, happy?:boolean}} props
+ * @param {{drawing?:string, look?:string, line:string, announce?:boolean, advance?:()=>void, hint?:string, nextLabel?:string, onNext?:()=>void, error?:string, actions?:(ReturnType<typeof h>|null)[], perfect?:boolean, happy?:boolean}} props
  */
-export function TutorialCompanion({drawing,line,advance,hint,error,actions,perfect,happy}) {
+export function TutorialCompanion({drawing,look='headphones',line,announce,advance,hint,nextLabel,onNext,error,actions,perfect,happy}) {
   return h('div',{class:'tutorial-companion'},[
-    h('div',{class:'talk-avatar','data-look':'headphones','data-perfect':perfect?'':undefined,'data-happy':happy?'':undefined,'aria-hidden':'true',innerHTML:drawing || tutorialCompanionDrawing}),
+    h('div',{class:'talk-avatar','data-look':look,'data-perfect':perfect?'':undefined,'data-happy':happy?'':undefined,'aria-hidden':'true',innerHTML:drawing || ottoDrawing}),
     h(advance?'button':'div',{
       class:'tutorial-message',
+      'aria-live':announce?'polite':undefined,
       type:advance?'button':undefined,
       onPointerdown:advance ? event=>event.preventDefault() : undefined,
       onClick:advance,
@@ -72,23 +60,53 @@ export function TutorialCompanion({drawing,line,advance,hint,error,actions,perfe
       hint?h('small',hint):null,
 
     ]),
-    actions?h('div',{class:'tutorial-complete'},actions):null,
+    actions || nextLabel ? h('div',{class:'tutorial-complete'},[
+      ...(actions ?? []),
+      nextLabel ? h('button',{type:'button',class:'tutorial-next',disabled:!onNext,onClick:onNext},nextLabel) : null,
+    ]) : null,
   ])
 }
 
-/** @param {{onBack:()=>void, onSelect:(index:number)=>void, index:number, count:number, label:string, options:(ReturnType<typeof h>|null)[], onStop?:()=>void, minIndex?:number}} props */
-export function TutorialSelector({onBack,onSelect,index,count,label,options,onStop,minIndex=0}) {
+/** @param {KeyboardEvent} event @param {Element} root */
+export function tutorialTransportShortcut(event, root) {
+  if ((event.code !== 'Space' && event.key !== ' ') || event.defaultPrevented || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable],dialog,a[href]')) return
+  const transport = /** @type {HTMLButtonElement|null} */ (root.querySelector('[data-tutorial-transport]'))
+  if (!transport) return
+  event.preventDefault()
+  if (!event.repeat) transport.click()
+}
+
+/** @param {{onBack:()=>void, content:ReturnType<typeof h>, onPlay?:()=>void, playDisabled?:boolean, onStop?:()=>void}} props */
+export function TutorialHeader({onBack, content, onPlay, playDisabled, onStop}) {
   return h('header',{class:'tutorial-selector'},[
     h('button',{type:'button',class:'tutorial-back',onClick:onBack},'← メニュー'),
-    h('div',{class:'part-choice-picker'},[
-      h('select',{'aria-label':label,value:index,onChange:(/** @type {Event} */ event)=>onSelect(Number(/** @type {HTMLSelectElement} */(event.target).value))},options),
-      h('div',{class:'part-choice-steps'},[
-        h('button',{type:'button','aria-label':'前のレッスン',disabled:index===minIndex,onClick:()=>onSelect(index-1)},'←'),
-        h('button',{type:'button','aria-label':'次のレッスン',disabled:index===count-1,onClick:()=>onSelect(index+1)},'→'),
-      ]),
-    ]),
-    onStop?h('button',{type:'button',class:'tutorial-start',onClick:onStop},'■ 停止'):null,
+    content,
+    onStop || onPlay ? h('button',{type:'button',class:'tutorial-start',disabled:playDisabled,
+      'data-tutorial-transport':'','aria-keyshortcuts':'Space',title:'スペースキーで再生／停止',
+      onClick:onStop ?? onPlay},onStop?'■ 停止':'▶ 再生'):null,
   ])
+}
+/** @param {{previous?:()=>void,next?:()=>void,previousLabel:string,nextLabel:string}} props */
+export function TutorialArrowButtons({previous,next,previousLabel,nextLabel}) {
+  return h('div',{class:'part-choice-steps'},[
+    h('button',{type:'button','aria-label':previousLabel,disabled:!previous,onClick:previous},'←'),
+    h('button',{type:'button','aria-label':nextLabel,disabled:!next,onClick:next},'→'),
+  ])
+}
+
+/** @param {{onBack:()=>void, onSelect:(index:number)=>void, index:number, count:number, label:string, options:(ReturnType<typeof h>|null)[], onPlay?:()=>void, playDisabled?:boolean, onStop?:()=>void, minIndex?:number}} props */
+export function TutorialSelector({onBack,onSelect,index,count,label,options,onPlay,onStop,minIndex=0}) {
+  return h(TutorialHeader, {onBack,onPlay,onStop,content:h('div',{class:'part-choice-picker'},[
+      h('select',{'aria-label':label,value:index,onChange:(/** @type {Event} */ event)=>onSelect(Number(/** @type {HTMLSelectElement} */(event.target).value))},options),
+      h(TutorialArrowButtons,{
+        previous:index===minIndex ? undefined : () => onSelect(index-1),
+        next:index===count-1 ? undefined : () => onSelect(index+1),
+        previousLabel:'前のレッスン', nextLabel:'次のレッスン',
+      }),
+    ]),
+  })
 }
 
 /** @param {{value:number,onTempoUpdate:(value:number)=>void,disabled?:boolean}} props */
@@ -210,7 +228,7 @@ export function mountTutorial(root, navigate) {
   function stop() { player.stop(); release(); userVoice.silence(); silenceSuccess() }
   function start() { stop(); scorePreviewPage.value = 0; slideProgress.value = 0; slideResultBar = -1; successes.clear(); score.value = 0; played.length = 0; playedRevision.value++; dialogue.value = true; message.value = 0; feedback.value = '' }
   /** @param {number} index */
-  function select(index) { stop(); scorePreviewPage.value = 0; slideProgress.value = 0; slideResultBar = -1; successes.clear(); score.value = 0; played.length = 0; playedRevision.value++; selected.value = index; saveDevelopmentScreen('melody-lesson', lessons[index].title); sessionLevel.value = 0; resetRetryTempo(); dialogue.value = false; feedback.value = '' }
+  function select(index) { stop(); scorePreviewPage.value = 0; slideProgress.value = 0; slideResultBar = -1; successes.clear(); score.value = 0; played.length = 0; playedRevision.value++; selected.value = index; saveWebTutorialProgress('tutorial', index); saveDevelopmentScreen('melody-lesson', lessons[index].title); sessionLevel.value = 0; resetRetryTempo(); dialogue.value = false; feedback.value = '' }
   const courseIndices = () => lessons.flatMap((lesson,index) =>
     (lesson.settings?.course ?? 'basic') === (currentLesson().settings?.course ?? 'basic') ? [index] : [])
   function nextLesson() {
@@ -230,7 +248,12 @@ export function mountTutorial(root, navigate) {
       return
     }
     if (message.value < lessons[selected.value].messages.length - 1) message.value++
-    else { dialogue.value = false; voice.toneSettings.amp = currentLesson().settings?.release !== undefined ? {release:currentLesson().settings?.release} : {}; void player.start(selected.value, sessionLevel.value, retryTempo.value) }
+    else playLesson()
+  }
+  function playLesson() {
+    dialogue.value = false
+    voice.toneSettings.amp = currentLesson().settings?.release !== undefined ? {release:currentLesson().settings?.release} : {}
+    void player.start(selected.value, sessionLevel.value, retryTempo.value)
   }
   /** @param {number} midi */
   function markEighthNote(midi) {
@@ -370,9 +393,7 @@ export function mountTutorial(root, navigate) {
     const scoreGoal = totalBars / 2
     const sessionSlide = lesson.session && isSessionSlide(state.value.bar)
     const connectedRhythm = sessionSlide || state.value.bar >= (lesson.settings?.connectFromBar ?? Infinity)
-    const rhythmLane = lesson.freePitch && !connectedRhythm
     const durationRow = (/** @type {number} */ duration) => duration >= 2 ? 3 : duration >= 1 ? 2 : duration >= .5 ? 0 : 1
-    const visibleRows = [...new Set(notes.map(note => durationRow(note.duration)))].sort((a,b) => a-b)
     const advanced = currentLesson().settings?.course === 'songs'
     const notationScale = advanced ? (lesson.meter ?? 4) / 2 : 1
     const gridBeats = lesson.meter === 3 ? 6 : lesson.pickupBeats ? 8 : 4
@@ -443,6 +464,7 @@ export function mountTutorial(root, navigate) {
         options:indices.map((index,i)=>{
           return h('option',{value:i},`No.${i + 1} · ${lessons[index].title}`)
         }),
+        onPlay:()=>{start();playLesson()},
         onStop:running?()=>{stop();dialogue.value=false}:undefined,
       }),
       h(TutorialCompanion,{

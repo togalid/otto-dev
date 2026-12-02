@@ -1,4 +1,4 @@
-import {orderedPeriods,periodLabel} from './genre-periods.js'
+import {orderedPeriods,periodLabel,reportsInChronologicalOrder} from './genre-periods.js'
 import { researchStyles } from './research-styles.js'
 import { touhouColumn } from './touhou-column.js'
 import { genreSamples, createGenrePreview } from './genre-samples.js'
@@ -306,7 +306,7 @@ async function load() {
       groups.set(period, group)
       nav.append(group)
     }
-    for (const report of reports) {
+    for (const report of reportsInChronologicalOrder(reports)) {
       const group = groups.get(report.periodStart)
       if (!group) continue
       const a = element('a', report.title)

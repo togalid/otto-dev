@@ -24,10 +24,10 @@
 | Ottoの自動演奏・応答 | ブラウザ内。コード、スケール、ユーザーのフレーズ、音のつながり、スタイル、乱数などのルールで音を選ぶ | 外部AI API料金は発生しない。演奏時間に比例するクラウド計算は行わない |
 | 伴奏・発音 | 利用者の端末のWeb Audio／Tone.js | 利用者側のCPU・電力を使う |
 | Web版の読み込み | HTML、JS、CSSなどのファイル配信 | 配信費用・サービスの制限はある。演奏を音声ストリーミング配信する構成ではない |
-| Stem分離 | ブラウザからローカルの `/api/stems` へ音声を渡し、NodeがDemucsの `htdemucs` をCPU実行する | 現在は同じPCで処理。クラウドへ移せば計算・転送・保存等の費用が生じる |
+| Stem分離 | TauriのローカルコマンドがDemucsの `htdemucs` をCPU実行する | 現在は同じPCで処理。クラウドへ移せば計算・転送・保存等の費用が生じる |
 | 分離済みStemの再生 | ブラウザ内の音声バッファ | 繰り返し再生するたびに分離をやり直す構成ではない |
 
-主な根拠：[演奏・応答](../dist/buddy.js)、[音声処理](../dist/audio.js)、[音源読み込み](../dist/reference-player.js)、[Stemサーバー](../server/stems.mjs)、[README](../README.md)。
+主な根拠：[演奏・応答](../dist/buddy.js)、[音声処理](../dist/audio.js)、[音源読み込み](../dist/reference-player.js)、[Tauriの音声処理](../src-tauri/src/audio.rs)、[README](../README.md)。
 
 現在のStemサーバーはlocalhostのホスト・Originを限定している。公開ドメインにそのまま置いて提供できるAPIではない。現在の開発ルールも、外部AI呼び出しや参照音源の外部アップロードを禁止している。
 

@@ -153,6 +153,16 @@ test('style changes and arrangement round trips keep score and section settings 
     assert.equal(drum.value, style.drum)
     assert.equal(bar.value, '1')
     assert.equal(byId('bass-pattern').value, style.bassPattern)
+
+    const research = byId('studio-style-select').querySelector('option[value="japan-city-pop-1980s"]')
+    assert.match(research.parentElement.label, /1980年代/)
+    await setPattern('studio-style-select', research.value)
+    const researchArrangement = await save()
+    assert.equal(researchArrangement.sections[0].style, research.value)
+    assert.equal(researchArrangement.sections[0].bpm, 112)
+    assert.deepEqual(researchArrangement.slots, reloaded.slots)
+    await load(researchArrangement)
+    assert.equal(byId('studio-style-select').value, research.value)
     await new Promise(resolve => setImmediate(resolve))
   } finally {
     URL.createObjectURL = createObjectURL

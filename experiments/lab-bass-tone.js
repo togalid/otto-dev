@@ -21,7 +21,7 @@ const bassTones = {
 
 export const labDanceMix = /** @type {Record<string, {drumLevel?:number, spread?:number, leadDelay?:number, leadReverb?:number, backingReverb?:number, backingDelay?:number, backingDrive?:boolean, bassLevel?:number, backingRelease?:number, bassRelease?:number}>} */ ({
   'singer-songwriter-pop-90s': {drumLevel:.85, backingReverb:.07},
-  'surf-instrumental-1960s': {backingReverb:.2, backingDelay:.06},
+  'surf-instrumental-1960s': {backingReverb:.2, backingDelay:.06, leadReverb:.21},
   'japan-band-boom-1980s': {backingDrive:true, backingReverb:.09},
   'idol-kayo': {bassLevel:.86, bassRelease:.045, backingReverb:.07},
   'melodic-punk': {backingReverb:.18, bassLevel:.9, bassRelease:.045},
@@ -67,4 +67,9 @@ export function setLabBassTone(bass, style) {
   Object.assign(bass.toneSettings.filter, {attack:.003, decay:tone.decay, sustain:.15, release:.025, amount:tone.envelope})
   Object.assign(bass.lfo, {rate:tone.rate ?? 2.4, depth:tone.sweep ?? 0, cutoff:true, resonanceDepth:tone.resonanceDepth ?? 0})
   if (bass.timbre === 'synth') bass.applyToneSettings()
+}
+
+/** @param {string} style @param {string} kit */
+export function labDrumBaseVolume(style, kit) {
+  return labDanceMix[style]?.drumLevel ?? (kit === 'house-core' ? .74 : .35)
 }

@@ -1,6 +1,5 @@
 import { watch } from './vendor/vue.runtime.esm-browser.prod.js'
-import { mountPianoRoll } from './piano-roll.js'
-import { desktopApi } from './desktop-platform.js'
+import { studioLayout } from './desktop-platform.js'
 import { planBassPattern, bassToneOffset } from './groove.js'
 import { recordedChord } from './chord-harmony.js'
 import { melodyPresets } from './melody-presets.js'
@@ -149,15 +148,7 @@ export function mountStudioEditors({
       backingCursor:()=>backingEditor?.inputPosition() ?? null,
       backingPreview:()=>backingEditor?.rhythmPreviewState() ?? null,
       selectBackingBeat:beat=>backingEditor?.selectInputPosition(beat), previewTimbre, rhythmPalette:true, rhythmNotationSpacing:30})
-    if (desktopApi) {
-      const view = document.createElement('fieldset')
-      view.className = 'segmented-control studio-melody-view'
-      view.setAttribute('aria-label', 'メロディの表示')
-      view.innerHTML = '<label><input type="radio" name="studio-melody-view" value="staff" checked><span>五線譜</span></label><label><input type="radio" name="studio-melody-view" value="roll"><span>ピアノロール</span></label>'
-      const rollHost = document.createElement('section')
-      rollHost.className = 'studio-piano-roll'
-      rollHost.hidden = true
-      rollHost.setAttribute('aria-label', 'メロディのピアノロール')
+    if (studioLayout) {
       const viewTools = document.createElement('div')
       viewTools.className = 'studio-melody-view-tools'
       const clearPage = document.createElement('button')
@@ -165,10 +156,7 @@ export function mountStudioEditors({
       clearPage.className = 'melody-deep-toggle'
       clearPage.textContent = '全ノート削除'
       clearPage.title = '表示中のページのメロディノートをすべて削除'
-      clearPage.addEventListener('click', () => {
-        melodyEditor.clearPage()
-        if (!rollHost.hidden) roll.focus()
-      })
+      clearPage.addEventListener('click', melodyEditor.clearPage)
       const record = document.createElement('button')
       record.type = 'button'
       record.className = 'melody-deep-toggle'
@@ -179,57 +167,10 @@ export function mountStudioEditors({
       watch(() => melodyEditor.isRecordingEnabled(), active => {
         record.setAttribute('aria-pressed', String(active))
       }, {immediate:true})
-      viewTools.append(view, record, clearPage)
+      viewTools.append(record, clearPage)
       studioMelodyHost.before(viewTools)
-      studioMelodyHost.after(rollHost)
-      const range = melodyEditor.pitchRange()
-      const roll = mountPianoRoll(rollHost, {
-        togglePlayback, minPitch:range.min, maxPitch:range.max, pitchAnchor:melodyEditor.previousNotePitch,
-        editShortcut(index, key) {
-          melodyEditor.editSelectedRollNote(index, key)
-          syncRoll(melodyEditor.selectedNoteIndex())
-        },
-        undo(redo) {
-          melodyEditor.undoPianoRollEdit(redo)
-          syncRoll(melodyEditor.selectedNoteIndex())
-        },
-        edit(index, note) {
-          const {pages, index:pageIndex} = melodyEditor.scorePages()
-          const offset = (pages[pageIndex]?.start ?? 0) * 4
-          melodyEditor.editPianoRollNote(index, note ? {beat:offset + note.start / 4, length:note.length / 4, midi:note.pitch} : null)
-        },
-      })
-      /** @param {number} [selectedIndex] */
-      function syncRoll(selectedIndex) {
-        const {pages, index} = melodyEditor.scorePages()
-        const page = pages[index]
-        if (rollHost.hidden || !page) return
-        const offset = page.start * 4
-        const notes = melodyEditor.getNotes().flatMap((note, index) =>
-          note.beat >= offset && note.beat < page.end * 4
-            ? [{index, start:(note.beat - offset) * 4, length:note.duration * 4, pitch:note.midi}] : [])
-        roll.setScore(page.start, page.end - page.start, notes, selectedIndex)
-      }
-      function showView() {
-        const chordView = !!chordStrip?.active()
-        const showRoll = !chordView && !!view.querySelector('input[value="roll"]:checked')
-        viewTools.hidden = chordView
-        studioMelodyHost.hidden = showRoll
-        rollHost.hidden = !showRoll
-        syncRoll()
-        if (showRoll) roll.centerPitch()
-      }
+      watch(() => !!chordStrip?.active(), active => { viewTools.hidden = active }, {immediate:true})
       watch(() => melodyEditor.canClearPage(), canClear => { clearPage.disabled = !canClear }, {immediate:true})
-      view.addEventListener('change', showView)
-      watch(() => chordStrip?.active(), showView)
-      watch(() => [melodyEditor.scorePages(), melodyEditor.getNotes()], () => syncRoll())
-      watch(() => melodyEditor.playbackPosition(), beat => {
-        if (rollHost.hidden) return
-        const {pages, index} = melodyEditor.scorePages()
-        const page = pages[index]
-        roll.position(page && beat >= page.start * 4 && beat < page.end * 4
-          ? (beat - page.start * 4) * 4 : null)
-      })
     }
     onMelodyMounted(melodyEditor)
     progression.studioMelody = () => {

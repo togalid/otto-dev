@@ -1,6 +1,20 @@
 #mode-menu .selection-badge:empty { display:none; }
 #mode-menu .home-credits .settings-credits { color:var(--oto-muted); text-underline-offset:.2em; }
 
+#mode-selection .selection-otto {
+  width:184px;
+  height:184px;
+  top:2px;
+}
+
+#mode-selection .selection-otto .talk-avatar,
+#mode-selection .selection-otto .talk-avatar svg {
+  display:block;
+  width:100%;
+  height:100%;
+  margin:0;
+}
+
 /* Otto and the note orbits are the same illustration as the tutorial stage. */
 .selection-instrument.books { align-items:flex-end; gap:4px; padding:0 10px 7px; border-radius:0; background:linear-gradient(transparent calc(100% - 7px),var(--oto-secondary) 0); box-shadow:none; }
 .selection-instrument.books i { height:78%; border-radius:3px 3px 0 0; background:#cc8f66; box-shadow:inset -2px 0 #0002; }
@@ -28,7 +42,7 @@
 
   #mode-selection .selection-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     max-block-size: none;
     overflow: visible;
@@ -58,9 +72,9 @@
   }
 
   #mode-selection .selection-otto {
-    width: 110px;
-    height: 110px;
-    top: 10px;
+    width: 122px;
+    height: 122px;
+    top: 1px;
   }
 
   #mode-selection .selection-note {
@@ -71,3 +85,24 @@
     top: 48px;
   }
 }
+
+#mode-menu .mode-home-actions > button { font-size:14px; }
+
+#mode-selection a.selection-choice {
+  box-sizing:border-box;
+  text-decoration:none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #mode-selection a.selection-choice:hover {
+    background-color:color-mix(in srgb, var(--oto-key) 88%, var(--oto-secondary));
+  }
+}
+
+@media (max-width: 640px) {
+  #mode-menu .mode-home-actions > button { font-size:12px; }
+  #mode-selection .selection-number { display:inline; }
+}
+
+#about-dialog .about-devices li { display:flow-root; }
+#about-dialog .about-devices .talk-avatar { float:left; margin:0 12px 0 0; }

@@ -2,7 +2,7 @@ import {sharedMelody} from './sample-melody.js'
 import {study, voices, motif} from './research-study.js'
 
 const screenPop = study({
-  id:'screen-pop-2010s', title:'2010年代後半の映画・ドラマ主題歌', bpm:92,
+  id:'screen-pop-2010s', title:'映画・ドラマ主題歌', bpm:92,
   chords:['C','Em7','F','Am7','Am7','C','Dm7','Gsus4'],
   chordChanges:[{bar:0,beat:2,symbol:'Dm7'},{bar:7,beat:3,symbol:'G'}],
   variants:[], score:sharedMelody,
@@ -39,7 +39,7 @@ const danceCut = [[.5,.18,.65],[1.25,.12,.49],[1.5,.2,.75],[2.5,.17,.62],[3.5,.1
 const danceReply = [[0,.24,.76],[1.5,.18,.68],[2.75,.13,.51],[3.25,.19,.69]]
 const danceBass = [[0,0,.32,.83],[1.5,12,.17,.62],[2,0,.38,.77],[4,0,.3,.83],[5,7,.26,.62],[6,0,.35,.78],[7.5,12,.15,.57]]
 const danceRock = study({
-  id:'dance-rock-2010s', title:'2010年代のダンスロック', bpm:128,
+  id:'dance-rock-2010s', title:'ダンスロック', bpm:128,
   chords:['Am7','G','F','C','C','Am7','Dm7','G'],
   variants:[], score:sharedMelody,
   voices:voices('lead-glass','green','big-little','black-pearl'),
@@ -64,7 +64,7 @@ const picks = [[0,.23,.76,0],[.5,.18,.52,2],[1,.24,.79,1],[1.75,.17,.58,2],
 const eighthBass = [[0,0,.47,.86],[1,0,.38,.66],[2,0,.45,.80],[3,7,.37,.69],
   [4,0,.46,.83],[5,0,.37,.67],[6,0,.41,.77],[7,0,.36,.65]]
 const netGuitarPop = study({
-  id:'net-guitar-pop-2010s', title:'2010年代のボカロ・ネット発ギターポップ', bpm:158,
+  id:'net-guitar-pop-2010s', title:'ボカロ・ネット発ギターポップ', bpm:158,
   chords:['Am','G','F','C','C','Am','Dm7','Gsus4'],
   chordChanges:[{bar:7,beat:2,symbol:'G'}],
   variants:[], score:sharedMelody,

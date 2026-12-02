@@ -19,7 +19,7 @@ Keep its established Milk UI and musical behavior unless the user requests a cha
 
 ## ジャンル研究
 
-記事、リンク・出典、人物プロフィール、試奏の追加や更新には [ジャンル研究スキル](.agents/skills/otto-genre-research/SKILL.md) を使う。記事の実例は「90年代末のシンガーソングライター・ポップ」。試奏は代表曲の観察をもとに、編成・打点・和声・8小節の展開を設計する。音源・ノリ・再生の確認は [サンプル制作手順](docs/GENRE_SAMPLE_WORKFLOW.md) を参照する。
+記事、リンク・出典、人物プロフィール、試奏の追加や更新には [ジャンル研究スキル](.agents/skills/otto-genre-research/SKILL.md) を使う。「このジャンルを改善して」と依頼されたら、明示された範囲の指定を優先し、通常は共通メロディMIDI、ドラム・ベース、リハーモナイズ、必要なギターの音作り、試奏確認まで同スキルに沿って行う。記事の実例は「90年代末のシンガーソングライター・ポップ」。試奏は代表曲の観察をもとに、編成・打点・和声・8小節の展開を設計する。音源・ノリ・再生の確認は [サンプル制作手順](docs/GENRE_SAMPLE_WORKFLOW.md) を参照する。
 
 ## UI変更の必須手順
 

@@ -4,7 +4,7 @@ import {orderedPeriods,periodLabel} from './genre-periods.js'
  * @param {HTMLSelectElement} select */
 export async function groupLabStyles(select) {
   try {
-    const response = await fetch('./genre-reports.json')
+    const response = await fetch('./genre-index.json')
     if (!response.ok) return
     /** @type {{id:string,periodStart:number}[]} */
     const reports = await response.json()

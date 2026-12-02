@@ -517,6 +517,7 @@
 #mode-menu .home-invite { margin-top:8px; }
 #mode-menu .home-beats { display:none; }
 .selection-header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#tutorial-courses .selection-header .mode-back { text-decoration:none; }
 .selection-step { color:var(--oto-secondary); font-size:12px; letter-spacing:.15em; font-weight:800; }
 .tutorial-categories h1 { margin:24px 0 8px; font-size:30px; }
 .selection-intro { margin:0 0 28px; font-size:14px; }
@@ -545,6 +546,13 @@
 .selection-instrument:is(.keys,.session) i:is(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6))::after { content:''; position:absolute; width:65%; height:60%; right:-30%; top:0; background:var(--oto-ink); z-index:1; border-radius:0 0 3px 3px; }
 .selection-instrument.drums { display:grid; grid-template-columns:repeat(4,1fr); height:82px; }
 .selection-instrument.drums i:nth-child(3n) { background:var(--oto-accent); }
+@media (min-width:641px) {
+  #tutorial-courses .selection-otto { top:auto; bottom:65px; }
+  #tutorial-courses .selection-otto .talk-avatar { display:block; }
+  #tutorial-courses .selection-otto .talk-avatar,
+  #tutorial-courses .selection-otto .talk-avatar svg { width:100%; height:100%; }
+}
+
 .selection-note { position:absolute; color:var(--oto-accent); font-size:42px; font-weight:800; }
 .note-one { left:16%; top:28px; transform:rotate(-18deg); }
 .note-two { right:12%; top:66px; transform:rotate(18deg); color:var(--oto-secondary); }

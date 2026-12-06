@@ -66,7 +66,8 @@ for (const period of orderedPeriods(reports)) {
     patterns[id] = {drums,bass,backing}
   }
 }
-const missing = Object.keys(researchStyles).filter(id => !Object.hasOwn(patterns,id))
+const versionIds = new Set(reports.flatMap(report => report.sampleVersions?.map(version => version.id) ?? []))
+const missing = Object.keys(researchStyles).filter(id => !Object.hasOwn(patterns,id) && !versionIds.has(id))
 if (missing.length) throw new Error('Research styles are missing articles: ' + missing.join(', '))
 
 const rows = entries => entries.map(entry => '  ' + JSON.stringify(entry)).join(',\n')

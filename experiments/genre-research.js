@@ -9,7 +9,8 @@ import { genreSamples, createGenrePreview } from './genre-samples.js'
 /** @typedef {{title:string,sections:GenreSection[]}} GenreColumnGroup */
 /** @typedef {{title:string,url:string,note:string}} GenreReference */
 /** @typedef {{overview:string,tracks:GenreReference[],aliases?:string[],tracksTitle?:string}} ArtistProfile */
-/** @typedef {{id:string,periodStart:number,title:string,column?:GenreSection[],columnGroups?:GenreColumnGroup[],profiles?:Record<string,ArtistProfile>,references:GenreReference[],listening?:{further:FurtherTrack[]}}} GenreReport */
+/** @typedef {{id:string,label:string,note?:string}} SampleVersion */
+/** @typedef {{id:string,periodStart:number,title:string,sampleVersions?:SampleVersion[],column?:GenreSection[],columnGroups?:GenreColumnGroup[],profiles?:Record<string,ArtistProfile>,references:GenreReference[],listening?:{further:FurtherTrack[]}}} GenreReport */
 /** @typedef {{label:string,url:string,description?:string,id?:string,artist?:string}} ReadingLink */
 /** @type {Map<string, typeof touhouColumn | (typeof researchStyles)[keyof typeof researchStyles]['column']>} */
 const columns = new Map([['touhou-early-windows', touhouColumn]])
@@ -25,6 +26,8 @@ compactShelf.addEventListener('change', sizeShelf)
 const periodHeading = /** @type {HTMLElement} */ (document.getElementById('report-period'))
 const content = /** @type {HTMLElement} */ (document.querySelector('#research-content'))
 const heading = /** @type {HTMLElement} */ (document.querySelector('#report-title'))
+const sampleVersions = /** @type {HTMLFieldSetElement} */ (document.querySelector('#sample-versions'))
+const sampleVersionNote = /** @type {HTMLElement} */ (document.querySelector('#sample-version-note'))
 const guitarSound = /** @type {HTMLFieldSetElement} */ (document.querySelector('#guitar-sound'))
 const controls = /** @type {HTMLElement} */ (document.querySelector('.sample-controls'))
 const play = /** @type {HTMLButtonElement} */ (document.querySelector('#preview'))
@@ -253,6 +256,36 @@ function playSelected() {
 play.onclick = () => active ? preview.stop() : playSelected()
 switchSample.onclick = playSelected
 guitarSound.onchange = () => { if (active) playSelected() }
+sampleVersions.onchange = () => {
+  const checked = sampleVersions.querySelector('input:checked')
+  if (checked instanceof HTMLInputElement && checked.value) selectSample(checked.value)
+}
+
+/** @param {GenreReport} report */
+function renderSampleVersions(report) {
+  const versions = report.sampleVersions?.filter(v => genreSamples[v.id]) ?? []
+  sampleVersions.replaceChildren()
+  if (versions.length < 2) {
+    sampleVersions.hidden = true
+    sampleVersionNote.hidden = true
+    sampleVersionNote.textContent = ''
+    return
+  }
+  const legend = element('legend', '試奏バージョンの聴き比べ')
+  legend.className = 'sr-only'
+  sampleVersions.append(legend)
+  for (const [index, version] of versions.entries()) {
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'radio'
+    input.name = 'sample-version'
+    input.value = version.id
+    input.checked = index === 0
+    label.append(input, element('span', version.label))
+    sampleVersions.append(label)
+  }
+  sampleVersions.hidden = false
+}
 
 /** @param {string} id */
 function selectSample(id) {
@@ -261,6 +294,9 @@ function selectSample(id) {
   const labLink = document.getElementById('library-to-lab')
   if (labLink instanceof HTMLAnchorElement) labLink.href = sample?.editUrl ?? './composition-lab.html#idea-d'
   if (sample) edit.href = sample.editUrl
+  const version = selected?.sampleVersions?.find(v => v.id === id)
+  sampleVersionNote.textContent = version?.note ?? ''
+  sampleVersionNote.hidden = !version?.note
   updateSampleControls()
   if (active) {
     if (sample) playSelected()
@@ -285,7 +321,8 @@ function select(report) {
   }
   heading.textContent = report.title
   periodHeading.textContent = periodLabel(report.periodStart)
-  selectSample(id)
+  renderSampleVersions(report)
+  selectSample(report.sampleVersions?.[0]?.id ?? id)
   renderArticle()
   try { localStorage.setItem(lastReportKey, id) }
   catch { /* Storage is optional when browsing the library. */ }

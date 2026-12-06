@@ -1,6 +1,8 @@
 # oto 開発引き継ぎ
 
-更新日 2026-12-02。このファイルは引き継ぎ時点の案内です。作業開始時には実装とGitの状態も確認し、変更したらこの内容を更新してください。
+更新日 2026-12-04。このファイルは引き継ぎ時点の案内です。作業開始時には実装とGitの状態も確認し、変更したらこの内容を更新してください。
+
+12月3日の整理では、旧ミキサーのコードパッド用iframeがすでに生成されていないことを確認し、専用のイベント購読・通知・試聴分岐を削除した。現行の譜面上のコード入力は `dist/score-pad.js` が担当する。型チェック・全517テスト通過。ブラウザーでの試聴は未確認。次にこの差分を扱う場合は、Studioの譜面上でコードを選択し、試聴とバッキング編集を確認する。
 
 ## 最初に読むもの
 
@@ -13,14 +15,14 @@ READMEのチュートリアルの節には、現在の画面分けや交代の�
 
 ## 起動・検証
 
-Node.js 22以降。Webチュートリアルは `npm run dev` で起動し、`http://localhost:4175/` を開く。この環境で監視起動が `EMFILE` になる場合は `node server.mjs` で起動できる。Studioは `npm run desktop:dev` で起動する。公開Web版は `npm run build:web` が生成する `web-dist/` を配信する。部品カタログの起動と新画面の進め方は `docs/UI_WORKFLOW.md` を参照。
+Node.js 22以降。Webチュートリアルは `npm run dev` で起動し、`http://localhost:4175/` を開く。この環境で監視起動が `EMFILE` になる場合は `node server.mjs` で起動できる。Studioは `npm run desktop:dev` で起動する。チュートリアル単体の配信用出力は `npm run build:web` で `web-dist/` に生成する。GitHub Pages用は `npm run build:pages` で `pages-dist/` に生成し、トップからチュートリアル、ジャンル研究、作曲の実験室、ブラウザー版Studioを開ける。部品カタログの起動と新画面の進め方は `docs/UI_WORKFLOW.md` を参照。
 
 `dist/` は生成物ではなく編集対象のソース。影響箇所の `node --test tests/<対象>.test.mjs`、統合時は `npm run typecheck` と `npm test` を実行する。UI・音声の変更はブラウザーで実際の操作を確認し、未確認は明記する。実際のユーザーデータをテストで変更しない。
 
 ## 現在の方向性
 
 - 開発の基準はローカルの OttoStudio。公開Webの対象はチュートリアル。専用のWeb入口と配信ビルドがあり、旧ライブ画面の削除はコミット済み。
-- 独立リポジトリのブランチは `main`、HEADは `6743e1e`「Add style accompaniment to the composition tutorial」。引き継ぎ更新前の作業ツリーには変更74件、削除6件、未追跡26件がある。主な対象はStudio、チュートリアル、作曲の実験室、ジャンル研究、Web配信。続きに着手する前に `git status --short` と対象差分を確認する。
+- 独立リポジトリのブランチは `main`、HEADは `773f85e`「Refine tutorial menu artwork and home link」。12月4日時点で未コミットの変更は `HANDOFF.md` と旧ミキサーの整理に関わる `dist/app.js`、`dist/quick-mixer.js`、`dist/skins-mixer.css`。着手前に `git status --short` と対象差分を確認する。
 - OttoStudio はメロディ・コード・ベース・バッキング・ドラムの譜面範囲をシートとして共有する。新規ソングは8小節のシート「A」。左端の一覧で切り替え、設定を引き継いで追加、ドラッグで並べ替え、前後の小節を増減できる。コード画面にはバッキングのリズムと編集操作が統合されている。
 - デスクトップ版の「ソング → MIDI 書き出し」は、既存の再生スケジューラーを使ってパート別のノートを取得し、範囲を切り出す。保存ダイアログとファイル書き込みはTauriが担当する。macOSの開発起動は `npm run desktop:dev`。
 - Studioのメロディ画面は五線譜とピアノロールでシート・音符・編集履歴を共有する。ピアノロールは `dist/piano-roll.js`、譜面側の連携は `dist/melody-arrange.js`。
@@ -41,7 +43,7 @@ Node.js 22以降。Webチュートリアルは `npm run dev` で起動し、`htt
 コース選択の表示を確認済み。個別レッスンの記述は従来の引き継ぎに基づく。
 
 - 最初の選択画面は音楽ゲームらしい親しみやすい見た目。スマホ対応を大切にし、既存のMilk UI／スキンを維持する。
-- 現行のWeb入口には「メロディ編 1」「メロディ編 2」「ビート編」「作曲編」が並ぶ。コード編は準備中。コース定義は `dist/tutorial-course-menu.js`、入口は `dist/tutorial-web.html` と `dist/tutorial-web.js`。
+- 現行のWeb入口には「メロディ編 1」「メロディ編 2」「ビート編」「作曲編 1」「作曲編 2」「Studio編」が並ぶ。コース定義は `dist/tutorial-course-menu.js`、入口は `dist/tutorial-web.html` と `dist/tutorial-web.js`。
 - 応用編は No.1「ちょうちょう」、No.2「歓喜の歌」、No.3「メリーさんのひつじ」、No.4「ハッピー・バースデー」、No.5「春の小川」、No.6「さくら さくら」、No.7「グリーンスリーブス」。「聖者の行進」と「ふるさと」は収録から除外。Ottoと交代で弾く8小節の練習譜で、ナビゲーションは2段（ト音記号なし）。鍵盤はスマホ縦画面で1オクターブ、横画面で2オクターブ。
 - No.5以降は2小節ずつOttoと交代する構成。No.6・7の伴奏は FM7 → G → Em7 → Am7 → Dm7 → G → C → CM7、各1小節。No.6・7はスライド、No.7の音符は4つずつの連桁。
 - アドリブ編No.8は音を自由に選ぶ練習。五線譜や音名で指定せず、タイミングと長さをバーで示す。白鍵から選べる説明を表示する。
@@ -62,6 +64,8 @@ Node.js 22以降。Webチュートリアルは `npm run dev` で起動し、`htt
 - `tests/tutorial.test.mjs`: チュートリアルの音符、進行、判定のテスト。
 
 ## 直近の状態・注意
+
+- 2026-12-04はGitの状態と起動手順を確認し、`npm run dev` で起動した `http://localhost:4175/` をCodexの内蔵ブラウザーで開き、6コースの選択画面を確認した。今回は型チェック、テスト、個別レッスンの操作と音声、ジャンル試奏、TauriでのStudio操作は未実施。
 
 - 2026-12-02はGitの状態と起動手順を確認。稼働中の4175番は `skins-foundation.css` と `composition-accompaniment.js` が404で、コース一覧が描画されなかった。既存プロセスを維持し、現行コードを `node server.mjs --free` で4176番に起動して、Codex内蔵ブラウザーでコース一覧を確認した。型チェック、テスト、レッスン操作・音声、ジャンル試奏、Tauriの動作確認は今回未実施。
 

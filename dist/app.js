@@ -17,7 +17,7 @@ import { bundledDrumKits } from './drum-kit-manifest.js'
 import { createPartSettings } from './part-settings.js'
 import { mountQuickMixer, bassPadNotes } from './quick-mixer.js'
 import { mountReferenceTiming } from './reference-timing-view.js'
-import { chordFromMidi, padChordNotes, rememberChordQuality } from './music.js'
+import { chordFromMidi, rememberChordQuality } from './music.js'
 import { createBackingDetail } from './backing-detail.js'
 import { performanceMatch } from './buddy.js'
 import { nextStudioSheetName, restoreStudioSheets } from './song-score.js'
@@ -431,25 +431,16 @@ partSettings.bind(melodyMode, () => {
 const qualityOrigins = progression.slots.map((chord) => [chord, chord, chord, chord, chord])
 const qualityMenu = createChoiceMenu('quality')
 mountSelectMenus()
-/** @param {number} bar @param {number} beat @param {string} chord @param {boolean} [replace] */
-async function previewChord(bar, beat, chord, replace = false) {
+/** @param {number} bar @param {number} beat @param {string} chord */
+async function previewChord(bar, beat, chord) {
   const generation = padPlaybackGeneration
-  const request = replace ? undefined : ++chordPreviewRequest
-  const active = () => generation === padPlaybackGeneration && (request === undefined || request === chordPreviewRequest)
+  const request = ++chordPreviewRequest
+  const active = () => generation === padPlaybackGeneration && request === chordPreviewRequest
   try {
-    const key = progression.keyForBar(bar)
-    const notes = replace ? padChordNotes(chord, key) : progression.notesForBar(chord, bar, beat)
-    const recorded = replace && studioAccompanimentEditors.backing?.recordStep(notes)
+    const notes = progression.notesForBar(chord, bar, beat)
     await chordInstrument.ready()
     if (!active()) return
     if (chordInstrument.context?.state === 'running') {
-      if (replace) {
-        if (!recorded || !progression.running) chordInstrument.silence()
-        if (progression.running && progression.accompanimentModes.chord === 'manual') {
-          const barDuration = progression.meterForBar(bar) * 60 / progression.bpmForBar(bar)
-          progression.followBackingPad(chord, progression.keyForBar(bar), chordInstrument.context.currentTime + barDuration)
-        }
-      }
       chordInstrument.playAt(notes, chordInstrument.context.currentTime, 1.2, 1, chordWeights(notes, chord, progression.keyForBar(bar)))
     }
     if (progressionStatus) progressionStatus.textContent = ''
@@ -1291,7 +1282,8 @@ document.addEventListener('reference-removed', () => {
 const chordStripActive = ref(false)
 const backingPaletteActive = ref(false)
 const {updateQuickMixer, clearAccompanimentPads, trackGrid, showPadHit} = mountQuickMixer({
-  progression, mixer, workspace, genreSelect, keySelect, bass, chordPreviewActive:chordStripActive, playAccompanimentPad, previewChord, togglePlayback: () => startButton.click(), animatePartChange: button => animatePartChange(button),
+  progression, mixer, workspace, genreSelect, bass, chordPreviewActive:chordStripActive,
+  playAccompanimentPad, animatePartChange: button => animatePartChange(button),
 })
 const chordPreviewButton = document.querySelector('.studio-chord-preview-link')
 const melodyPreviewPanel = document.getElementById('detail-melody')

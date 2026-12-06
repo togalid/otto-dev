@@ -1901,7 +1901,6 @@ main[data-mixer-part='chord'] .has-accompaniment-play .mixer-quick-fields { max-
 /* The header logo contains Otto; keep the source artwork available to the play panels. */
 .player-brand .buddy-guide { display:none; }
 
-.backing-chord-pads { display:block; width:min(100%,800px); height:222px; border:0; }
 .accompaniment-pads .pad:nth-child(n) { background:linear-gradient(var(--oto-key),var(--oto-key-low)) !important; color:var(--oto-display-ink); }
 
 .accompaniment-pads .pad[data-sequencer-note] {

@@ -24,6 +24,7 @@ test('Web tutorial starts lessons, keeps Space available, and returns to its cou
   assert.equal(menu.querySelector('.melody-midi-button').disabled, true)
   start.click()
   assert.equal(document.activeElement, melody)
+  await import('../dist/tutorial-view.js')
   await nextTick()
   const before = melody.querySelector('.tutorial-message').textContent
   melody.dispatchEvent(new window.KeyboardEvent('keydown', { key: ' ', bubbles: true }))
@@ -34,9 +35,9 @@ test('Web tutorial starts lessons, keeps Space available, and returns to its cou
   assert.equal(document.body.dataset.appMode, 'categories')
   assert.equal(document.activeElement, choices[0])
 
-  for (const [index, screen, mode] of [
-    [2, 'tutorial-beats', 'drum-tutorial'],
-    [3, 'tutorial-composition', 'composition'],
+  for (const [index, screen, mode, module] of [
+    [2, 'tutorial-beats', 'drum-tutorial', 'drum-tutorial.js'],
+    [3, 'tutorial-composition', 'composition', 'composition-tutorial.js'],
   ]) {
     choices[index].click()
     await nextTick()
@@ -45,6 +46,8 @@ test('Web tutorial starts lessons, keeps Space available, and returns to its cou
     assert.equal(active.hidden, false)
     assert.equal(menu.hidden, true)
     assert.equal(document.body.dataset.appMode, mode)
+    await import('../dist/' + module)
+    await nextTick()
     active.querySelector('.tutorial-back').click()
     assert.equal(active.hidden, true)
     assert.equal(document.body.dataset.appMode, 'categories')

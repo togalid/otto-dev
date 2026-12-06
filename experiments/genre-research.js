@@ -268,6 +268,13 @@ function selectSample(id) {
   }
 }
 
+const lastReportKey = 'otto.genreResearch.lastReport'
+
+function readLastReport() {
+  try { return localStorage.getItem(lastReportKey) }
+  catch { return null }
+}
+
 /** @param {GenreReport} report */
 function select(report) {
   selected = report
@@ -280,6 +287,8 @@ function select(report) {
   periodHeading.textContent = periodLabel(report.periodStart)
   selectSample(id)
   renderArticle()
+  try { localStorage.setItem(lastReportKey, id) }
+  catch { /* Storage is optional when browsing the library. */ }
 }
 
 async function load() {
@@ -325,10 +334,11 @@ async function load() {
       }
       group.append(a)
     }
+    const initialReportId = readLastReport()
     function fromUrl() {
       const fragment = location.hash.slice(1)
       const [reportId, source] = fragment.split('/')
-      const report = reports.find(r => r.id === reportId) ?? reports.find(r => columns.has(r.id)) ?? reports[0]
+      const report = reports.find(r => r.id === (reportId || initialReportId)) ?? reports.find(r => columns.has(r.id)) ?? reports[0]
       const group = groups.get(report.periodStart)
       if (group) group.open = true
       if (selected !== report) select(report)

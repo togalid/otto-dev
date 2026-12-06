@@ -300,3 +300,14 @@ export function createMagicVoice(source) {
   stop(){generation++;for(const state of held.values()){clearTimeout(state.timer);source.release(state.pitch)}held.clear()}
  }
 }
+
+/** @param {KeyboardEvent} event @param {Element} root */
+export function tutorialTransportShortcut(event, root) {
+  if ((event.code !== 'Space' && event.key !== ' ') || event.defaultPrevented || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable],dialog,a[href]')) return
+  const transport = /** @type {HTMLButtonElement|null} */ (root.querySelector('[data-tutorial-transport]'))
+  if (!transport) return
+  event.preventDefault()
+  if (!event.repeat) transport.click()
+}

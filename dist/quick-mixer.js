@@ -16,10 +16,8 @@ export const bassPadNotes = [36, 38, 40, 41, 43, 45, 47, 48]
  * @param {{
  * progression: import('./progression.js').Progression,
  * mixer: ReturnType<import('./groove.js').createPartMixer>, bass: import('./groove.js').BassSynth,
- * workspace: HTMLElement, genreSelect: HTMLSelectElement, keySelect: HTMLSelectElement,
+ * workspace: HTMLElement, genreSelect: HTMLSelectElement,
  * playAccompanimentPad: (part:'drums'|'bass'|'chord', index:number)=>void,
- * previewChord: (bar:number, beat:number, chord:string, replace?:boolean)=>Promise<void>,
- * togglePlayback: ()=>void,
  * animatePartChange: (button:Element|null)=>void,
  * chordPreviewActive: {value:boolean},
  * }} dependencies
@@ -30,10 +28,7 @@ export function mountQuickMixer({
   bass,
   workspace,
   genreSelect,
-  keySelect,
   playAccompanimentPad,
-  previewChord,
-  togglePlayback,
   animatePartChange,
   chordPreviewActive,
 }) {
@@ -102,13 +97,6 @@ export function mountQuickMixer({
       pad.removeAttribute('data-sequencer-note')
     }
     padFlashes.clear()
-    const frame = /** @type {HTMLIFrameElement|null} */ (
-      quickPlay.querySelector('.backing-chord-pads')
-    )
-    frame?.contentWindow?.postMessage(
-      { type: 'oto-pad-clear' },
-      location.origin,
-    )
   }
 
   const showPadHit = (/** @type {import('./progression.js').PadHit} */ hit) => {
@@ -118,16 +106,7 @@ export function mountQuickMixer({
       mixer.effectiveVolume(accompanimentParts.indexOf(hit.part)) <= 0
     )
       return
-    if (hit.part === 'chord') {
-      const frame = /** @type {HTMLIFrameElement|null} */ (
-        quickPlay.querySelector('.backing-chord-pads')
-      )
-      frame?.contentWindow?.postMessage(
-        { type: 'oto-pad-hit', chord: hit.chord, key: hit.key },
-        location.origin,
-      )
-      return
-    }
+    if (hit.part === 'chord') return
     const index =
       hit.part === 'drums'
         ? new Map([
@@ -166,68 +145,6 @@ export function mountQuickMixer({
       }, 125),
     )
   }
-
-  function syncBackingPad() {
-    const frame = /** @type {HTMLIFrameElement|null} */ (
-      quickPlay.querySelector('.backing-chord-pads')
-    )
-    const barInput = /** @type {HTMLInputElement|null} */ (
-      document.querySelector('.melody-bar-input input')
-    )
-    const bar = Math.max(
-      0,
-      Math.min(progression.barCount() - 1, Number(barInput?.value || 1) - 1),
-    )
-    frame?.contentWindow?.postMessage(
-      {
-        type: 'oto-pad-key',
-        key: progression.keyForBar(bar),
-        notation: 'number',
-        skin: document.documentElement.dataset.skin ?? 'milk',
-      },
-      location.origin,
-    )
-  }
-  window.addEventListener('message', (event) => {
-    const frame = /** @type {HTMLIFrameElement|null} */ (
-      quickPlay.querySelector('.backing-chord-pads')
-    )
-    if (
-      event.origin !== location.origin ||
-      event.source !== frame?.contentWindow
-    ) return
-    if (event.data?.type === 'oto-pad-play') { togglePlayback(); return }
-    if (event.data?.type !== 'oto-pad-chord' || typeof event.data.id !== 'string') return
-    const barInput = /** @type {HTMLInputElement|null} */ (
-      document.querySelector('.melody-bar-input input')
-    )
-    const bar = Math.max(
-      0,
-      Math.min(progression.barCount() - 1, Number(barInput?.value || 1) - 1),
-    )
-    if (workspace.dataset.workspaceView === 'mixer' && workspace.dataset.mixerPart === 'chord') {
-      void previewChord(bar, 0, event.data.id, true)
-    }
-  })
-  keySelect.addEventListener('change', syncBackingPad)
-  document.addEventListener('input', (event) => {
-    if (
-      event.target instanceof Element &&
-      event.target.matches('.melody-bar-input input')
-    )
-      syncBackingPad()
-  })
-  document.addEventListener('click', (event) => {
-    if (
-      event.target instanceof Element &&
-      event.target.closest('.melody-navigation')
-    )
-      queueMicrotask(syncBackingPad)
-  })
-  new MutationObserver(syncBackingPad).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-skin'],
-  })
 
   /** @type {HTMLElement|null|undefined} */
   let mountedSelection
@@ -664,7 +581,6 @@ export function mountQuickMixer({
 
   return {
     updateQuickMixer,
-    syncBackingPad,
     clearAccompanimentPads,
     showPadHit,
     trackGrid,

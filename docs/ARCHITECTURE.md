@@ -14,8 +14,9 @@ OttoStudioではメロディ・コード進行・伴奏パートを編集でき�
 
 | Change | Read first | Focused tests |
 | --- | --- | --- |
+| 作曲編 2 のジャンル選択 | `scripts/sync-studio-research-styles.mjs` がジャンル一覧と伴奏譜を生成する。作曲編 2 は `studio-research-genres.js` から一覧を読み、ジャンル伴奏の試聴時に `tutorial-band.js` が実験室の演奏モジュールを読み込む | `node --test tests/studio-research-styles.test.mjs`、作曲編 2 の伴奏ジャンル選択と試聴 |
 | ローカル版のトップとナビゲーション | `experiments/otto-home.html` がチュートリアル、ジャンル研究、実験室、Studioの共通入口。チュートリアルと同じ選択部品を使い、トップでMIDI接続と外観を設定する。許可済みのMIDI入力は同一オリジンの各演奏画面で復帰する。研究からは記事の試奏を実験室に渡し、実験室からは適用中の研究スタイルの記事へ戻る。東方の試奏IDは `touhou`、記事IDは `touhou-early-windows` | トップの4つの入口、研究 → 実験室 → 同じ記事、実験室でプリセットを切り替えたあとのリンクを確認 |
-| 実験室のジャンル研究 | `experiments/genre-research.js` が研究資料とコラムを表示。`genre-reports.json` に表示年代、コラム、人物プロフィールと比較試奏の選択肢、`research-styles.js` に登録した各ジャンルの定義に試奏用のコラム・出典・8小節の譜面、`genre-samples.js` に試聴と案Dへの引き継ぎを置く。`research-study.js` は試奏用の和音をボイシングに変換する。拍の途中で和音が変わる場合は `pattern.chordChanges` に小節・拍・コード名と発音用の音高を持ち、試奏と案Dの編集初期値で共有する。両画面は `lab-style-sample.js` の譜面、`lab-bar-events.js` の打点・強弱・音価処理、`lab-chorus.js` のコーラスを共有する | 90年代後半・2000年代のグループ化したコラムでは、旧スタイル側にコラムが残る場合も、記事データの追加曲と番号付き出典を表示する。人物名からプロフィールを開き、本文の出典番号から該当資料へ移動する。A/Bの切り替え → 選んだ試奏を案Dに引き継ぐ。東方選択 → 案Dに東方スタイルと冒頭の音価2枠を引き継ぐ → 枠の入れ替え・取り外し・タイを試聴 |
+| 実験室のジャンル研究 | `experiments/genre-research.js` が研究資料とコラムを表示。記事IDをブラウザーに保存し、通常の入口では前回の記事を開く。記事や出典への直接リンクではURLを優先する。`genre-reports.json` に表示年代、コラム、人物プロフィールと比較試奏の選択肢、`research-styles.js` に登録した各ジャンルの定義に試奏用のコラム・出典・8小節の譜面、`genre-samples.js` に試聴と案Dへの引き継ぎを置く。`research-study.js` は試奏用の和音をボイシングに変換する。拍の途中で和音が変わる場合は `pattern.chordChanges` に小節・拍・コード名と発音用の音高を持ち、試奏と案Dの編集初期値で共有する。両画面は `lab-style-sample.js` の譜面、`lab-bar-events.js` の打点・強弱・音価処理、`lab-chorus.js` のコーラスを共有する | 90年代後半・2000年代のグループ化したコラムでは、旧スタイル側にコラムが残る場合も、記事データの追加曲と番号付き出典を表示する。人物名からプロフィールを開き、本文の出典番号から該当資料へ移動する。A/Bの切り替え → 選んだ試奏を案Dに引き継ぐ。東方選択 → 案Dに東方スタイルと冒頭の音価2枠を引き継ぐ → 枠の入れ替え・取り外し・タイを試聴 |
 | Public Web entry and publication | `tutorial-web.html`, `tutorial-web.js`, `server/routes.mjs` (`webRoutes`), `scripts/build-web.mjs` | Public preview, static output |
 | 開発用のギター音源の聴き比べ（ローカル直接アクセス） | `experiments/guitar-comparison.js` が現行Greenと実演素材を同じ譜面でオフライン描画し、平均レベルを揃えて試聴する。実演素材のライセンスと加工は `experiments/samples/backing-guitar/ATTRIBUTION.md` | ストラムとカッティングを選び、現行・実演の再生と切り替えをブラウザーで確認 |
 | Tutorial course selection shared by local and Web | `tutorial-course-menu.js`, `selection-stage.js` | Component catalog, start a course in each affected runtime |
@@ -55,7 +56,7 @@ OttoStudioではメロディ・コード進行・伴奏パートを編集でき�
 | Reference audio playback and import lifecycle | `reference-player.js` | `reference-player`, browser |
 | Reference import processing and PCM encoding | `reference-import.js`, analysis worker modules | `reference-import`, `reference-player` |
 | Static Web serving and package assembly | `server.mjs`, `server/routes.mjs`, `scripts/copy-static-assets.mjs` | server tests, both static builds |
-| Appearance | `appearance-dialog.js`, `skins.js`, `style.css`; `skins.css` loads foundation, mixer, tutorial and Studio styles in cascade order | browser |
+| Appearance | `appearance-dialog.js`, `skins.js`, `style.css`; `skins.css` loads foundation, mixer, tutorial, shared Studio controls and the Studio workspace in cascade order. The tutorial HTML links the first four directly | browser |
 | Portable settings | `arrangement-file.js`, browser control rules and events in `arrangement-controls.js`, application order in `app.js`, legacy section migration and defaults in `song-score.js` | `arrangement-file`, `app-settings`, `song-score` |
 | Score MIDI encoding and download | `score-midi.js`, download wiring in `melody-arrange.js` | `score-midi` |
 

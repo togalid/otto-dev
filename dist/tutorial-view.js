@@ -67,16 +67,7 @@ export function TutorialCompanion({drawing,look='headphones',line,announce,advan
   ])
 }
 
-/** @param {KeyboardEvent} event @param {Element} root */
-export function tutorialTransportShortcut(event, root) {
-  if ((event.code !== 'Space' && event.key !== ' ') || event.defaultPrevented || event.isComposing ||
-      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  if (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable],dialog,a[href]')) return
-  const transport = /** @type {HTMLButtonElement|null} */ (root.querySelector('[data-tutorial-transport]'))
-  if (!transport) return
-  event.preventDefault()
-  if (!event.repeat) transport.click()
-}
+export { tutorialTransportShortcut } from './keyboard.js'
 
 /** @param {{onBack:()=>void, content:ReturnType<typeof h>, onPlay?:()=>void, playDisabled?:boolean, onStop?:()=>void}} props */
 export function TutorialHeader({onBack, content, onPlay, playDisabled, onStop}) {

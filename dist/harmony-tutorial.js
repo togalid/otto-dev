@@ -6,7 +6,7 @@ import {pianoWhiteLabel} from './keyboard.js'
 import {Instrument} from './audio.js'
 import {tutorialBand} from './tutorial-band.js'
 import {compositionEvents} from './composition-accompaniment.js'
-import {studioResearchGenres} from './studio-research-styles.js'
+import {studioResearchGenres} from './studio-research-genres.js'
 
 const steps = ['メロディを聴こう','和音を聴き比べよう','音の距離と名前','3つの音で和音を作ろう','4つ目の音を重ねよう','コード進行を選ぼう','ジャンルを選ぼう','完成']
 const lines = [

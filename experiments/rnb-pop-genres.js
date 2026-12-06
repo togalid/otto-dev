@@ -32,7 +32,8 @@ const maxEuro = 'https://avex.jp/max/discography/detail.php?id=1000377'
 
 const earlyKeys = [[0,1.27,.71],[1.75,.33,.53],[2.75,.67,.64]]
 const lateKeys = [[.5,1.15,.69],[2,.35,.6],[3.25,.31,.49]]
-const late90s = study({
+const late90sShaker = Array.from({length:8}, () => [0,1,2,3,4,5,6,7].map(p => ({pulse:p, sound:'shaker', velocity:p % 2 ? .24 : .42, duration:.05})))
+const late90sBase = study({
   id:'late-90s-j-rnb',title:'J-R&B',bpm:94,
   chords:['Am9','Fmaj9','Cmaj9','G7','Am9','Dm9','Fmaj9','G7'],
   variants:[['明るい循環','Cmaj9 Am9 Dm9 G7 Cmaj9 Am9 Fmaj9 G7'],['短調に寄せる','Am9 Am7 Dm9 E7 Am9 Fmaj7 Dm9 E7']],
@@ -48,6 +49,7 @@ const late90s = study({
   ],
   kicks:[[0,2.5,5],[0,3,5.5]],
   hats:[[0,1,2,3.5,4,5,6,7.5],[0,1,2,3,4.5,5,6,7]],openHats:[[7.5],[]],
+  percussion:late90sShaker,
   score:[
     [[.5,72,.36,.75],[1,76,.68,.85],[1.75,74,.18,.55],[2,72,.76,.78],[3.25,69,.4,.65]],
     [[.25,69,.37],[.75,72,.44],[1.5,76,1.08],[3,74,.31],[3.5,72,.35]],
@@ -72,6 +74,16 @@ const late90s = study({
     link('宇多田ヒカル『Distance』（2001年）',distance,'第1曲「Wait & See〜リスク〜」、第3曲「DISTANCE」、第6曲「Eternally」を聞き比べられる。'),
   ],[link('宇多田ヒカル 公式プロフィール',utada,'デビューと『First Love』までの経緯。')]),
 })
+const late90s = {
+  ...late90sBase,
+  pattern:{
+    ...late90sBase.pattern,
+    stringsByBar:[
+      [[0,3.6,.14]],[[0,3.6,.14]],[[0,3.6,.16]],[[0,3.2,.16]],
+      [[0,3.6,.26]],[[0,3.6,.28]],[[0,3.6,.30]],[[0,2.8,.24]],
+    ],
+  },
+}
 
 const vocal = {
   ...vocalStudy,

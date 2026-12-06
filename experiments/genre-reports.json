@@ -17400,5 +17400,861 @@
         "note": "『文化』と後続作品。"
       }
     ]
+  },
+  {
+    "id": "british-beat-1960s",
+    "periodStart": 1960,
+    "title": "ブリティッシュ・ビート",
+    "summary": "ジャングリーなギターと8ビートの推進力、爽快なコーラスでロックンロールをバンドのポップスへ刷新した英国の波。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "米国のR&Bを英国の4人組バンドが8ビートのポップへ昇華する",
+            "body": "1950年代の米国ロックンロールやR&Bを吸収した英国の若者たちは、1960年代前半に「バンド自身が曲を書いて歌い、コーラスを重ねる」セルフコンテインドなスタイルを確立した。リヴァプール発のThe Beatlesは1963年の「I Want to Hold Your Hand」でハンドクラップと爽快なハーモニーを世界へ届け、ロンドン勢のThe Kinksは歪んだパワーコードの先駆け「You Really Got Me」（1964年）、The Whoは荒々しいビートと叫びの「My Generation」（1965年）を放ち、現代ロックの骨格を決定づけた。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "The Beatles",
+            "track": {
+              "title": "I Want to Hold Your Hand",
+              "year": 1963,
+              "url": "https://www.youtube.com/watch?v=jenWdylTtzs"
+            },
+            "body": "鋭いハンドクラップと歯切れのよい8ビートの上で、ジョンとポールの二声ハーモニーが伸びやかに駆け上がる。ポップなフックとバンドの推進力を完璧に両立させた一曲。［1］"
+          },
+          {
+            "title": "The Kinks",
+            "track": {
+              "title": "You Really Got Me",
+              "year": 1964,
+              "url": "https://www.youtube.com/watch?v=_dHK6hLNTAI"
+            },
+            "body": "スピーカーのコーンを切り裂いて得た粗く歪んだギターの2コード・リフが曲全体を支配する。後のハードロックやパンクのパワーコード奏法へ直結する歴史的録音。［2］"
+          },
+          {
+            "title": "The Who",
+            "track": {
+              "title": "My Generation",
+              "year": 1965,
+              "url": "https://www.youtube.com/watch?v=594LxuyhtXE"
+            },
+            "body": "吃音のように言葉を切る挑発的なリードにコーラスが応答し、中盤ではうねるベース・ソロと転調の連打で一気に沸点へ達する。モッズ世代の衝動を封じ込めた名演。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "海を越えたブリティッシュ・インヴェイジョンが、世界のバンド基準に",
+            "body": "1964年にThe Beatlesが米国チャートを席巻した「ブリティッシュ・インヴェイジョン」を機に、ギター・ベース・ドラムの4人編成で自作自演するバンド形式が世界標準となった。甘いコーラスは70年代パワーポップへ、歪んだリフと反抗心はハードロックやパンクへ、さらに日本のグループ・サウンズへと枝分かれしていった。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "The Beatles": {
+        "overview": "リヴァプール出身の4人組。自作自演のバンド形式と緻密なコーラス、録音実験でポピュラー音楽の歴史を塗り替えた。",
+        "tracks": [
+          {
+            "title": "I Want to Hold Your Hand（1963年）",
+            "url": "https://www.youtube.com/watch?v=jenWdylTtzs",
+            "note": "全米1位を獲得し、ブリティッシュ・インヴェイジョンの象徴となったシングル。"
+          }
+        ]
+      },
+      "The Kinks": {
+        "overview": "レイ＆デイヴ・デイヴィス兄弟を中心にロンドンで結成。歪んだリフと英国的な皮肉の効いたソングライティングで知られる。",
+        "tracks": [
+          {
+            "title": "You Really Got Me（1964年）",
+            "url": "https://www.youtube.com/watch?v=_dHK6hLNTAI",
+            "note": "強烈なディストーション・リフで全英1位を記録した初期代表作。"
+          }
+        ]
+      },
+      "The Who": {
+        "overview": "ロンドン出身の4人組。激しいステージと強靭なリズム隊、ギターのパワーコードでロックの表現力を押し広げた。",
+        "tracks": [
+          {
+            "title": "My Generation（1965年）",
+            "url": "https://www.youtube.com/watch?v=594LxuyhtXE",
+            "note": "若者の反抗心を叩きつけたモッズ・アンセム。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］The Beatles Official — I Want to Hold Your Hand",
+        "url": "https://www.youtube.com/watch?v=jenWdylTtzs",
+        "note": "公式映像・音源。"
+      },
+      {
+        "title": "［2］The Kinks Official — You Really Got Me",
+        "url": "https://www.youtube.com/watch?v=_dHK6hLNTAI",
+        "note": "公式映像・音源。"
+      },
+      {
+        "title": "［3］The Who Official — My Generation",
+        "url": "https://www.youtube.com/watch?v=594LxuyhtXE",
+        "note": "公式音源。"
+      }
+    ]
+  },
+  {
+    "id": "showa-pop-1960s",
+    "periodStart": 1960,
+    "title": "昭和ポップス・和製ポップス",
+    "summary": "ジャズや欧米ポップスの洗練された編曲に、日本人の耳に馴染む五音音階と端正な日本語詞を結びつけた黎明期ポップス。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "ジャズや洋楽の編曲技法が、日本語の洗練されたポップスを育てる",
+            "body": "演歌や戦前からの流行歌とは一線を画し、1960年代の日本ではジャズや欧米ポップスのリズム・和声を取り入れた「和製ポップス」が花開いた。1961年に中村八大・永六輔コンビが手掛けた坂本九「上を向いて歩こう」は、親しみやすい五音音階の旋律と軽快なスウィング感で全米1位を獲得。1963年のザ・ピーナッツ「恋のバカンス」の華麗なハーモニー、1968年の筒美京平作曲・いしだあゆみ「ブルー・ライト・ヨコハマ」の都会的なアレンジへと連なり、現代J-POPの源流となった。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "坂本九",
+            "track": {
+              "title": "上を向いて歩こう",
+              "year": 1961,
+              "url": "https://ja.wikipedia.org/wiki/%E4%B8%8A%E3%82%92%E5%90%91%E3%81%84%E3%81%A6%E6%AD%A9%E3%81%93%E3%81%86"
+            },
+            "body": "跳ねるピアノと控えめなリズム隊の上で、温かな口笛と語りかけるような歌声が五音音階の旋律を伸びやかに運ぶ。国境を越えて愛された和製ポップスの原点。［1］"
+          },
+          {
+            "title": "ザ・ピーナッツ",
+            "track": {
+              "title": "恋のバカンス",
+              "year": 1963,
+              "url": "https://ja.wikipedia.org/wiki/%E6%81%8B%E3%81%AE%E3%83%90%E3%82%AB%E3%83%B3%E3%82%B9_(%E6%9B%B2)"
+            },
+            "body": "宮川泰による華やかなビッグバンド／ラテン風の編曲の上で、双子デュオの寸分違わぬハーモニーが躍動する。洋楽的なリズム感と日本語の艶が溶け合う名曲。［2］"
+          },
+          {
+            "title": "いしだあゆみ",
+            "track": {
+              "title": "ブルー・ライト・ヨコハマ",
+              "year": 1968,
+              "url": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AB%E3%83%BC%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%88%E3%83%BB%E3%83%A8%E3%82%B3%E3%83%8F%E3%83%9E"
+            },
+            "body": "筒美京平による洗練されたストリングスと軽快なビートの上で、少しアンニュイな歌声が港町の夜景を描く。1970年代の都会派歌謡曲へ直結する記念碑的作品。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "テレビ歌番組と職業作曲家の時代が、70s歌謡曲・80sアイドルへ繋がる",
+            "body": "『夢であいましょう』などのテレビ番組やラジオを通じてお茶の間へ広がった和製ポップスは、作詞・作曲・編曲の専門分業による高品質な歌謡ポップの礎を築いた。特に筒美京平らが切り拓いた洋楽リズムと日本語旋律の融合は、70年代歌謡曲、80年代アイドル歌謡、シティ・ポップへと脈々と受け継がれている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "坂本九": {
+        "overview": "ロカビリー出身から国民的歌手へ。「上を向いて歩こう」は「SUKIYAKI」の題で日本人初の全米Billboard Hot 100首位を記録した。",
+        "tracks": [
+          {
+            "title": "上を向いて歩こう（1961年）",
+            "url": "https://ja.wikipedia.org/wiki/%E4%B8%8A%E3%82%92%E5%90%91%E3%81%84%E3%81%A6%E6%AD%A9%E3%81%93%E3%81%86",
+            "note": "作詞・永六輔、作曲・中村八大。"
+          }
+        ]
+      },
+      "ザ・ピーナッツ": {
+        "overview": "伊藤エミ・ユミの双子デュオ。卓越した歌唱力とハーモニーで和製ポップスの黄金期を牽引した。",
+        "tracks": [
+          {
+            "title": "恋のバカンス（1963年）",
+            "url": "https://ja.wikipedia.org/wiki/%E6%81%8B%E3%81%AE%E3%83%90%E3%82%AB%E3%83%B3%E3%82%B9_(%E6%9B%B2)",
+            "note": "作詞・岩谷時子、作曲・宮川泰。"
+          }
+        ]
+      },
+      "いしだあゆみ": {
+        "overview": "都会的で透明感のある歌声で親しまれた歌手・女優。「ブルー・ライト・ヨコハマ」でミリオンヒットを記録。",
+        "tracks": [
+          {
+            "title": "ブルー・ライト・ヨコハマ（1968年）",
+            "url": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AB%E3%83%BC%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%88%E3%83%BB%E3%83%A8%E3%82%B3%E3%83%8F%E3%83%9E",
+            "note": "作詞・橋本淳、作曲・筒美京平。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］上を向いて歩こう — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/%E4%B8%8A%E3%82%92%E5%90%91%E3%81%84%E3%81%A6%E6%AD%A9%E3%81%93%E3%81%86",
+        "note": "制作クレジットと国内外の記録。"
+      },
+      {
+        "title": "［2］恋のバカンス — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/%E6%81%8B%E3%81%AE%E3%83%90%E3%82%AB%E3%83%B3%E3%82%B9_(%E6%9B%B2)",
+        "note": "制作クレジットと当時の反響。"
+      },
+      {
+        "title": "［3］ブルー・ライト・ヨコハマ — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AB%E3%83%BC%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%88%E3%83%BB%E3%83%A8%E3%82%B3%E3%83%8F%E3%83%9E",
+        "note": "筒美京平による編曲とヒット記録。"
+      }
+    ]
+  },
+  {
+    "id": "disco-1970s",
+    "periodStart": 1970,
+    "title": "ディスコ",
+    "summary": "4つ打ちキック、裏打ちオープンハット、オクターブ跳躍ベース、華麗なストリングスでフロアを踊らせたクラブ音楽の原点。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "DJが曲を繋ぐフロア文化から、4つ打ちと華麗なストリングスの様式が生まれる",
+            "body": "1970年代のニューヨークを中心に、DJがレコードを途切れなく繋いで踊らせるディスコ文化が花開いた。ファンクの複雑なシンコペーションをより踊りやすく整理し、BPM120前後の均等な4つ打ちキック、8分裏のオープンハイハット、オクターブで跳ねるベース、鋭い16分カッティングギター、そして華やかなストリングスを融合。1977年のBee Gees「Stayin’ Alive」とDonna Summer「I Feel Love」、1978年のCHIC「Le Freak」が世界中のフロアとチャートを席巻した。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "CHIC",
+            "track": {
+              "title": "Le Freak",
+              "year": 1978,
+              "url": "https://www.youtube.com/watch?v=aXgSHL7efKg"
+            },
+            "body": "ナイル・ロジャースの鋭利な16分クリーンカッティングとバーナード・エドワーズの跳ねるベース、4つ打ちドラムが寸分違わず噛み合う、洗練の極みとも言えるディスコ・ファンク。［1］"
+          },
+          {
+            "title": "Bee Gees",
+            "track": {
+              "title": "Stayin’ Alive",
+              "year": 1977,
+              "url": "https://www.youtube.com/watch?v=I_izvAbhExY"
+            },
+            "body": "テープループで作られた揺るぎないビートと重いベースの上で、鋭いファルセットの3声ハーモニーとブラスが躍動する。映画『サタデー・ナイト・フィーバー』の象徴曲。［2］"
+          },
+          {
+            "title": "Donna Summer",
+            "track": {
+              "title": "I Feel Love",
+              "year": 1977,
+              "url": "https://www.youtube.com/watch?v=bHfrdQ8h2Pw"
+            },
+            "body": "ジョルジオ・モロダーがモーグ・シンセサイザーの16分シーケンスだけで伴奏を組み上げた革新作。生演奏のディスコから電子ダンス音楽（テクノ／ハウス）への扉を開いた。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "4つ打ちと12インチ盤の文化が、ハウス・シティポップ・現代ダンスの親に",
+            "body": "DJ向けに間奏を伸ばした12インチ・シングル文化はディスコから生まれた。4つ打ちキックと裏打ちハットの設計は、80年代のシカゴ・ハウスやシンセポップ、日本のシティ・ポップや90年代のハロプロ・ディスコ、さらには現代のエレクトロ・ポップに至るまで、あらゆる踊れる音楽の共通基盤となっている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "CHIC": {
+        "overview": "ナイル・ロジャースとバーナード・エドワーズが結成。洗練されたギターカッティングとベースラインでディスコの頂点を築いた。",
+        "tracks": [
+          {
+            "title": "Le Freak（1978年）",
+            "url": "https://www.youtube.com/watch?v=aXgSHL7efKg",
+            "note": "アトランティック・レコード史上最大のヒットを記録したディスコ古典。"
+          }
+        ]
+      },
+      "Bee Gees": {
+        "overview": "ギブ3兄弟によるグループ。70年代後半にファルセット・コーラスとディスコ・ビートで世界的な社会現象を起こした。",
+        "tracks": [
+          {
+            "title": "Stayin’ Alive（1977年）",
+            "url": "https://www.youtube.com/watch?v=I_izvAbhExY",
+            "note": "映画『サタデー・ナイト・フィーバー』主題歌。"
+          }
+        ]
+      },
+      "Donna Summer": {
+        "overview": "「ディスコの女王」と呼ばれた歌手。プロデューサーのジョルジオ・モロダーと共にエレクトロニック・ディスコを切り拓いた。",
+        "tracks": [
+          {
+            "title": "I Feel Love（1977年）",
+            "url": "https://www.youtube.com/watch?v=bHfrdQ8h2Pw",
+            "note": "オール・シンセ伴奏でEDMの先駆けとなった歴史的名曲。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］CHIC Official — Le Freak",
+        "url": "https://www.youtube.com/watch?v=aXgSHL7efKg",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［2］Bee Gees Official — Stayin’ Alive",
+        "url": "https://www.youtube.com/watch?v=I_izvAbhExY",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［3］Donna Summer — I Feel Love",
+        "url": "https://www.youtube.com/watch?v=bHfrdQ8h2Pw",
+        "note": "代表音源・映像。"
+      }
+    ]
+  },
+  {
+    "id": "new-music-folk-1970s",
+    "periodStart": 1970,
+    "title": "フォーク・ニューミュージック",
+    "summary": "アコギ弾き語りから洗練されたバンド編曲へ。自作自演の日本語詞と都会的なコード感で、現代J-POPの土台を築いた。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "自作自演の日本語フォークが、都会的なコードとバンド音響を纏う",
+            "body": "職業作家による歌謡曲とは異なる回路で、1970年代初頭の日本では自ら作詞・作曲して歌うシンガーソングライターやバンドが台頭した。はっぴいえんどは1971年の『風街ろまん』で日本語をロックのリズムに乗せる画期的な語法を提示し、1973年の井上陽水「夢の中へ」はアコースティックな躍動感で若者を魅了。さらに荒井由実（松任谷由実）が1975年の「ルージュの伝言」などで洋楽ポップス譲りの洗練されたコード進行とスタジオ編曲を持ち込み、ニューミュージックの黄金期を開いた。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "はっぴいえんど",
+            "track": {
+              "title": "風をあつめて",
+              "year": 1971,
+              "url": "https://www.youtube.com/watch?v=Eo8KZL_6-iw"
+            },
+            "body": "アコースティックギターの穏やかなストロークと控えめなリズムの上で、松本隆の情景豊かな日本語詞がゆったりと漂う。日本語ロックとフォークの交差点となった名曲。［1］"
+          },
+          {
+            "title": "井上陽水",
+            "track": {
+              "title": "夢の中へ",
+              "year": 1973,
+              "url": "https://ja.wikipedia.org/wiki/%E5%A4%A2%E3%81%AE%E4%B8%AD%E3%81%B8"
+            },
+            "body": "弾むリズムと軽快なアコースティックギターのカッティングに乗せ、独特のリフレインが中毒性を生む。内省的なフォークから明るく踊れるニューミュージックへの広がりを示す一曲。［2］"
+          },
+          {
+            "title": "荒井由実",
+            "track": {
+              "title": "ルージュの伝言",
+              "year": 1975,
+              "url": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%BC%E3%82%B8%E3%83%A5%E3%81%AE%E4%BC%9D%E8%A8%80"
+            },
+            "body": "60年代オールディーズ調の弾むビートに、山下達郎ら気鋭のコーラスと都会的なコード感が重なる。日常の風景を映画のように切り取るニューミュージックの象徴。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "深夜ラジオとLPレコードから、80年代シティ・ポップと90年代SSWへ",
+            "body": "テレビ出演を抑え、深夜ラジオやLPアルバムを中心に聴かれたニューミュージックは、日本の音楽市場に「アルバム単位で世界観を味わう文化」を定着させた。はっぴいえんどや荒井由実のスタジオ人脈（細野晴臣、鈴木茂、山下達郎ら）は、そのまま80年代のシティ・ポップやテクノポップ、さらには90年代のフォークデュオやシンガーソングライター・ポップへと繋がっている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "はっぴいえんど": {
+        "overview": "細野晴臣、大瀧詠一、松本隆、鈴木茂の4人組。日本語ロックの礎を築き、解散後も各メンバーが日本の音楽史を牽引した。",
+        "tracks": [
+          {
+            "title": "風をあつめて（1971年）",
+            "url": "https://www.youtube.com/watch?v=Eo8KZL_6-iw",
+            "note": "名盤『風街ろまん』収録。"
+          }
+        ]
+      },
+      "井上陽水": {
+        "overview": "独創的な歌詞と伸びやかな歌声で70年代フォーク／ニューミュージックを代表するシンガーソングライター。",
+        "tracks": [
+          {
+            "title": "夢の中へ（1973年）",
+            "url": "https://ja.wikipedia.org/wiki/%E5%A4%A2%E3%81%AE%E4%B8%AD%E3%81%B8",
+            "note": "軽快なビートで幅広い世代に愛される代表曲。"
+          }
+        ]
+      },
+      "荒井由実": {
+        "overview": "後の松任谷由実。洋楽的なコード感と洗練された都会的リリックでニューミュージックの時代を切り拓いた。",
+        "tracks": [
+          {
+            "title": "ルージュの伝言（1975年）",
+            "url": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%BC%E3%82%B8%E3%83%A5%E3%81%AE%E4%BC%9D%E8%A8%80",
+            "note": "後に映画『魔女の宅急便』OPとしても親しまれた名曲。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］はっぴいえんど — 風をあつめて（公式音源）",
+        "url": "https://www.youtube.com/watch?v=Eo8KZL_6-iw",
+        "note": "Sony Music Labels公式配信音源。"
+      },
+      {
+        "title": "［2］夢の中へ — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/%E5%A4%A2%E3%81%AE%E4%B8%AD%E3%81%B8",
+        "note": "リリース年と制作クレジット。"
+      },
+      {
+        "title": "［3］ルージュの伝言 — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%BC%E3%82%B8%E3%83%A5%E3%81%AE%E4%BC%9D%E8%A8%80",
+        "note": "録音メンバーと制作背景。"
+      }
+    ]
+  },
+  {
+    "id": "shichi-ju-kayo-1970s",
+    "periodStart": 1970,
+    "title": "70年代歌謡曲・テレビ歌謡",
+    "summary": "ロック・ディスコ・グラムの最新サウンドを豪華なホーン＆ストリングスで包み、テレビの黄金期を彩った劇的歌謡ポップ。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "洋楽のロックやディスコを大胆に吸収し、劇場的なエンターテインメントへ",
+            "body": "1970年代後半の歌謡曲は、阿久悠、都倉俊一、大野克夫、宇崎竜童・阿木燿子ら名だたる職業作家陣が、グラムロック、ディスコ、ハードロックといった同時代の洋楽サウンドを大胆に取り込み、豪華な生バンド・ホーン・ストリングスでドラマティックに仕立てた黄金期だった。1977年に沢田研二「勝手にしやがれ」とピンク・レディー「UFO」が社会現象を起こし、1978年には山口百恵が「プレイバックPart2」でロックの鋭さを体現。テレビ歌番組の生演奏とともに圧倒的な華やかさを放った。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "沢田研二",
+            "track": {
+              "title": "勝手にしやがれ",
+              "year": 1977,
+              "url": "https://www.youtube.com/watch?v=aFAdojrMoao"
+            },
+            "body": "軽快なピアノとホーンの華やかなキメの上で、色気と哀愁を帯びた歌声がサビへ一気に駆け上がる。帽子を投げる演出まで含め、70年代テレビ歌謡の美学を体現した一曲。［1］"
+          },
+          {
+            "title": "ピンク・レディー",
+            "track": {
+              "title": "UFO",
+              "year": 1977,
+              "url": "https://ja.wikipedia.org/wiki/UFO_(%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%E3%81%AE%E6%9B%B2)"
+            },
+            "body": "イントロのSF風効果音と鋭いブラスのキメに続き、ディスコ直系の跳ねるビートの上でキャッチーなユニゾンと振付が炸裂する。子どもから大人まで熱狂させた高速歌謡ポップ。［2］"
+          },
+          {
+            "title": "山口百恵",
+            "track": {
+              "title": "プレイバックPart2",
+              "year": 1978,
+              "url": "https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%AC%E3%82%A4%E3%83%90%E3%83%83%E3%82%AFPart2"
+            },
+            "body": "歪んだギターリフと重いドラムが突進する途中で演奏がピタリと止まり、「馬鹿にしないでよ」の台詞的なキメが突き刺さる。歌謡曲にロックの緊張感を持ち込んだ名曲。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "生演奏の歌番組が育てた劇的アレンジが、80年代アイドル歌謡へ直結",
+            "body": "『ザ・ベストテン』や『夜のヒットスタジオ』といった生演奏のテレビ歌番組では、イントロのキメ、間奏のホーン、サビの転調がそのままお茶の間の記憶に焼き付いた。洋楽の最新ビートを日本語の劇的なメロディへ翻訳するこの制作力は、80年代のアイドル歌謡や後のアニメ主題歌・J-POPの編曲文化にまで息づいている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "沢田研二": {
+        "overview": "ザ・タイガースを経てソロで大ブレイク。グラムロック的な美意識と圧倒的な歌唱力で70年代歌謡曲の頂点に立った。",
+        "tracks": [
+          {
+            "title": "勝手にしやがれ（1977年）",
+            "url": "https://www.youtube.com/watch?v=aFAdojrMoao",
+            "note": "第19回日本レコード大賞受賞曲。作詞・阿久悠、作曲・大野克夫。"
+          }
+        ]
+      },
+      "ピンク・レディー": {
+        "overview": "ミーとケイのデュオ。阿久悠・都倉俊一コンビによるディスコ歌謡と独創的な振付で空前のブームを巻き起こした。",
+        "tracks": [
+          {
+            "title": "UFO（1977年）",
+            "url": "https://ja.wikipedia.org/wiki/UFO_(%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%E3%81%AE%E6%9B%B2)",
+            "note": "第20回日本レコード大賞受賞曲。"
+          }
+        ]
+      },
+      "山口百恵": {
+        "overview": "アイドルから実力派歌手へと進化し、阿木燿子・宇崎竜童コンビの楽曲で凛としたロック歌謡を確立した。",
+        "tracks": [
+          {
+            "title": "プレイバックPart2（1978年）",
+            "url": "https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%AC%E3%82%A4%E3%83%90%E3%83%83%E3%82%AFPart2",
+            "note": "ロック調のキメが鮮烈な代表曲。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］沢田研二 — 勝手にしやがれ",
+        "url": "https://www.youtube.com/watch?v=aFAdojrMoao",
+        "note": "歌唱映像・音源。"
+      },
+      {
+        "title": "［2］UFO — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/UFO_(%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%E3%81%AE%E6%9B%B2)",
+        "note": "制作クレジットと記録。"
+      },
+      {
+        "title": "［3］プレイバックPart2 — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%AC%E3%82%A4%E3%83%90%E3%83%83%E3%82%AFPart2",
+        "note": "制作クレジットと編曲背景。"
+      }
+    ]
+  },
+  {
+    "id": "synth-pop-1980s",
+    "periodStart": 1980,
+    "title": "80年代シンセポップ／ニューウェーブ",
+    "summary": "アナログ＆FMシンセのきらびやかなリフ、ドラムマシン、深いゲートリバーブが80年代の空気を決定づけた電子ポップ。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "ポリフォニック・シンセとドラムマシンが、ギターに代わるポップの主役へ",
+            "body": "70年代のポストパンクやクラウトロックの電子実験を受け継ぎつつ、Prophet-5やDX7といったシンセサイザーとドラムマシンの普及によって、ギターに代わりシンセが主役を張る華やかなポップスが1980年代の欧米で爆発した。1983年にNew Orderが「Blue Monday」でポストパンクとクラブ・ビートを融合させ、1985年にはTears for Fears「Everybody Wants to Rule the World」やノルウェー発a-ha「Take On Me」が、きらびやかなシンセ・リフと深い残響のスネアで世界を席巻した。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "a-ha",
+            "track": {
+              "title": "Take On Me",
+              "year": 1985,
+              "url": "https://www.youtube.com/watch?v=djV11Xbc914"
+            },
+            "body": "明るく疾走する高速シンセ・リフとタイトなドラムマシンの上で、モートン・ハルケットの澄んだハイトーンが2オクターブ超を駆け上がる、80年代シンセポップの象徴。［1］"
+          },
+          {
+            "title": "New Order",
+            "track": {
+              "title": "Blue Monday",
+              "year": 1983,
+              "url": "https://www.youtube.com/watch?v=fyMhVKC3A8g"
+            },
+            "body": "ドラムマシンの機械的なキック連打から始まり、うねるシンセベースと冷ややかなボーカル、高音のエレキベースが交差する。ロックとクラブ音楽の壁を壊した12インチ盤の金字塔。［2］"
+          },
+          {
+            "title": "Tears for Fears",
+            "track": {
+              "title": "Everybody Wants to Rule the World",
+              "year": 1985,
+              "url": "https://www.youtube.com/watch?v=aGa7XE0HQXE"
+            },
+            "body": "軽快に跳ねるシャッフル気味のビートと温かなシンセ・アルペジオが都会的な広がりを描き、サビで重なるコーラスが爽快な哀愁を運ぶ80年代ニューウェーブの名作。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "MTV時代の映像美とともに、現代のシンセウェーブや邦ダンスロックへ",
+            "body": "「Take On Me」の手描きアニメーションMVのように、シンセポップはMTV時代の視覚文化と結びついて世界中で愛された。きらびやかなシンセ・リフと深いリバーブのドラム設計は、日本の90年代小室系や2010年代ダンスロック（サカナクションら）、さらには2020年代の海外シンセポップ再燃（The Weekndら）にまで直結している。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "a-ha": {
+        "overview": "ノルウェー出身の3人組。「Take On Me」の革新的なMVと爽快なシンセ・サウンドで世界的なヒットを記録した。",
+        "tracks": [
+          {
+            "title": "Take On Me（1985年）",
+            "url": "https://www.youtube.com/watch?v=djV11Xbc914",
+            "note": "全米1位を記録した80年代シンセポップの代表曲。"
+          }
+        ]
+      },
+      "New Order": {
+        "overview": "Joy Divisionのメンバーが再始動して結成。ポストパンクの陰影とエレクトロニック・ダンスを融合させた。",
+        "tracks": [
+          {
+            "title": "Blue Monday（1983年）",
+            "url": "https://www.youtube.com/watch?v=fyMhVKC3A8g",
+            "note": "英国史上最も売れた12インチ・シングル。"
+          }
+        ]
+      },
+      "Tears for Fears": {
+        "overview": "ローランド・オーザバルとカート・スミスの英国デュオ。緻密なシンセ音響と壮大なポップセンスで80年代を席巻した。",
+        "tracks": [
+          {
+            "title": "Everybody Wants to Rule the World（1985年）",
+            "url": "https://www.youtube.com/watch?v=aGa7XE0HQXE",
+            "note": "名盤『Songs from the Big Chair』収録の全米1位曲。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］a-ha Official — Take On Me",
+        "url": "https://www.youtube.com/watch?v=djV11Xbc914",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［2］New Order Official — Blue Monday",
+        "url": "https://www.youtube.com/watch?v=fyMhVKC3A8g",
+        "note": "公式リマスター音源・映像。"
+      },
+      {
+        "title": "［3］Tears for Fears Official — Everybody Wants to Rule the World",
+        "url": "https://www.youtube.com/watch?v=aGa7XE0HQXE",
+        "note": "公式ミュージックビデオ。"
+      }
+    ]
+  },
+  {
+    "id": "eighties-pop-funk-1980s",
+    "periodStart": 1980,
+    "title": "80年代ポップ／ミネアポリス・ファンク",
+    "summary": "LinnDrumの硬質なビート、うねるシンセベース、鋭いボーカルとダンスが融合した80年代ポップの頂点。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "ファンクの骨格をドラムマシンとシンセで研ぎ澄まし、世界のポップ基準を作る",
+            "body": "70年代のディスコやファンクの生演奏グルーヴを、LinnDrumなどのデジタル・ドラムマシン、鋭いシンセベース、洗練されたスタジオ音響で極限までタイトに磨き上げたのが80年代のダンスポップ／ミネアポリス・ファンクだ。1983年のMichael Jackson「Billie Jean」は最小限のビートと象徴的なベースラインで世界を制し、1984年にはPrinceがベースすら抜いた異色の「When Doves Cry」を発表。さらに1987年にはTerence Trent D’Arbyがソウルフルな歌声と硬質なファンク・ビートを掛け合わせた「Wishing Well」で全米首位を獲得し、リズム・音色・歌唱が一体化した80年代サウンドの頂点を築いた。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "Michael Jackson",
+            "track": {
+              "title": "Billie Jean",
+              "year": 1983,
+              "url": "https://www.youtube.com/watch?v=Zi_XLOBDo_Y"
+            },
+            "body": "乾いたドラムと執拗に反復する象徴的なベースライン、短いシンセ・ストリングスのスタブだけで張り詰めた緊張感を作り、キレのあるボーカルとシャウトが完璧に絡み合う。［1］"
+          },
+          {
+            "title": "Prince",
+            "track": {
+              "title": "When Doves Cry",
+              "year": 1984,
+              "url": "https://www.youtube.com/watch?v=UG3VcCAlUgE"
+            },
+            "body": "なんとベースラインを完全に抜き去り、硬質なLinnDrumのビート、歪んだギター、うねるシンセ、官能的な多重コーラスだけで極上のファンクを成立させた革新作。［2］"
+          },
+          {
+            "title": "Terence Trent D’Arby",
+            "track": {
+              "title": "Wishing Well",
+              "year": 1987,
+              "url": "https://en.wikipedia.org/wiki/Wishing_Well_(Terence_Trent_D%27Arby_song)"
+            },
+            "body": "跳ねる硬質なドラムとミニマルなベース・リフの上で、サム・クック直系のハスキーかつ艶やかなソウル・ボーカルと鋭いギターのカッティングが鮮烈に掛け合う80年代後半の名曲。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "MTVのダンス表現とタイトな音作りが、現代R&B・K-POP・J-POPの雛形に",
+            "body": "ムーンウォークや洗練されたMVとともに世界同時ヒットを生んだ80年代ポップ／ファンクは、「引き算のタイトなビートで踊らせる」ポップ制作の完成形を示した。この音作りは、90年代のニュージャックスウィングやJ-R&B、2000年代のダンスボーカル、現代のグローバルポップに至るまで脈々と生き続けている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "Michael Jackson": {
+        "overview": "「キング・オブ・ポップ」。プロデューサーのクインシー・ジョーンズと組んだ『Thriller』で音楽と映像の基準を塗り替えた。",
+        "tracks": [
+          {
+            "title": "Billie Jean（1983年）",
+            "url": "https://www.youtube.com/watch?v=Zi_XLOBDo_Y",
+            "note": "名盤『Thriller』からの全米1位シングル。"
+          }
+        ]
+      },
+      "Prince": {
+        "overview": "ミネアポリス出身のマルチ奏者・作曲家。ファンク、ロック、シンセを自在に操る「ミネアポリス・サウンド」を確立した。",
+        "tracks": [
+          {
+            "title": "When Doves Cry（1984年）",
+            "url": "https://www.youtube.com/watch?v=UG3VcCAlUgE",
+            "note": "映画『Purple Rain』主題歌。ベースレス編曲で全米1位。"
+          }
+        ]
+      },
+      "Terence Trent D’Arby": {
+        "overview": "（現・Sananda Maitreya）ソウルフルなハスキーボイスとマルチ演奏力を備え、デビュー盤『Introducing the Hardline According to Terence Trent D’Arby』で世界的ブレイクを果たした。",
+        "tracks": [
+          {
+            "title": "Wishing Well（1987年）",
+            "url": "https://en.wikipedia.org/wiki/Wishing_Well_(Terence_Trent_D%27Arby_song)",
+            "note": "全米1位を記録した代表曲。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］Michael Jackson Official — Billie Jean",
+        "url": "https://www.youtube.com/watch?v=Zi_XLOBDo_Y",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［2］Prince Official — When Doves Cry",
+        "url": "https://www.youtube.com/watch?v=UG3VcCAlUgE",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［3］Terence Trent D’Arby — Wishing Well",
+        "url": "https://en.wikipedia.org/wiki/Wishing_Well_(Terence_Trent_D%27Arby_song)",
+        "note": "制作クレジットと全米1位記録。"
+      }
+    ]
+  },
+  {
+    "id": "early-hip-hop-1980s",
+    "periodStart": 1980,
+    "title": "初期ヒップホップ（オールドスクール）",
+    "summary": "ターンテーブルのブレイクビーツとTR-808の重低音の上で、押韻と掛け声で街の現実を語る新しい音楽言語の誕生。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "ブロンクスのブロックパーティーから、ラップとブレイクビーツがレコードへ",
+            "body": "1970年代後半のニューヨーク・ブロンクスで、DJがファンクやディスコの間奏（ブレイク）を2台のターンテーブルで延々と繋ぎ、MCが韻を踏んで客を煽るブロックパーティー文化からヒップホップが生まれた。1979年にSugarhill Gang「Rapper’s Delight」がディスコ・ベースに乗せてラップを世界へ知らしめ、1982年にはGrandmaster Flash & The Furious Fiveがシンセと重いビートで都市の現実を刻んだ「The Message」を発表。1986年にはRun-D.M.C.がロックのリフと融合した「Walk This Way」で全米を席巻した。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "Grandmaster Flash & The Furious Five",
+            "track": {
+              "title": "The Message",
+              "year": 1982,
+              "url": "https://www.youtube.com/watch?v=O4o8TeqZmik"
+            },
+            "body": "張り詰めた電子シンセ・リフと重心の低いドラムマシンの上で、メリー・メルが街の厳しさを切迫した押韻で語り切る。パーティー音楽から社会派表現へ飛躍させた名曲。［1］"
+          },
+          {
+            "title": "Run-D.M.C.",
+            "track": {
+              "title": "Walk This Way",
+              "year": 1986,
+              "url": "https://www.youtube.com/watch?v=4B_UYYPb-Gk"
+            },
+            "body": "Aerosmithの象徴的なギターリフと豪快なドラム・ブレイクの上で、二人のMCが掛け合いながら韻を畳み掛ける。ヒップホップとロックの壁を打ち破った歴史的共演作。［2］"
+          },
+          {
+            "title": "Sugarhill Gang",
+            "track": {
+              "title": "Rapper’s Delight",
+              "year": 1979,
+              "url": "https://www.youtube.com/watch?v=tUqvskkCCkV"
+            },
+            "body": "CHIC「Good Times」の跳ねるディスコ・ベースとカッティングを延々とループさせ、軽快なパーティー・ラップを次々と回していく。ラップが初めて世界へ届いた記念碑。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "ブレイクビーツと押韻の語法が、90年代の日本語ラップとミクスチャーへ",
+            "body": "「Walk This Way」がMTVでロックファンにも衝撃を与えたことで、ヒップホップはストリートから世界最大の音楽潮流へと駆け上がった。2台のターンテーブルでループを作る発想と複数MCの掛け合いは、90年代の日本語ラップ、ブリストルのトリップホップ、そして日本のミクスチャーロックへと直接受け継がれている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "Grandmaster Flash & The Furious Five": {
+        "overview": "ブロンクスの先駆的DJグランドマスター・フラッシュとMC陣。「The Message」でヒップホップの表現領域を決定づけた。",
+        "tracks": [
+          {
+            "title": "The Message（1982年）",
+            "url": "https://www.youtube.com/watch?v=O4o8TeqZmik",
+            "note": "ヒップホップ史上初の社会派アンセム。"
+          }
+        ]
+      },
+      "Run-D.M.C.": {
+        "overview": "クイーンズ出身の3人組。硬質なドラムマシンとロック・ギターの融合でヒップホップをメインストリームへ押し上げた。",
+        "tracks": [
+          {
+            "title": "Walk This Way（1986年）",
+            "url": "https://www.youtube.com/watch?v=4B_UYYPb-Gk",
+            "note": "Aerosmithとの共演による歴史的ヒット。"
+          }
+        ]
+      },
+      "Sugarhill Gang": {
+        "overview": "ニュージャージー出身のグループ。1979年の「Rapper’s Delight」でラップ・レコードの商業的成功を切り拓いた。",
+        "tracks": [
+          {
+            "title": "Rapper’s Delight（1979年）",
+            "url": "https://www.youtube.com/watch?v=tUqvskkCCkV",
+            "note": "初の全米トップ40入りを果たしたヒップホップ・シングル。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］Grandmaster Flash & The Furious Five — The Message",
+        "url": "https://www.youtube.com/watch?v=O4o8TeqZmik",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［2］Run-D.M.C. Official — Walk This Way",
+        "url": "https://www.youtube.com/watch?v=4B_UYYPb-Gk",
+        "note": "公式ミュージックビデオ。"
+      },
+      {
+        "title": "［3］Sugarhill Gang — Rapper’s Delight",
+        "url": "https://www.youtube.com/watch?v=tUqvskkCCkV",
+        "note": "公式音源・映像。"
+      }
+    ]
   }
 ]

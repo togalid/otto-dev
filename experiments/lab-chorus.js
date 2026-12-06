@@ -21,6 +21,10 @@ const chorusPresets = {
   'ive-game-song': {voice:'lead-pulse', velocityScale:.62, accents:{4:[0], 5:[0], 6:[1.5], 7:[0]}},
   'akiba-denpa': {voice:'lead-glass', threePart:true, velocityScale:.62, accents:{3:[1,3,3.5], 4:[1], 5:[1], 6:[1.5], 7:[1,3,3.5]}},
   'japan-technopop-1980s': {voice:'lead-glass', unison:true, velocityScale:.58, accents:{0:[2.5,3,3.5], 1:[2.5,3,3.5], 2:[2.5,3,3.5], 3:[2.5,3.5], 4:[2.5,3,3.5], 5:[2.5,3,3.5], 6:[2.5,3,3.5], 7:[2.5,3.5]}},
+  'british-beat-1960s': {voice:'lead-bowed', velocityScale:.62, accents:{4:[1], 5:[1], 6:[0], 7:[2]}},
+  'disco-1970s': {voice:'lead-bowed', velocityScale:.56, accents:{4:[1.5], 5:[1], 6:[1.5], 7:[2]}},
+  'shichi-ju-kayo-1970s': {voice:'lead-bowed', velocityScale:.58, accents:{4:[1], 6:[1.5], 7:[2]}},
+  'early-hip-hop-1980s': {voice:'lead-pulse', unison:true, velocityScale:.52, accents:{3:[2], 7:[1,3]}},
 }
 
 /** @param {string|null} style */

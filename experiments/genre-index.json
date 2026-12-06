@@ -63,5 +63,13 @@
   {"id":"surf-instrumental-1960s","periodStart":1960},
   {"id":"screen-pop-2010s","periodStart":2010},
   {"id":"dance-rock-2010s","periodStart":2010},
-  {"id":"net-guitar-pop-2010s","periodStart":2010}
+  {"id":"net-guitar-pop-2010s","periodStart":2010},
+  {"id":"british-beat-1960s","periodStart":1960},
+  {"id":"showa-pop-1960s","periodStart":1960},
+  {"id":"disco-1970s","periodStart":1970},
+  {"id":"new-music-folk-1970s","periodStart":1970},
+  {"id":"shichi-ju-kayo-1970s","periodStart":1970},
+  {"id":"synth-pop-1980s","periodStart":1980},
+  {"id":"eighties-pop-funk-1980s","periodStart":1980},
+  {"id":"early-hip-hop-1980s","periodStart":1980}
 ]

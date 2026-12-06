@@ -14,7 +14,7 @@ const assets = new Set([
   ...Array.from(webRoutes.values(), ([source]) => 'dist/' + source),
   'dist/index.html', 'dist/chord-pad.html',
   ...`backing-effects.js classic-studies.js composition-idea-d.js composition-lab.css composition-lab.html
-    composition-lab.js dance-genres.js early-nineties-additions.js eighties-additions.js genre-periods.js
+    composition-lab.js dance-genres.js early-nineties-additions.js eighties-additions.js era-additions.js genre-periods.js
     genre-index.json genre-reports.json genre-research.css genre-research.html genre-research.js genre-samples.js groove-profiles.js
     home-midi.js idol-kayo.js lab-band-parts.js lab-bar-events.js lab-bar-planner.js lab-bass-tone.js lab-chord-symbol.js lab-chorus.js
     lab-drum-samples.js lab-improv.js lab-phrase-arrange.js lab-playback-clock.js lab-rack-knob.js lab-rack.css lab-rack.js lab-recording.js

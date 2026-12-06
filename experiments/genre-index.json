@@ -71,5 +71,7 @@
   {"id":"shichi-ju-kayo-1970s","periodStart":1970},
   {"id":"synth-pop-1980s","periodStart":1980},
   {"id":"eighties-pop-funk-1980s","periodStart":1980},
-  {"id":"early-hip-hop-1980s","periodStart":1980}
+  {"id":"early-hip-hop-1980s","periodStart":1980},
+  {"id":"bossa-nova-modern-jazz-1960s","periodStart":1960},
+  {"id":"japanese-fusion-1980s","periodStart":1980}
 ]

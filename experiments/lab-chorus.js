@@ -25,6 +25,7 @@ const chorusPresets = {
   'disco-1970s': {voice:'lead-bowed', velocityScale:.56, accents:{4:[1.5], 5:[1], 6:[1.5], 7:[2]}},
   'shichi-ju-kayo-1970s': {voice:'lead-bowed', velocityScale:.58, accents:{4:[1], 6:[1.5], 7:[2]}},
   'early-hip-hop-1980s': {voice:'lead-pulse', unison:true, velocityScale:.52, accents:{3:[2], 7:[1,3]}},
+  'eighties-pop-funk-1980s': {voice:'lead-bowed', threePart:true, velocityScale:.58, accents:{4:[1], 5:[1], 6:[1], 7:[1,2]}},
 }
 
 /** @param {string|null} style */

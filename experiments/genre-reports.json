@@ -17466,6 +17466,26 @@
             "title": "I Want to Hold Your Hand（1963年）",
             "url": "https://www.youtube.com/watch?v=jenWdylTtzs",
             "note": "全米1位を獲得し、ブリティッシュ・インヴェイジョンの象徴となったシングル。"
+          },
+          {
+            "title": "She Loves You（1963年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Beatles%20She%20Loves%20You%20official",
+            "note": "「Yeah, Yeah, Yeah」の掛け声で英国チャートを席巻した初期代表曲。"
+          },
+          {
+            "title": "A Hard Day’s Night（1964年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Beatles%20A%20Hard%20Day%E2%80%99s%20Night%20official",
+            "note": "象徴的な冒頭の和音から疾走する主演映画の主題歌。"
+          },
+          {
+            "title": "Help!（1965年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Beatles%20Help!%20official",
+            "note": "アップテンポなビートに内省的な詞を乗せた同名映画の主題歌。"
+          },
+          {
+            "title": "Ticket to Ride（1965年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Beatles%20Ticket%20to%20Ride%20official",
+            "note": "重いドラム・パターンと12弦ギターが光る中期への橋渡し作。"
           }
         ]
       },
@@ -17476,6 +17496,26 @@
             "title": "You Really Got Me（1964年）",
             "url": "https://www.youtube.com/watch?v=_dHK6hLNTAI",
             "note": "強烈なディストーション・リフで全英1位を記録した初期代表作。"
+          },
+          {
+            "title": "All Day and All of the Night（1964年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Kinks%20All%20Day%20and%20All%20of%20the%20Night%20official",
+            "note": "前作のパワーコード路線をさらに加速させたシングル。"
+          },
+          {
+            "title": "Tired of Waiting for You（1965年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Kinks%20Tired%20of%20Waiting%20for%20You%20official",
+            "note": "荒々しい歪みからメロウな旋律へ広がりを見せた全英1位曲。"
+          },
+          {
+            "title": "Sunny Afternoon（1966年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Kinks%20Sunny%20Afternoon%20official",
+            "note": "下降するベースラインと英国的な皮肉が冴える名曲。"
+          },
+          {
+            "title": "Waterloo Sunset（1967年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Kinks%20Waterloo%20Sunset%20official",
+            "note": "ロンドンの夕暮れを温かなコーラスで描いた代表バラード。"
           }
         ]
       },
@@ -17486,6 +17526,26 @@
             "title": "My Generation（1965年）",
             "url": "https://www.youtube.com/watch?v=594LxuyhtXE",
             "note": "若者の反抗心を叩きつけたモッズ・アンセム。"
+          },
+          {
+            "title": "I Can’t Explain（1965年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Who%20I%20Can%E2%80%99t%20Explain%20official",
+            "note": "パワフルなギターリフとコーラスで名を上げたデビュー・シングル。"
+          },
+          {
+            "title": "Substitute（1966年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Who%20Substitute%20official",
+            "note": "アコースティックギターの鋭い刻みと皮肉な歌詞が光るヒット曲。"
+          },
+          {
+            "title": "Happy Jack（1966年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Who%20Happy%20Jack%20official",
+            "note": "コミカルな物語と弾むビートが楽しい英国ヒット。"
+          },
+          {
+            "title": "I Can See for Miles（1967年）",
+            "url": "https://www.youtube.com/results?search_query=The%20Who%20I%20Can%20See%20for%20Miles%20official",
+            "note": "轟音ドラムとサイケデリックな緊張感が迫る代表作。"
           }
         ]
       }
@@ -17506,7 +17566,47 @@
         "url": "https://www.youtube.com/watch?v=594LxuyhtXE",
         "note": "公式音源。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "She Loves You",
+          "year": 1963,
+          "url": "https://www.youtube.com/results?search_query=The%20Beatles%20She%20Loves%20You%20official",
+          "artist": "The Beatles"
+        },
+        {
+          "title": "A Hard Day’s Night",
+          "year": 1964,
+          "url": "https://www.youtube.com/results?search_query=The%20Beatles%20A%20Hard%20Day%E2%80%99s%20Night%20official",
+          "artist": "The Beatles"
+        },
+        {
+          "title": "All Day and All of the Night",
+          "year": 1964,
+          "url": "https://www.youtube.com/results?search_query=The%20Kinks%20All%20Day%20and%20All%20of%20the%20Night%20official",
+          "artist": "The Kinks"
+        },
+        {
+          "title": "Tired of Waiting for You",
+          "year": 1965,
+          "url": "https://www.youtube.com/results?search_query=The%20Kinks%20Tired%20of%20Waiting%20for%20You%20official",
+          "artist": "The Kinks"
+        },
+        {
+          "title": "I Can’t Explain",
+          "year": 1965,
+          "url": "https://www.youtube.com/results?search_query=The%20Who%20I%20Can%E2%80%99t%20Explain%20official",
+          "artist": "The Who"
+        },
+        {
+          "title": "Substitute",
+          "year": 1966,
+          "url": "https://www.youtube.com/results?search_query=The%20Who%20Substitute%20official",
+          "artist": "The Who"
+        }
+      ]
+    }
   },
   {
     "id": "showa-pop-1960s",
@@ -17572,7 +17672,27 @@
           {
             "title": "上を向いて歩こう（1961年）",
             "url": "https://ja.wikipedia.org/wiki/%E4%B8%8A%E3%82%92%E5%90%91%E3%81%84%E3%81%A6%E6%AD%A9%E3%81%93%E3%81%86",
-            "note": "作詞・永六輔、作曲・中村八大。"
+            "note": "作詞・永六輔、作曲・中村八大。日本人初の全米1位曲。"
+          },
+          {
+            "title": "見上げてごらん夜の星を（1963年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%9D%82%E6%9C%AC%E4%B9%9D%20%E8%A6%8B%E4%B8%8A%E3%81%92%E3%81%A6%E3%81%94%E3%82%89%E3%82%93%E5%A4%9C%E3%81%AE%E6%98%9F%E3%82%92%20official",
+            "note": "ミュージカルから生まれ、国民的愛唱歌となったバラード。"
+          },
+          {
+            "title": "明日があるさ（1963年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%9D%82%E6%9C%AC%E4%B9%9D%20%E6%98%8E%E6%97%A5%E3%81%8C%E3%81%82%E3%82%8B%E3%81%95%20official",
+            "note": "軽快なリズムと前向きな詞で世代を超えて親しまれる代表曲。"
+          },
+          {
+            "title": "幸せなら手をたたこう（1964年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%9D%82%E6%9C%AC%E4%B9%9D%20%E5%B9%B8%E3%81%9B%E3%81%AA%E3%82%89%E6%89%8B%E3%82%92%E3%81%9F%E3%81%9F%E3%81%93%E3%81%86%20official",
+            "note": "手拍子と掛け合いで全国に広まったリズム歌謡。"
+          },
+          {
+            "title": "ステキなタイミング（1960年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%9D%82%E6%9C%AC%E4%B9%9D%20%E3%82%B9%E3%83%86%E3%82%AD%E3%81%AA%E3%82%BF%E3%82%A4%E3%83%9F%E3%83%B3%E3%82%B0%20official",
+            "note": "洋楽カヴァーを日本語ポップへ昇華した初期ヒット。"
           }
         ]
       },
@@ -17583,6 +17703,26 @@
             "title": "恋のバカンス（1963年）",
             "url": "https://ja.wikipedia.org/wiki/%E6%81%8B%E3%81%AE%E3%83%90%E3%82%AB%E3%83%B3%E3%82%B9_(%E6%9B%B2)",
             "note": "作詞・岩谷時子、作曲・宮川泰。"
+          },
+          {
+            "title": "可愛い花（1959年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%82%B6%E3%83%BB%E3%83%94%E3%83%BC%E3%83%8A%E3%83%83%E3%83%84%20%E5%8F%AF%E6%84%9B%E3%81%84%E8%8A%B1%20official",
+            "note": "デビュー曲。ジャズ由来の洗練されたハーモニーを提示。"
+          },
+          {
+            "title": "ふりむかないで（1962年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%82%B6%E3%83%BB%E3%83%94%E3%83%BC%E3%83%8A%E3%83%83%E3%83%84%20%E3%81%B5%E3%82%8A%E3%82%80%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A7%20official",
+            "note": "軽快なポップス調で紅白歌合戦でも披露された名曲。"
+          },
+          {
+            "title": "恋のフーガ（1967年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%82%B6%E3%83%BB%E3%83%94%E3%83%BC%E3%83%8A%E3%83%83%E3%83%84%20%E6%81%8B%E3%81%AE%E3%83%95%E3%83%BC%E3%82%AC%20official",
+            "note": "ティンパニの連打と哀愁の旋律が劇的な後期代表作。"
+          },
+          {
+            "title": "モスラの歌（1961年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%82%B6%E3%83%BB%E3%83%94%E3%83%BC%E3%83%8A%E3%83%83%E3%83%84%20%E3%83%A2%E3%82%B9%E3%83%A9%E3%81%AE%E6%AD%8C%20official",
+            "note": "映画『モスラ』劇中歌。神秘的なハーモニーで知られる。"
           }
         ]
       },
@@ -17593,6 +17733,26 @@
             "title": "ブルー・ライト・ヨコハマ（1968年）",
             "url": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AB%E3%83%BC%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%88%E3%83%BB%E3%83%A8%E3%82%B3%E3%83%8F%E3%83%9E",
             "note": "作詞・橋本淳、作曲・筒美京平。"
+          },
+          {
+            "title": "あなたならどうする（1970年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%84%E3%81%97%E3%81%A0%E3%81%82%E3%82%86%E3%81%BF%20%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AA%E3%82%89%E3%81%A9%E3%81%86%E3%81%99%E3%82%8B%20official",
+            "note": "筒美京平によるドラマティックなリズム歌謡のヒット作。"
+          },
+          {
+            "title": "太陽は泣いている（1968年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%84%E3%81%97%E3%81%A0%E3%81%82%E3%82%86%E3%81%BF%20%E5%A4%AA%E9%99%BD%E3%81%AF%E6%B3%A3%E3%81%84%E3%81%A6%E3%81%84%E3%82%8B%20official",
+            "note": "ボサノヴァ風の軽やかなビートを取り入れた初期名曲。"
+          },
+          {
+            "title": "今日からあなたと（1969年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%84%E3%81%97%E3%81%A0%E3%81%82%E3%82%86%E3%81%BF%20%E4%BB%8A%E6%97%A5%E3%81%8B%E3%82%89%E3%81%82%E3%81%AA%E3%81%9F%E3%81%A8%20official",
+            "note": "都会的なストリングスが映える筒美京平コンビ作。"
+          },
+          {
+            "title": "喧嘩のあとでくちづけを（1969年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%84%E3%81%97%E3%81%A0%E3%81%82%E3%82%86%E3%81%BF%20%E5%96%A7%E5%98%A9%E3%81%AE%E3%81%82%E3%81%A8%E3%81%A7%E3%81%8F%E3%81%A1%E3%81%A5%E3%81%91%E3%82%92%20official",
+            "note": "軽快なホーンと切ないメロディが溶け合うシングル。"
           }
         ]
       }
@@ -17613,7 +17773,47 @@
         "url": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AB%E3%83%BC%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%88%E3%83%BB%E3%83%A8%E3%82%B3%E3%83%8F%E3%83%9E",
         "note": "筒美京平による編曲とヒット記録。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "見上げてごらん夜の星を",
+          "year": 1963,
+          "url": "https://www.youtube.com/results?search_query=%E5%9D%82%E6%9C%AC%E4%B9%9D%20%E8%A6%8B%E4%B8%8A%E3%81%92%E3%81%A6%E3%81%94%E3%82%89%E3%82%93%E5%A4%9C%E3%81%AE%E6%98%9F%E3%82%92%20official",
+          "artist": "坂本九"
+        },
+        {
+          "title": "明日があるさ",
+          "year": 1963,
+          "url": "https://www.youtube.com/results?search_query=%E5%9D%82%E6%9C%AC%E4%B9%9D%20%E6%98%8E%E6%97%A5%E3%81%8C%E3%81%82%E3%82%8B%E3%81%95%20official",
+          "artist": "坂本九"
+        },
+        {
+          "title": "可愛い花",
+          "year": 1959,
+          "url": "https://www.youtube.com/results?search_query=%E3%82%B6%E3%83%BB%E3%83%94%E3%83%BC%E3%83%8A%E3%83%83%E3%83%84%20%E5%8F%AF%E6%84%9B%E3%81%84%E8%8A%B1%20official",
+          "artist": "ザ・ピーナッツ"
+        },
+        {
+          "title": "ふりむかないで",
+          "year": 1962,
+          "url": "https://www.youtube.com/results?search_query=%E3%82%B6%E3%83%BB%E3%83%94%E3%83%BC%E3%83%8A%E3%83%83%E3%83%84%20%E3%81%B5%E3%82%8A%E3%82%80%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A7%20official",
+          "artist": "ザ・ピーナッツ"
+        },
+        {
+          "title": "あなたならどうする",
+          "year": 1970,
+          "url": "https://www.youtube.com/results?search_query=%E3%81%84%E3%81%97%E3%81%A0%E3%81%82%E3%82%86%E3%81%BF%20%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AA%E3%82%89%E3%81%A9%E3%81%86%E3%81%99%E3%82%8B%20official",
+          "artist": "いしだあゆみ"
+        },
+        {
+          "title": "太陽は泣いている",
+          "year": 1968,
+          "url": "https://www.youtube.com/results?search_query=%E3%81%84%E3%81%97%E3%81%A0%E3%81%82%E3%82%86%E3%81%BF%20%E5%A4%AA%E9%99%BD%E3%81%AF%E6%B3%A3%E3%81%84%E3%81%A6%E3%81%84%E3%82%8B%20official",
+          "artist": "いしだあゆみ"
+        }
+      ]
+    }
   },
   {
     "id": "disco-1970s",
@@ -17680,6 +17880,26 @@
             "title": "Le Freak（1978年）",
             "url": "https://www.youtube.com/watch?v=aXgSHL7efKg",
             "note": "アトランティック・レコード史上最大のヒットを記録したディスコ古典。"
+          },
+          {
+            "title": "Good Times（1979年）",
+            "url": "https://www.youtube.com/results?search_query=CHIC%20Good%20Times%20official",
+            "note": "伝説的ベースラインがヒップホップ誕生の引き金になった名曲。"
+          },
+          {
+            "title": "Dance, Dance, Dance（1977年）",
+            "url": "https://www.youtube.com/results?search_query=CHIC%20Dance%2C%20Dance%2C%20Dance%20official",
+            "note": "軽快なカッティングとコーラスが弾けるデビュー・ヒット。"
+          },
+          {
+            "title": "Everybody Dance（1977年）",
+            "url": "https://www.youtube.com/results?search_query=CHIC%20Everybody%20Dance%20official",
+            "note": "華やかなストリングスとハンドクラップがフロアを沸かせる初期代表作。"
+          },
+          {
+            "title": "I Want Your Love（1978年）",
+            "url": "https://www.youtube.com/results?search_query=CHIC%20I%20Want%20Your%20Love%20official",
+            "note": "チューブラーベルと切ない旋律が際立つメロウ・ディスコ。"
           }
         ]
       },
@@ -17690,6 +17910,26 @@
             "title": "Stayin’ Alive（1977年）",
             "url": "https://www.youtube.com/watch?v=I_izvAbhExY",
             "note": "映画『サタデー・ナイト・フィーバー』主題歌。"
+          },
+          {
+            "title": "Night Fever（1977年）",
+            "url": "https://www.youtube.com/results?search_query=Bee%20Gees%20Night%20Fever%20official",
+            "note": "うねるストリングスとタイトな4つ打ちが象徴的な全米1位曲。"
+          },
+          {
+            "title": "How Deep Is Your Love（1977年）",
+            "url": "https://www.youtube.com/results?search_query=Bee%20Gees%20How%20Deep%20Is%20Your%20Love%20official",
+            "note": "ディスコ期の洗練されたハーモニーが光るバラード名曲。"
+          },
+          {
+            "title": "You Should Be Dancing（1976年）",
+            "url": "https://www.youtube.com/results?search_query=Bee%20Gees%20You%20Should%20Be%20Dancing%20official",
+            "note": "ファルセット・ディスコ路線を決定づけたダンス・アンセム。"
+          },
+          {
+            "title": "More Than a Woman（1977年）",
+            "url": "https://www.youtube.com/results?search_query=Bee%20Gees%20More%20Than%20a%20Woman%20official",
+            "note": "軽快なグルーヴと甘いコーラスが溶け合うサントラ収録曲。"
           }
         ]
       },
@@ -17700,6 +17940,26 @@
             "title": "I Feel Love（1977年）",
             "url": "https://www.youtube.com/watch?v=bHfrdQ8h2Pw",
             "note": "オール・シンセ伴奏でEDMの先駆けとなった歴史的名曲。"
+          },
+          {
+            "title": "Hot Stuff（1979年）",
+            "url": "https://www.youtube.com/results?search_query=Donna%20Summer%20Hot%20Stuff%20official",
+            "note": "ロック・ギターとディスコ・ビートを融合した全米1位曲。"
+          },
+          {
+            "title": "Bad Girls（1979年）",
+            "url": "https://www.youtube.com/results?search_query=Donna%20Summer%20Bad%20Girls%20official",
+            "note": "ホイッスルとホーンが炸裂するファンク寄りの大ヒット。"
+          },
+          {
+            "title": "Last Dance（1978年）",
+            "url": "https://www.youtube.com/results?search_query=Donna%20Summer%20Last%20Dance%20official",
+            "note": "スローなバラードから高速ディスコへ爆発するアカデミー賞受賞曲。"
+          },
+          {
+            "title": "Love to Love You Baby（1975年）",
+            "url": "https://www.youtube.com/results?search_query=Donna%20Summer%20Love%20to%20Love%20You%20Baby%20official",
+            "note": "16分超の12インチ・ディスコ文化を切り拓いた出世作。"
           }
         ]
       }
@@ -17720,7 +17980,47 @@
         "url": "https://www.youtube.com/watch?v=bHfrdQ8h2Pw",
         "note": "代表音源・映像。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "Good Times",
+          "year": 1979,
+          "url": "https://www.youtube.com/results?search_query=CHIC%20Good%20Times%20official",
+          "artist": "CHIC"
+        },
+        {
+          "title": "Dance, Dance, Dance",
+          "year": 1977,
+          "url": "https://www.youtube.com/results?search_query=CHIC%20Dance%2C%20Dance%2C%20Dance%20official",
+          "artist": "CHIC"
+        },
+        {
+          "title": "Night Fever",
+          "year": 1977,
+          "url": "https://www.youtube.com/results?search_query=Bee%20Gees%20Night%20Fever%20official",
+          "artist": "Bee Gees"
+        },
+        {
+          "title": "How Deep Is Your Love",
+          "year": 1977,
+          "url": "https://www.youtube.com/results?search_query=Bee%20Gees%20How%20Deep%20Is%20Your%20Love%20official",
+          "artist": "Bee Gees"
+        },
+        {
+          "title": "Hot Stuff",
+          "year": 1979,
+          "url": "https://www.youtube.com/results?search_query=Donna%20Summer%20Hot%20Stuff%20official",
+          "artist": "Donna Summer"
+        },
+        {
+          "title": "Bad Girls",
+          "year": 1979,
+          "url": "https://www.youtube.com/results?search_query=Donna%20Summer%20Bad%20Girls%20official",
+          "artist": "Donna Summer"
+        }
+      ]
+    }
   },
   {
     "id": "new-music-folk-1970s",
@@ -17787,6 +18087,26 @@
             "title": "風をあつめて（1971年）",
             "url": "https://www.youtube.com/watch?v=Eo8KZL_6-iw",
             "note": "名盤『風街ろまん』収録。"
+          },
+          {
+            "title": "春よ来い（1970年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%AF%E3%81%A3%E3%81%B4%E3%81%84%E3%81%88%E3%82%93%E3%81%A9%20%E6%98%A5%E3%82%88%E6%9D%A5%E3%81%84%20official",
+            "note": "デビュー盤『はっぴいえんど』の幕を開ける日本語ロックの原点。"
+          },
+          {
+            "title": "夏なんです（1971年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%AF%E3%81%A3%E3%81%B4%E3%81%84%E3%81%88%E3%82%93%E3%81%A9%20%E5%A4%8F%E3%81%AA%E3%82%93%E3%81%A7%E3%81%99%20official",
+            "note": "繊細なアコースティックギターのアルペジオが夏の情景を描く。"
+          },
+          {
+            "title": "花いちもんめ（1971年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%AF%E3%81%A3%E3%81%B4%E3%81%84%E3%81%88%E3%82%93%E3%81%A9%20%E8%8A%B1%E3%81%84%E3%81%A1%E3%82%82%E3%82%93%E3%82%81%20official",
+            "note": "鈴木茂の伸びやかなギターが映えるロック色の強い代表曲。"
+          },
+          {
+            "title": "さよならアメリカ さよならニッポン（1973年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%81%AF%E3%81%A3%E3%81%B4%E3%81%84%E3%81%88%E3%82%93%E3%81%A9%20%E3%81%95%E3%82%88%E3%81%AA%E3%82%89%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%20%E3%81%95%E3%82%88%E3%81%AA%E3%82%89%E3%83%8B%E3%83%83%E3%83%9D%E3%83%B3%20official",
+            "note": "ラスト・アルバム『HAPPY END』を象徴する一曲。"
           }
         ]
       },
@@ -17797,6 +18117,26 @@
             "title": "夢の中へ（1973年）",
             "url": "https://ja.wikipedia.org/wiki/%E5%A4%A2%E3%81%AE%E4%B8%AD%E3%81%B8",
             "note": "軽快なビートで幅広い世代に愛される代表曲。"
+          },
+          {
+            "title": "傘がない（1972年）",
+            "url": "https://www.youtube.com/results?search_query=%E4%BA%95%E4%B8%8A%E9%99%BD%E6%B0%B4%20%E5%82%98%E3%81%8C%E3%81%AA%E3%81%84%20official",
+            "note": "重厚なアレンジと鮮烈な詞で時代を象徴した初期名曲。"
+          },
+          {
+            "title": "心もよう（1973年）",
+            "url": "https://www.youtube.com/results?search_query=%E4%BA%95%E4%B8%8A%E9%99%BD%E6%B0%B4%20%E5%BF%83%E3%82%82%E3%82%88%E3%81%86%20official",
+            "note": "名盤『氷の世界』からの大ヒット・バラード。"
+          },
+          {
+            "title": "氷の世界（1973年）",
+            "url": "https://www.youtube.com/results?search_query=%E4%BA%95%E4%B8%8A%E9%99%BD%E6%B0%B4%20%E6%B0%B7%E3%81%AE%E4%B8%96%E7%95%8C%20official",
+            "note": "日本初のミリオンセラー・アルバムを象徴するファンク寄りの名曲。"
+          },
+          {
+            "title": "少年時代（1990年）",
+            "url": "https://www.youtube.com/results?search_query=%E4%BA%95%E4%B8%8A%E9%99%BD%E6%B0%B4%20%E5%B0%91%E5%B9%B4%E6%99%82%E4%BB%A3%20official",
+            "note": "夏の記憶を繊細なピアノと旋律で描いた不朽の定番曲。"
           }
         ]
       },
@@ -17807,6 +18147,26 @@
             "title": "ルージュの伝言（1975年）",
             "url": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%BC%E3%82%B8%E3%83%A5%E3%81%AE%E4%BC%9D%E8%A8%80",
             "note": "後に映画『魔女の宅急便』OPとしても親しまれた名曲。"
+          },
+          {
+            "title": "ひこうき雲（1973年）",
+            "url": "https://www.youtube.com/results?search_query=%E8%8D%92%E4%BA%95%E7%94%B1%E5%AE%9F%20%E3%81%B2%E3%81%93%E3%81%86%E3%81%8D%E9%9B%B2%20official",
+            "note": "繊細なピアノと深い余韻が胸を打つデビュー盤タイトル曲。"
+          },
+          {
+            "title": "やさしさに包まれたなら（1974年）",
+            "url": "https://www.youtube.com/results?search_query=%E8%8D%92%E4%BA%95%E7%94%B1%E5%AE%9F%20%E3%82%84%E3%81%95%E3%81%97%E3%81%95%E3%81%AB%E5%8C%85%E3%81%BE%E3%82%8C%E3%81%9F%E3%81%AA%E3%82%89%20official",
+            "note": "アコースティックギターの軽快なストロークが心地よい代表作。"
+          },
+          {
+            "title": "中央フリーウェイ（1976年）",
+            "url": "https://www.youtube.com/results?search_query=%E8%8D%92%E4%BA%95%E7%94%B1%E5%AE%9F%20%E4%B8%AD%E5%A4%AE%E3%83%95%E3%83%AA%E3%83%BC%E3%82%A6%E3%82%A7%E3%82%A4%20official",
+            "note": "都会の夜景を洗練されたグルーヴで描くシティ・ポップ先駆け。"
+          },
+          {
+            "title": "あの日にかえりたい（1975年）",
+            "url": "https://www.youtube.com/results?search_query=%E8%8D%92%E4%BA%95%E7%94%B1%E5%AE%9F%20%E3%81%82%E3%81%AE%E6%97%A5%E3%81%AB%E3%81%8B%E3%81%88%E3%82%8A%E3%81%9F%E3%81%84%20official",
+            "note": "ボサノヴァ風の憂いあるコード進行が光る初のオリコン1位曲。"
           }
         ]
       }
@@ -17827,7 +18187,47 @@
         "url": "https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%BC%E3%82%B8%E3%83%A5%E3%81%AE%E4%BC%9D%E8%A8%80",
         "note": "録音メンバーと制作背景。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "春よ来い",
+          "year": 1970,
+          "url": "https://www.youtube.com/results?search_query=%E3%81%AF%E3%81%A3%E3%81%B4%E3%81%84%E3%81%88%E3%82%93%E3%81%A9%20%E6%98%A5%E3%82%88%E6%9D%A5%E3%81%84%20official",
+          "artist": "はっぴいえんど"
+        },
+        {
+          "title": "夏なんです",
+          "year": 1971,
+          "url": "https://www.youtube.com/results?search_query=%E3%81%AF%E3%81%A3%E3%81%B4%E3%81%84%E3%81%88%E3%82%93%E3%81%A9%20%E5%A4%8F%E3%81%AA%E3%82%93%E3%81%A7%E3%81%99%20official",
+          "artist": "はっぴいえんど"
+        },
+        {
+          "title": "傘がない",
+          "year": 1972,
+          "url": "https://www.youtube.com/results?search_query=%E4%BA%95%E4%B8%8A%E9%99%BD%E6%B0%B4%20%E5%82%98%E3%81%8C%E3%81%AA%E3%81%84%20official",
+          "artist": "井上陽水"
+        },
+        {
+          "title": "心もよう",
+          "year": 1973,
+          "url": "https://www.youtube.com/results?search_query=%E4%BA%95%E4%B8%8A%E9%99%BD%E6%B0%B4%20%E5%BF%83%E3%82%82%E3%82%88%E3%81%86%20official",
+          "artist": "井上陽水"
+        },
+        {
+          "title": "ひこうき雲",
+          "year": 1973,
+          "url": "https://www.youtube.com/results?search_query=%E8%8D%92%E4%BA%95%E7%94%B1%E5%AE%9F%20%E3%81%B2%E3%81%93%E3%81%86%E3%81%8D%E9%9B%B2%20official",
+          "artist": "荒井由実"
+        },
+        {
+          "title": "やさしさに包まれたなら",
+          "year": 1974,
+          "url": "https://www.youtube.com/results?search_query=%E8%8D%92%E4%BA%95%E7%94%B1%E5%AE%9F%20%E3%82%84%E3%81%95%E3%81%97%E3%81%95%E3%81%AB%E5%8C%85%E3%81%BE%E3%82%8C%E3%81%9F%E3%81%AA%E3%82%89%20official",
+          "artist": "荒井由実"
+        }
+      ]
+    }
   },
   {
     "id": "shichi-ju-kayo-1970s",
@@ -17894,6 +18294,26 @@
             "title": "勝手にしやがれ（1977年）",
             "url": "https://www.youtube.com/watch?v=aFAdojrMoao",
             "note": "第19回日本レコード大賞受賞曲。作詞・阿久悠、作曲・大野克夫。"
+          },
+          {
+            "title": "時の過ぎゆくままに（1975年）",
+            "url": "https://www.youtube.com/results?search_query=%E6%B2%A2%E7%94%B0%E7%A0%94%E4%BA%8C%20%E6%99%82%E3%81%AE%E9%81%8E%E3%81%8E%E3%82%86%E3%81%8F%E3%81%BE%E3%81%BE%E3%81%AB%20official",
+            "note": "憂いあるメロディと艶やかな歌唱が光る大ヒット・バラード。"
+          },
+          {
+            "title": "憎みきれないろくでなし（1977年）",
+            "url": "https://www.youtube.com/results?search_query=%E6%B2%A2%E7%94%B0%E7%A0%94%E4%BA%8C%20%E6%86%8E%E3%81%BF%E3%81%8D%E3%82%8C%E3%81%AA%E3%81%84%E3%82%8D%E3%81%8F%E3%81%A7%E3%81%AA%E3%81%97%20official",
+            "note": "跳ねるグラム・ビートとホーンが炸裂するシングル。"
+          },
+          {
+            "title": "サムライ（1978年）",
+            "url": "https://www.youtube.com/results?search_query=%E6%B2%A2%E7%94%B0%E7%A0%94%E4%BA%8C%20%E3%82%B5%E3%83%A0%E3%83%A9%E3%82%A4%20official",
+            "note": "重厚なブラスと退廃的な世界観が際立つ名曲。"
+          },
+          {
+            "title": "TOKIO（1980年）",
+            "url": "https://www.youtube.com/results?search_query=%E6%B2%A2%E7%94%B0%E7%A0%94%E4%BA%8C%20TOKIO%20official",
+            "note": "テクノポップ時代の幕開けを告げた加瀬邦彦作曲の代表作。"
           }
         ]
       },
@@ -17904,6 +18324,26 @@
             "title": "UFO（1977年）",
             "url": "https://ja.wikipedia.org/wiki/UFO_(%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%E3%81%AE%E6%9B%B2)",
             "note": "第20回日本レコード大賞受賞曲。"
+          },
+          {
+            "title": "ペッパー警部（1976年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%20%E3%83%9A%E3%83%83%E3%83%91%E3%83%BC%E8%AD%A6%E9%83%A8%20official",
+            "note": "鋭いブラスと挑発的な振付で衝撃を与えたデビュー曲。"
+          },
+          {
+            "title": "S・O・S（1976年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%20S%E3%83%BBO%E3%83%BBS%20official",
+            "note": "モールス信号のイントロから疾走する初のオリコン1位曲。"
+          },
+          {
+            "title": "ウォンテッド（指名手配）（1977年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%20%E3%82%A6%E3%82%A9%E3%83%B3%E3%83%86%E3%83%83%E3%83%89%EF%BC%88%E6%8C%87%E5%90%8D%E6%89%8B%E9%85%8D%EF%BC%89%20official",
+            "note": "高速ディスコ・ビートとドラマティックな展開が光るヒット作。"
+          },
+          {
+            "title": "サウスポー（1978年）",
+            "url": "https://www.youtube.com/results?search_query=%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%20%E3%82%B5%E3%82%A6%E3%82%B9%E3%83%9D%E3%83%BC%20official",
+            "note": "野球を題材に疾走感あふれるブラス歌謡を鳴らした代表曲。"
           }
         ]
       },
@@ -17914,6 +18354,26 @@
             "title": "プレイバックPart2（1978年）",
             "url": "https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%AC%E3%82%A4%E3%83%90%E3%83%83%E3%82%AFPart2",
             "note": "ロック調のキメが鮮烈な代表曲。"
+          },
+          {
+            "title": "横須賀ストーリー（1976年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%B1%B1%E5%8F%A3%E7%99%BE%E6%81%B5%20%E6%A8%AA%E9%A0%88%E8%B3%80%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AA%E3%83%BC%20official",
+            "note": "阿木燿子・宇崎竜童コンビとの最初のヒット作。"
+          },
+          {
+            "title": "秋桜（1977年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%B1%B1%E5%8F%A3%E7%99%BE%E6%81%B5%20%E7%A7%8B%E6%A1%9C%20official",
+            "note": "さだまさし作詞・作曲による繊細な叙情バラード。"
+          },
+          {
+            "title": "いい日旅立ち（1978年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%B1%B1%E5%8F%A3%E7%99%BE%E6%81%B5%20%E3%81%84%E3%81%84%E6%97%A5%E6%97%85%E7%AB%8B%E3%81%A1%20official",
+            "note": "谷村新司が手掛けた壮大な国民的スタンダード。"
+          },
+          {
+            "title": "イミテイション・ゴールド（1977年）",
+            "url": "https://www.youtube.com/results?search_query=%E5%B1%B1%E5%8F%A3%E7%99%BE%E6%81%B5%20%E3%82%A4%E3%83%9F%E3%83%86%E3%82%A4%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%BB%E3%82%B4%E3%83%BC%E3%83%AB%E3%83%89%20official",
+            "note": "クールな語り口とドラマティックなサビが際立つロック歌謡。"
           }
         ]
       }
@@ -17934,7 +18394,47 @@
         "url": "https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%AC%E3%82%A4%E3%83%90%E3%83%83%E3%82%AFPart2",
         "note": "制作クレジットと編曲背景。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "時の過ぎゆくままに",
+          "year": 1975,
+          "url": "https://www.youtube.com/results?search_query=%E6%B2%A2%E7%94%B0%E7%A0%94%E4%BA%8C%20%E6%99%82%E3%81%AE%E9%81%8E%E3%81%8E%E3%82%86%E3%81%8F%E3%81%BE%E3%81%BE%E3%81%AB%20official",
+          "artist": "沢田研二"
+        },
+        {
+          "title": "憎みきれないろくでなし",
+          "year": 1977,
+          "url": "https://www.youtube.com/results?search_query=%E6%B2%A2%E7%94%B0%E7%A0%94%E4%BA%8C%20%E6%86%8E%E3%81%BF%E3%81%8D%E3%82%8C%E3%81%AA%E3%81%84%E3%82%8D%E3%81%8F%E3%81%A7%E3%81%AA%E3%81%97%20official",
+          "artist": "沢田研二"
+        },
+        {
+          "title": "ペッパー警部",
+          "year": 1976,
+          "url": "https://www.youtube.com/results?search_query=%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%20%E3%83%9A%E3%83%83%E3%83%91%E3%83%BC%E8%AD%A6%E9%83%A8%20official",
+          "artist": "ピンク・レディー"
+        },
+        {
+          "title": "S・O・S",
+          "year": 1976,
+          "url": "https://www.youtube.com/results?search_query=%E3%83%94%E3%83%B3%E3%82%AF%E3%83%BB%E3%83%AC%E3%83%87%E3%82%A3%E3%83%BC%20S%E3%83%BBO%E3%83%BBS%20official",
+          "artist": "ピンク・レディー"
+        },
+        {
+          "title": "横須賀ストーリー",
+          "year": 1976,
+          "url": "https://www.youtube.com/results?search_query=%E5%B1%B1%E5%8F%A3%E7%99%BE%E6%81%B5%20%E6%A8%AA%E9%A0%88%E8%B3%80%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AA%E3%83%BC%20official",
+          "artist": "山口百恵"
+        },
+        {
+          "title": "秋桜",
+          "year": 1977,
+          "url": "https://www.youtube.com/results?search_query=%E5%B1%B1%E5%8F%A3%E7%99%BE%E6%81%B5%20%E7%A7%8B%E6%A1%9C%20official",
+          "artist": "山口百恵"
+        }
+      ]
+    }
   },
   {
     "id": "synth-pop-1980s",
@@ -18001,6 +18501,26 @@
             "title": "Take On Me（1985年）",
             "url": "https://www.youtube.com/watch?v=djV11Xbc914",
             "note": "全米1位を記録した80年代シンセポップの代表曲。"
+          },
+          {
+            "title": "The Sun Always Shines on T.V.（1985年）",
+            "url": "https://www.youtube.com/results?search_query=a-ha%20The%20Sun%20Always%20Shines%20on%20T.V.%20official",
+            "note": "壮大なシンセとギターが融合した全英1位シングル。"
+          },
+          {
+            "title": "Hunting High and Low（1986年）",
+            "url": "https://www.youtube.com/results?search_query=a-ha%20Hunting%20High%20and%20Low%20official",
+            "note": "美しいストリングスと切ない高音が響くバラード名曲。"
+          },
+          {
+            "title": "The Living Daylights（1987年）",
+            "url": "https://www.youtube.com/results?search_query=a-ha%20The%20Living%20Daylights%20official",
+            "note": "映画『007 リビング・デイライツ』主題歌。"
+          },
+          {
+            "title": "Cry Wolf（1986年）",
+            "url": "https://www.youtube.com/results?search_query=a-ha%20Cry%20Wolf%20official",
+            "note": "跳ねるリズムと印象的なシンセ・フックが光るヒット曲。"
           }
         ]
       },
@@ -18011,6 +18531,26 @@
             "title": "Blue Monday（1983年）",
             "url": "https://www.youtube.com/watch?v=fyMhVKC3A8g",
             "note": "英国史上最も売れた12インチ・シングル。"
+          },
+          {
+            "title": "Bizarre Love Triangle（1986年）",
+            "url": "https://www.youtube.com/results?search_query=New%20Order%20Bizarre%20Love%20Triangle%20official",
+            "note": "きらびやかなシンセと切ない旋律が疾走する名曲。"
+          },
+          {
+            "title": "True Faith（1987年）",
+            "url": "https://www.youtube.com/results?search_query=New%20Order%20True%20Faith%20official",
+            "note": "華やかなシンセ・リフと深いドラムが象徴的な80sアンセム。"
+          },
+          {
+            "title": "Age of Consent（1983年）",
+            "url": "https://www.youtube.com/results?search_query=New%20Order%20Age%20of%20Consent%20official",
+            "note": "高音ベースと爽快なギターが駆け抜ける『Power, Corruption & Lies』の1曲目。"
+          },
+          {
+            "title": "Temptation（1982年）",
+            "url": "https://www.youtube.com/results?search_query=New%20Order%20Temptation%20official",
+            "note": "ポストパンクからダンス・シンセへの転換点となったライブ定番曲。"
           }
         ]
       },
@@ -18021,6 +18561,26 @@
             "title": "Everybody Wants to Rule the World（1985年）",
             "url": "https://www.youtube.com/watch?v=aGa7XE0HQXE",
             "note": "名盤『Songs from the Big Chair』収録の全米1位曲。"
+          },
+          {
+            "title": "Shout（1984年）",
+            "url": "https://www.youtube.com/results?search_query=Tears%20for%20Fears%20Shout%20official",
+            "note": "重いゲートリバーブのスネアと力強いコーラスが轟く全米1位曲。"
+          },
+          {
+            "title": "Head over Heels（1985年）",
+            "url": "https://www.youtube.com/results?search_query=Tears%20for%20Fears%20Head%20over%20Heels%20official",
+            "note": "美しいピアノとシンセがドラマティックに展開する名曲。"
+          },
+          {
+            "title": "Mad World（1982年）",
+            "url": "https://www.youtube.com/results?search_query=Tears%20for%20Fears%20Mad%20World%20official",
+            "note": "陰影あるシンセ・シーケンスが印象的な初期代表作。"
+          },
+          {
+            "title": "Sowing the Seeds of Love（1989年）",
+            "url": "https://www.youtube.com/results?search_query=Tears%20for%20Fears%20Sowing%20the%20Seeds%20of%20Love%20official",
+            "note": "ビートルズ的なサイケポップを80年代音響で昇華した大作。"
           }
         ]
       }
@@ -18041,7 +18601,47 @@
         "url": "https://www.youtube.com/watch?v=aGa7XE0HQXE",
         "note": "公式ミュージックビデオ。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "The Sun Always Shines on T.V.",
+          "year": 1985,
+          "url": "https://www.youtube.com/results?search_query=a-ha%20The%20Sun%20Always%20Shines%20on%20T.V.%20official",
+          "artist": "a-ha"
+        },
+        {
+          "title": "Hunting High and Low",
+          "year": 1986,
+          "url": "https://www.youtube.com/results?search_query=a-ha%20Hunting%20High%20and%20Low%20official",
+          "artist": "a-ha"
+        },
+        {
+          "title": "Bizarre Love Triangle",
+          "year": 1986,
+          "url": "https://www.youtube.com/results?search_query=New%20Order%20Bizarre%20Love%20Triangle%20official",
+          "artist": "New Order"
+        },
+        {
+          "title": "True Faith",
+          "year": 1987,
+          "url": "https://www.youtube.com/results?search_query=New%20Order%20True%20Faith%20official",
+          "artist": "New Order"
+        },
+        {
+          "title": "Shout",
+          "year": 1984,
+          "url": "https://www.youtube.com/results?search_query=Tears%20for%20Fears%20Shout%20official",
+          "artist": "Tears for Fears"
+        },
+        {
+          "title": "Head over Heels",
+          "year": 1985,
+          "url": "https://www.youtube.com/results?search_query=Tears%20for%20Fears%20Head%20over%20Heels%20official",
+          "artist": "Tears for Fears"
+        }
+      ]
+    }
   },
   {
     "id": "eighties-pop-funk-1980s",
@@ -18108,6 +18708,26 @@
             "title": "Billie Jean（1983年）",
             "url": "https://www.youtube.com/watch?v=Zi_XLOBDo_Y",
             "note": "名盤『Thriller』からの全米1位シングル。"
+          },
+          {
+            "title": "Beat It（1983年）",
+            "url": "https://www.youtube.com/results?search_query=Michael%20Jackson%20Beat%20It%20official",
+            "note": "エディ・ヴァン・ヘイレンのギターソロが炸裂するロック・ファンク。"
+          },
+          {
+            "title": "Thriller（1983年）",
+            "url": "https://www.youtube.com/results?search_query=Michael%20Jackson%20Thriller%20official",
+            "note": "うねるシンセベースとホーン、歴史的MVで知られる表題曲。"
+          },
+          {
+            "title": "Don’t Stop ’Til You Get Enough（1979年）",
+            "url": "https://www.youtube.com/results?search_query=Michael%20Jackson%20Don%E2%80%99t%20Stop%20%E2%80%99Til%20You%20Get%20Enough%20official",
+            "note": "『Off the Wall』収録。極上のディスコ・ファンク。"
+          },
+          {
+            "title": "Smooth Criminal（1987年）",
+            "url": "https://www.youtube.com/results?search_query=Michael%20Jackson%20Smooth%20Criminal%20official",
+            "note": "『Bad』収録。鋭いシンセ・ベースとキレのあるビートの極致。"
           }
         ]
       },
@@ -18118,6 +18738,26 @@
             "title": "When Doves Cry（1984年）",
             "url": "https://www.youtube.com/watch?v=UG3VcCAlUgE",
             "note": "映画『Purple Rain』主題歌。ベースレス編曲で全米1位。"
+          },
+          {
+            "title": "Kiss（1986年）",
+            "url": "https://www.youtube.com/results?search_query=Prince%20Kiss%20official",
+            "note": "極限まで音数を削いだファルセット・ファンクの傑作。"
+          },
+          {
+            "title": "1999（1982年）",
+            "url": "https://www.youtube.com/results?search_query=Prince%201999%20official",
+            "note": "LinnDrumとシンセがうねるミネアポリス・ファンクの幕開け。"
+          },
+          {
+            "title": "Let’s Go Crazy（1984年）",
+            "url": "https://www.youtube.com/results?search_query=Prince%20Let%E2%80%99s%20Go%20Crazy%20official",
+            "note": "ロックとファンクが爆発する『Purple Rain』の1曲目。"
+          },
+          {
+            "title": "Purple Rain（1984年）",
+            "url": "https://www.youtube.com/results?search_query=Prince%20Purple%20Rain%20official",
+            "note": "壮大なギターソロと魂の歌唱が響く不朽のロック・バラード。"
           }
         ]
       },
@@ -18128,6 +18768,26 @@
             "title": "Wishing Well（1987年）",
             "url": "https://en.wikipedia.org/wiki/Wishing_Well_(Terence_Trent_D%27Arby_song)",
             "note": "全米1位を記録した代表曲。"
+          },
+          {
+            "title": "Sign Your Name（1987年）",
+            "url": "https://www.youtube.com/results?search_query=Terence%20Trent%20D%E2%80%99Arby%20Sign%20Your%20Name%20official",
+            "note": "繊細なパーカッションと艶やかな歌声が漂う全米4位の名曲。"
+          },
+          {
+            "title": "If You Let Me Stay（1987年）",
+            "url": "https://www.youtube.com/results?search_query=Terence%20Trent%20D%E2%80%99Arby%20If%20You%20Let%20Me%20Stay%20official",
+            "note": "跳ねるファンク・ビートとソウルフルな叫びが弾けるデビュー作。"
+          },
+          {
+            "title": "Dance Little Sister（1987年）",
+            "url": "https://www.youtube.com/results?search_query=Terence%20Trent%20D%E2%80%99Arby%20Dance%20Little%20Sister%20official",
+            "note": "鋭いカッティングギターとホーンが疾走するファンク・チューン。"
+          },
+          {
+            "title": "Delicate（1993年）",
+            "url": "https://www.youtube.com/results?search_query=Terence%20Trent%20D%E2%80%99Arby%20Delicate%20official",
+            "note": "デズリーとの共演が美しい90年代のメロウな代表曲。"
           }
         ]
       }
@@ -18148,7 +18808,47 @@
         "url": "https://en.wikipedia.org/wiki/Wishing_Well_(Terence_Trent_D%27Arby_song)",
         "note": "制作クレジットと全米1位記録。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "Beat It",
+          "year": 1983,
+          "url": "https://www.youtube.com/results?search_query=Michael%20Jackson%20Beat%20It%20official",
+          "artist": "Michael Jackson"
+        },
+        {
+          "title": "Thriller",
+          "year": 1983,
+          "url": "https://www.youtube.com/results?search_query=Michael%20Jackson%20Thriller%20official",
+          "artist": "Michael Jackson"
+        },
+        {
+          "title": "Kiss",
+          "year": 1986,
+          "url": "https://www.youtube.com/results?search_query=Prince%20Kiss%20official",
+          "artist": "Prince"
+        },
+        {
+          "title": "1999",
+          "year": 1982,
+          "url": "https://www.youtube.com/results?search_query=Prince%201999%20official",
+          "artist": "Prince"
+        },
+        {
+          "title": "Sign Your Name",
+          "year": 1987,
+          "url": "https://www.youtube.com/results?search_query=Terence%20Trent%20D%E2%80%99Arby%20Sign%20Your%20Name%20official",
+          "artist": "Terence Trent D’Arby"
+        },
+        {
+          "title": "If You Let Me Stay",
+          "year": 1987,
+          "url": "https://www.youtube.com/results?search_query=Terence%20Trent%20D%E2%80%99Arby%20If%20You%20Let%20Me%20Stay%20official",
+          "artist": "Terence Trent D’Arby"
+        }
+      ]
+    }
   },
   {
     "id": "early-hip-hop-1980s",
@@ -18215,6 +18915,26 @@
             "title": "The Message（1982年）",
             "url": "https://www.youtube.com/watch?v=O4o8TeqZmik",
             "note": "ヒップホップ史上初の社会派アンセム。"
+          },
+          {
+            "title": "White Lines (Don’t Don’t Do It)（1983年）",
+            "url": "https://www.youtube.com/results?search_query=Grandmaster%20Flash%20%26%20The%20Furious%20Five%20White%20Lines%20(Don%E2%80%99t%20Don%E2%80%99t%20Do%20It)%20official",
+            "note": "うねるベースラインと警告的なラップが響くダンス・クラシック。"
+          },
+          {
+            "title": "Freedom（1980年）",
+            "url": "https://www.youtube.com/results?search_query=Grandmaster%20Flash%20%26%20The%20Furious%20Five%20Freedom%20official",
+            "note": "オールドスクール期のマイクリレーの熱気を刻んだ初期ヒット。"
+          },
+          {
+            "title": "The Adventures of Grandmaster Flash on the Wheels of Steel（1981年）",
+            "url": "https://www.youtube.com/results?search_query=Grandmaster%20Flash%20%26%20The%20Furious%20Five%20The%20Adventures%20of%20Grandmaster%20Flash%20on%20the%20Wheels%20of%20Steel%20official",
+            "note": "ターンテーブルのカット＆スクラッチをそのまま録音した革命作。"
+          },
+          {
+            "title": "Scorpio（1982年）",
+            "url": "https://www.youtube.com/results?search_query=Grandmaster%20Flash%20%26%20The%20Furious%20Five%20Scorpio%20official",
+            "note": "ボコーダーとエレクトロ・ビートを大胆に取り入れた一曲。"
           }
         ]
       },
@@ -18225,6 +18945,26 @@
             "title": "Walk This Way（1986年）",
             "url": "https://www.youtube.com/watch?v=4B_UYYPb-Gk",
             "note": "Aerosmithとの共演による歴史的ヒット。"
+          },
+          {
+            "title": "It’s Tricky（1987年）",
+            "url": "https://www.youtube.com/results?search_query=Run-D.M.C.%20It%E2%80%99s%20Tricky%20official",
+            "note": "ロック・リフと軽快な掛け合いが炸裂するパーティー定番曲。"
+          },
+          {
+            "title": "My Adidas（1986年）",
+            "url": "https://www.youtube.com/results?search_query=Run-D.M.C.%20My%20Adidas%20official",
+            "note": "硬質なドラムマシンとストリート文化を象徴する代表作。"
+          },
+          {
+            "title": "It’s Like That（1983年）",
+            "url": "https://www.youtube.com/results?search_query=Run-D.M.C.%20It%E2%80%99s%20Like%20That%20official",
+            "note": "極限まで削ぎ落としたドラムマシンと鋭いラップのデビュー曲。"
+          },
+          {
+            "title": "Rock Box（1984年）",
+            "url": "https://www.youtube.com/results?search_query=Run-D.M.C.%20Rock%20Box%20official",
+            "note": "歪んだエレキギターをヒップホップへ本格導入した先駆作。"
           }
         ]
       },
@@ -18235,6 +18975,26 @@
             "title": "Rapper’s Delight（1979年）",
             "url": "https://www.youtube.com/watch?v=tUqvskkCCkV",
             "note": "初の全米トップ40入りを果たしたヒップホップ・シングル。"
+          },
+          {
+            "title": "Apache (Jump on It)（1981年）",
+            "url": "https://www.youtube.com/results?search_query=Sugarhill%20Gang%20Apache%20(Jump%20on%20It)%20official",
+            "note": "ブレイクビーツの定番曲に軽快なラップを乗せた代表作。"
+          },
+          {
+            "title": "8th Wonder（1980年）",
+            "url": "https://www.youtube.com/results?search_query=Sugarhill%20Gang%208th%20Wonder%20official",
+            "note": "ディスコ・ファンクの生演奏と3人の掛け合いが楽しいヒット曲。"
+          },
+          {
+            "title": "Showdown（1981年）",
+            "url": "https://www.youtube.com/results?search_query=Sugarhill%20Gang%20Showdown%20official",
+            "note": "Furious Fiveとの共演でMCバトルの熱気を封じ込めた一曲。"
+          },
+          {
+            "title": "Kick It Live from 9 to 5（1983年）",
+            "url": "https://www.youtube.com/results?search_query=Sugarhill%20Gang%20Kick%20It%20Live%20from%209%20to%205%20official",
+            "note": "オールドスクール期のタイトなファンク・ラップ。"
           }
         ]
       }
@@ -18255,6 +19015,460 @@
         "url": "https://www.youtube.com/watch?v=tUqvskkCCkV",
         "note": "公式音源・映像。"
       }
-    ]
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "White Lines (Don’t Don’t Do It)",
+          "year": 1983,
+          "url": "https://www.youtube.com/results?search_query=Grandmaster%20Flash%20%26%20The%20Furious%20Five%20White%20Lines%20(Don%E2%80%99t%20Don%E2%80%99t%20Do%20It)%20official",
+          "artist": "Grandmaster Flash & The Furious Five"
+        },
+        {
+          "title": "Freedom",
+          "year": 1980,
+          "url": "https://www.youtube.com/results?search_query=Grandmaster%20Flash%20%26%20The%20Furious%20Five%20Freedom%20official",
+          "artist": "Grandmaster Flash & The Furious Five"
+        },
+        {
+          "title": "It’s Tricky",
+          "year": 1987,
+          "url": "https://www.youtube.com/results?search_query=Run-D.M.C.%20It%E2%80%99s%20Tricky%20official",
+          "artist": "Run-D.M.C."
+        },
+        {
+          "title": "My Adidas",
+          "year": 1986,
+          "url": "https://www.youtube.com/results?search_query=Run-D.M.C.%20My%20Adidas%20official",
+          "artist": "Run-D.M.C."
+        },
+        {
+          "title": "Apache (Jump on It)",
+          "year": 1981,
+          "url": "https://www.youtube.com/results?search_query=Sugarhill%20Gang%20Apache%20(Jump%20on%20It)%20official",
+          "artist": "Sugarhill Gang"
+        },
+        {
+          "title": "8th Wonder",
+          "year": 1980,
+          "url": "https://www.youtube.com/results?search_query=Sugarhill%20Gang%208th%20Wonder%20official",
+          "artist": "Sugarhill Gang"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bossa-nova-modern-jazz-1960s",
+    "periodStart": 1960,
+    "title": "ボサノヴァ／モダン・ジャズ",
+    "summary": "ナイロン弦の軽やかなシンコペーションと洗練されたテンション和声が、ポップスや渋谷系の和声感覚を塗り替えた。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "リオの静かなギターと米国のクール・ジャズが出会い、洗練された和声が世界へ",
+            "body": "力強いスウィングや激しいロックンロールとは対照的に、1950年代末〜60年代初頭にブラジル・リオデジャネイロで生まれたボサノヴァは、サンバのリズムをナイロン弦ギター1本の繊細なシンコペーションへ凝縮し、ジャズ譲りのメジャーセブンスや9th・13thのテンション和音に囁くような歌を乗せた。同時期の米国ではMiles Davis『Kind of Blue』（1959年）やBill Evans Trio『Waltz for Debby』（1961年）がモード奏法と透明なピアノ・ハーモニーを確立。1964年の『Getz/Gilberto』の世界的大ヒットにより、涼やかで知的な音響美学がポップスへ広く浸透した。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "Stan Getz & João Gilberto",
+            "track": {
+              "title": "The Girl from Ipanema",
+              "year": 1964,
+              "url": "https://en.wikipedia.org/wiki/The_Girl_from_Ipanema"
+            },
+            "body": "ジョアン・ジルベルトの抑揚を抑えたギターのクラーベ風刻みと囁くボーカルの上を、スタン・ゲッツの柔らかなテナーサックスが漂う。ボサノヴァの代名詞となった歴史的名演。［1］"
+          },
+          {
+            "title": "Miles Davis",
+            "track": {
+              "title": "So What",
+              "year": 1959,
+              "url": "https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)"
+            },
+            "body": "複雑なコード進行を削ぎ落とし、ベースの問いかけにピアノとホーンが2音の和音で応える「モード・ジャズ」の代表曲。余白を活かしたクールな緊張感が際立つ。［2］"
+          },
+          {
+            "title": "Bill Evans Trio",
+            "track": {
+              "title": "Waltz for Debby",
+              "year": 1961,
+              "url": "https://en.wikipedia.org/wiki/Waltz_for_Debby"
+            },
+            "body": "ピアノ・ベース・ドラムが伴奏と主役を固定せず対等に会話するインタープレイの到達点。3拍子の優雅なワルツに透明感あふれるテンション和音が重なる。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "ジャズ喫茶とカフェ音響から、渋谷系・ジャジー・ヒップホップの源流へ",
+            "body": "『Getz/Gilberto』はグラミー賞を受賞して世界中のラジオやカフェへ広がり、日本でもジャズ喫茶文化とともに熱心に聴き込まれた。ボサノヴァの軽やかな裏拍ギターとメジャーセブンスの浮遊感、Bill Evans風の繊細なピアノ和声は、90年代の渋谷系（ピチカート・ファイヴ、フリッパーズ・ギター）や2000年代のジャジー・ヒップホップ（Nujabes）の直接の源流となっている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "Stan Getz & João Gilberto": {
+        "overview": "米国のテナーサックス奏者スタン・ゲッツと、ボサノヴァの創始者ジョアン・ジルベルトの共演作『Getz/Gilberto』で世界中にボサノヴァを広めた。",
+        "tracks": [
+          {
+            "title": "The Girl from Ipanema（1964年）",
+            "url": "https://en.wikipedia.org/wiki/The_Girl_from_Ipanema",
+            "note": "アントニオ・カルロス・ジョビン作曲、アストラッド・ジルベルト歌唱。"
+          },
+          {
+            "title": "Corcovado (Quiet Nights of Quiet Stars)（1964年）",
+            "url": "https://www.youtube.com/results?search_query=Stan%20Getz%20%26%20Jo%C3%A3o%20Gilberto%20Corcovado%20(Quiet%20Nights%20of%20Quiet%20Stars)%20official",
+            "note": "静謐なギターとサックスが溶け合う『Getz/Gilberto』収録曲。"
+          },
+          {
+            "title": "Desafinado（1964年）",
+            "url": "https://www.youtube.com/results?search_query=Stan%20Getz%20%26%20Jo%C3%A3o%20Gilberto%20Desafinado%20official",
+            "note": "ボサノヴァの複雑な転調と浮遊感を象徴する代表曲。"
+          },
+          {
+            "title": "O Grande Amor（1964年）",
+            "url": "https://www.youtube.com/results?search_query=Stan%20Getz%20%26%20Jo%C3%A3o%20Gilberto%20O%20Grande%20Amor%20official",
+            "note": "哀愁を帯びたマイナー調の旋律をサックスが歌い上げる名演。"
+          },
+          {
+            "title": "Só Danço Samba（1964年）",
+            "url": "https://www.youtube.com/results?search_query=Stan%20Getz%20%26%20Jo%C3%A3o%20Gilberto%20S%C3%B3%20Dan%C3%A7o%20Samba%20official",
+            "note": "軽快なサンバの推進力とジャズの即興が噛み合う一曲。"
+          }
+        ]
+      },
+      "Miles Davis": {
+        "overview": "ビバップからクール、モード、エレクトリック・フュージョンまでジャズの時代を何度も塗り替えたトランペット奏者。",
+        "tracks": [
+          {
+            "title": "So What（1959年）",
+            "url": "https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)",
+            "note": "歴史的名盤『Kind of Blue』の1曲目。"
+          },
+          {
+            "title": "Blue in Green（1959年）",
+            "url": "https://www.youtube.com/results?search_query=Miles%20Davis%20Blue%20in%20Green%20official",
+            "note": "ビル・エヴァンスの透明なピアノとミュート・トランペットが響く名バラード。"
+          },
+          {
+            "title": "All Blues（1959年）",
+            "url": "https://www.youtube.com/results?search_query=Miles%20Davis%20All%20Blues%20official",
+            "note": "6/8拍子のゆったりしたうねりの中で即興が展開するモード・ブルース。"
+          },
+          {
+            "title": "Freddie Freeloader（1959年）",
+            "url": "https://www.youtube.com/results?search_query=Miles%20Davis%20Freddie%20Freeloader%20official",
+            "note": "ウィントン・ケリーのブルージーなピアノが映える12小節ブルース。"
+          },
+          {
+            "title": "Autumn Leaves（1958年）",
+            "url": "https://www.youtube.com/results?search_query=Miles%20Davis%20Autumn%20Leaves%20official",
+            "note": "キャノンボール・アダレイ『Somethin’ Else』での不朽の名演。"
+          }
+        ]
+      },
+      "Bill Evans Trio": {
+        "overview": "ピアニストのビル・エヴァンス率いるトリオ。スコット・ラファロ、ポール・モチアンとの対等なインタープレイでモダン・ジャズの語法を刷新した。",
+        "tracks": [
+          {
+            "title": "Waltz for Debby（1961年）",
+            "url": "https://en.wikipedia.org/wiki/Waltz_for_Debby",
+            "note": "ヴィレッジ・ヴァンガードでの名ライブ盤タイトル曲。"
+          },
+          {
+            "title": "My Foolish Heart（1961年）",
+            "url": "https://www.youtube.com/results?search_query=Bill%20Evans%20Trio%20My%20Foolish%20Heart%20official",
+            "note": "繊細なタッチと深い余韻で知られる同ライブ盤の幕開け。"
+          },
+          {
+            "title": "Autumn Leaves（1959年）",
+            "url": "https://www.youtube.com/results?search_query=Bill%20Evans%20Trio%20Autumn%20Leaves%20official",
+            "note": "『Portrait in Jazz』収録。トリオの対等なインタープレイが聴ける。"
+          },
+          {
+            "title": "Someday My Prince Will Come（1959年）",
+            "url": "https://www.youtube.com/results?search_query=Bill%20Evans%20Trio%20Someday%20My%20Prince%20Will%20Come%20official",
+            "note": "ディズニーの名曲を端正なジャズ・ワルツへ昇華。"
+          },
+          {
+            "title": "Gloria’s Step（1961年）",
+            "url": "https://www.youtube.com/results?search_query=Bill%20Evans%20Trio%20Gloria%E2%80%99s%20Step%20official",
+            "note": "スコット・ラファロ作曲。ベースとピアノが対話する名演。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］The Girl from Ipanema — 楽曲データ",
+        "url": "https://en.wikipedia.org/wiki/The_Girl_from_Ipanema",
+        "note": "録音メンバーとグラミー賞記録。"
+      },
+      {
+        "title": "［2］So What — 楽曲データ",
+        "url": "https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)",
+        "note": "モード・ジャズと『Kind of Blue』の解説。"
+      },
+      {
+        "title": "［3］Waltz for Debby — 楽曲データ",
+        "url": "https://en.wikipedia.org/wiki/Waltz_for_Debby",
+        "note": "1961年ライブ録音の編成と背景。"
+      }
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "Corcovado (Quiet Nights of Quiet Stars)",
+          "year": 1964,
+          "url": "https://www.youtube.com/results?search_query=Stan%20Getz%20%26%20Jo%C3%A3o%20Gilberto%20Corcovado%20(Quiet%20Nights%20of%20Quiet%20Stars)%20official",
+          "artist": "Stan Getz & João Gilberto"
+        },
+        {
+          "title": "Desafinado",
+          "year": 1964,
+          "url": "https://www.youtube.com/results?search_query=Stan%20Getz%20%26%20Jo%C3%A3o%20Gilberto%20Desafinado%20official",
+          "artist": "Stan Getz & João Gilberto"
+        },
+        {
+          "title": "Blue in Green",
+          "year": 1959,
+          "url": "https://www.youtube.com/results?search_query=Miles%20Davis%20Blue%20in%20Green%20official",
+          "artist": "Miles Davis"
+        },
+        {
+          "title": "All Blues",
+          "year": 1959,
+          "url": "https://www.youtube.com/results?search_query=Miles%20Davis%20All%20Blues%20official",
+          "artist": "Miles Davis"
+        },
+        {
+          "title": "My Foolish Heart",
+          "year": 1961,
+          "url": "https://www.youtube.com/results?search_query=Bill%20Evans%20Trio%20My%20Foolish%20Heart%20official",
+          "artist": "Bill Evans Trio"
+        },
+        {
+          "title": "Autumn Leaves",
+          "year": 1959,
+          "url": "https://www.youtube.com/results?search_query=Bill%20Evans%20Trio%20Autumn%20Leaves%20official",
+          "artist": "Bill Evans Trio"
+        }
+      ]
+    }
+  },
+  {
+    "id": "japanese-fusion-1980s",
+    "periodStart": 1980,
+    "title": "ジャパニーズ・フュージョン",
+    "summary": "スラップベース、煌びやかなエレピとシンセ、歌うようなリード楽器でインストを爽快なポップへ昇華した日本独自シーン。",
+    "columnGroups": [
+      {
+        "title": "背景",
+        "sections": [
+          {
+            "title": "ジャズの高度な演奏力に、歌えるほどキャッチーな旋律と都会的ビートを融合",
+            "body": "1970年代後半〜80年代の日本では、米国のジャズ・フュージョンから高度な演奏技術とテンション豊かな和声を受け継ぎつつ、即興の難解さよりも「思わず口ずさめるほど明快で爽快なメロディ」を前面に出したジャパニーズ・フュージョンが独自に開花した。1979年に高中正義が南国の開放感をギターで描いた「BLUE LAGOON」、CASIOPEAが超絶アンサンブルの「ASAYAKE」を発表。1987年にはT-SQUAREの「TRUTH」がF1中継テーマ曲となり、インスト音楽がお茶の間で熱狂的に親しまれた。［1］［2］［3］"
+          }
+        ]
+      },
+      {
+        "title": "代表曲の特徴",
+        "sections": [
+          {
+            "title": "CASIOPEA",
+            "track": {
+              "title": "ASAYAKE",
+              "year": 1979,
+              "url": "https://ja.wikipedia.org/wiki/ASAYAKE"
+            },
+            "body": "跳ねるスラップベースとタイトな16分ドラム、煌びやかなエレピのユニゾン・キメの上で、野呂一生のクリーンギターが朝焼けのように爽快な主旋律を歌い上げる名曲。［1］"
+          },
+          {
+            "title": "T-SQUARE",
+            "track": {
+              "title": "TRUTH",
+              "year": 1987,
+              "url": "https://ja.wikipedia.org/wiki/TRUTH_(T-SQUARE%E3%81%AE%E6%9B%B2)"
+            },
+            "body": "ウィンドシンセ（リリコン／EWI）の鋭く突き抜ける音色が疾走するギターとブラス風シンセの上を駆け抜ける。F1中継のスピード感と一体化した不朽のインスト・アンセム。［2］"
+          },
+          {
+            "title": "高中正義",
+            "track": {
+              "title": "BLUE LAGOON",
+              "year": 1979,
+              "url": "https://ja.wikipedia.org/wiki/BLUE_LAGOON_(%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%E3%81%AE%E6%9B%B2)"
+            },
+            "body": "透明感あるエレキギターのリードが軽快なトロピカル・ビートとシンセ・ブラスの上を伸びやかに滑走する。夏の開放感を音色だけで描き切るフュージョンの金字塔。［3］"
+          }
+        ]
+      },
+      {
+        "title": "当時の聴かれ方とその後",
+        "sections": [
+          {
+            "title": "F1中継やCMから、日本のゲーム音楽とシティ・ポップのDNAへ",
+            "body": "テレビCMやF1中継、カーオーディオのBGMとして広く親しまれたジャパニーズ・フュージョンは、高度なコードワークとキャッチーなインスト旋律を両立する日本独自の職人芸を育てた。そのスラップベースやシンセ・ブラス、爽快な転調の語法は、『マリオカート』や『グランツーリスモ』など日本のゲーム音楽や、80年代シティ・ポップのサウンドに深く刻み込まれている。［1］［2］［3］"
+          }
+        ]
+      }
+    ],
+    "profiles": {
+      "CASIOPEA": {
+        "overview": "野呂一生、櫻井哲夫、向谷実、神保彰らによる日本を代表するフュージョン・バンド。超絶技巧と明快なポップセンスで世界的な人気を誇る。",
+        "tracks": [
+          {
+            "title": "ASAYAKE（1979年）",
+            "url": "https://ja.wikipedia.org/wiki/ASAYAKE",
+            "note": "アルバム『SUPER FLIGHT』収録の代表曲。"
+          },
+          {
+            "title": "DOMINO LINE（1981年）",
+            "url": "https://www.youtube.com/results?search_query=CASIOPEA%20DOMINO%20LINE%20official",
+            "note": "超絶スラップベースとドラムソロが圧巻のライブ定番曲。"
+          },
+          {
+            "title": "GALACTIC FUNK（1982年）",
+            "url": "https://www.youtube.com/results?search_query=CASIOPEA%20GALACTIC%20FUNK%20official",
+            "note": "宇宙的なシンセとファンキーなキメが炸裂する名演。"
+          },
+          {
+            "title": "MIDNIGHT RENDEZVOUS（1979年）",
+            "url": "https://www.youtube.com/results?search_query=CASIOPEA%20MIDNIGHT%20RENDEZVOUS%20official",
+            "note": "都会の夜を駆けるデビュー盤収録の爽快チューン。"
+          },
+          {
+            "title": "FIGHT MAN（1991年）",
+            "url": "https://www.youtube.com/results?search_query=CASIOPEA%20FIGHT%20MAN%20official",
+            "note": "疾走感あふれるブラス＆ギターのアンサンブルが爽快な人気曲。"
+          }
+        ]
+      },
+      "T-SQUARE": {
+        "overview": "安藤正容、伊東たけし、和泉宏隆らによるフュージョン・バンド。EWI（ウィンドシンセ）を前面に出したキャッチーなサウンドで知られる。",
+        "tracks": [
+          {
+            "title": "TRUTH（1987年）",
+            "url": "https://ja.wikipedia.org/wiki/TRUTH_(T-SQUARE%E3%81%AE%E6%9B%B2)",
+            "note": "フジテレビF1グランプリ中継テーマ曲。"
+          },
+          {
+            "title": "OMENS OF LOVE（1985年）",
+            "url": "https://www.youtube.com/results?search_query=T-SQUARE%20OMENS%20OF%20LOVE%20official",
+            "note": "吹奏楽でも広く愛される爽快なメロディの代表曲。"
+          },
+          {
+            "title": "TAKARAJIMA（宝島）（1986年）",
+            "url": "https://www.youtube.com/results?search_query=T-SQUARE%20TAKARAJIMA%EF%BC%88%E5%AE%9D%E5%B3%B6%EF%BC%89%20official",
+            "note": "和泉宏隆作曲。サンバ調の明るいリズムが弾ける不朽の名曲。"
+          },
+          {
+            "title": "IT’S MAGIC（1981年）",
+            "url": "https://www.youtube.com/results?search_query=T-SQUARE%20IT%E2%80%99S%20MAGIC%20official",
+            "note": "初期の都会的なメロウ・フュージョンを代表する一曲。"
+          },
+          {
+            "title": "EL MIRAGE（1989年）",
+            "url": "https://www.youtube.com/results?search_query=T-SQUARE%20EL%20MIRAGE%20official",
+            "note": "伸びやかなEWIの旋律がドラマティックに広がる人気曲。"
+          }
+        ]
+      },
+      "高中正義": {
+        "overview": "サディスティック・ミカ・バンドを経てソロで活躍。トロピカルで爽快なギター・インストで日本のフュージョン・ブームを牽引した。",
+        "tracks": [
+          {
+            "title": "BLUE LAGOON（1979年）",
+            "url": "https://ja.wikipedia.org/wiki/BLUE_LAGOON_(%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%E3%81%AE%E6%9B%B2)",
+            "note": "名盤『JOLLY JIVE』収録の代表曲。"
+          },
+          {
+            "title": "READY TO FLY（1977年）",
+            "url": "https://www.youtube.com/results?search_query=%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%20READY%20TO%20FLY%20official",
+            "note": "爽快なギター・リフと高揚感あふれる展開のライブ定番曲。"
+          },
+          {
+            "title": "黒船（嘉永六年六月四日）（1974年）",
+            "url": "https://www.youtube.com/results?search_query=%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%20%E9%BB%92%E8%88%B9%EF%BC%88%E5%98%89%E6%B0%B8%E5%85%AD%E5%B9%B4%E5%85%AD%E6%9C%88%E5%9B%9B%E6%97%A5%EF%BC%89%20official",
+            "note": "サディスティック・ミカ・バンド時代の伝説的ギター・インスト。"
+          },
+          {
+            "title": "TROPIC BIRDS（1976年）",
+            "url": "https://www.youtube.com/results?search_query=%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%20TROPIC%20BIRDS%20official",
+            "note": "トロピカル・フュージョンの幕を開けた初期代表作。"
+          },
+          {
+            "title": "SAUDADE（1982年）",
+            "url": "https://www.youtube.com/results?search_query=%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%20SAUDADE%20official",
+            "note": "ラテン・パーカッションと艶やかなギターが溶け合う名曲。"
+          }
+        ]
+      }
+    },
+    "references": [
+      {
+        "title": "［1］ASAYAKE — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/ASAYAKE",
+        "note": "CASIOPEA『SUPER FLIGHT』収録データ。"
+      },
+      {
+        "title": "［2］TRUTH — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/TRUTH_(T-SQUARE%E3%81%AE%E6%9B%B2)",
+        "note": "F1中継テーマ曲としての経緯と編成。"
+      },
+      {
+        "title": "［3］BLUE LAGOON — 楽曲データ",
+        "url": "https://ja.wikipedia.org/wiki/BLUE_LAGOON_(%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%E3%81%AE%E6%9B%B2)",
+        "note": "1979年『JOLLY JIVE』収録データ。"
+      }
+    ],
+    "listening": {
+      "further": [
+        {
+          "title": "DOMINO LINE",
+          "year": 1981,
+          "url": "https://www.youtube.com/results?search_query=CASIOPEA%20DOMINO%20LINE%20official",
+          "artist": "CASIOPEA"
+        },
+        {
+          "title": "GALACTIC FUNK",
+          "year": 1982,
+          "url": "https://www.youtube.com/results?search_query=CASIOPEA%20GALACTIC%20FUNK%20official",
+          "artist": "CASIOPEA"
+        },
+        {
+          "title": "OMENS OF LOVE",
+          "year": 1985,
+          "url": "https://www.youtube.com/results?search_query=T-SQUARE%20OMENS%20OF%20LOVE%20official",
+          "artist": "T-SQUARE"
+        },
+        {
+          "title": "TAKARAJIMA（宝島）",
+          "year": 1986,
+          "url": "https://www.youtube.com/results?search_query=T-SQUARE%20TAKARAJIMA%EF%BC%88%E5%AE%9D%E5%B3%B6%EF%BC%89%20official",
+          "artist": "T-SQUARE"
+        },
+        {
+          "title": "READY TO FLY",
+          "year": 1977,
+          "url": "https://www.youtube.com/results?search_query=%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%20READY%20TO%20FLY%20official",
+          "artist": "高中正義"
+        },
+        {
+          "title": "黒船（嘉永六年六月四日）",
+          "year": 1974,
+          "url": "https://www.youtube.com/results?search_query=%E9%AB%98%E4%B8%AD%E6%AD%A3%E7%BE%A9%20%E9%BB%92%E8%88%B9%EF%BC%88%E5%98%89%E6%B0%B8%E5%85%AD%E5%B9%B4%E5%85%AD%E6%9C%88%E5%9B%9B%E6%97%A5%EF%BC%89%20official",
+          "artist": "高中正義"
+        }
+      ]
+    }
   }
 ]
